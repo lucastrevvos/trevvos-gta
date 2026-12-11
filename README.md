@@ -13,8 +13,6 @@ inicial, uma estrutura modular mínima e o fluxo de desenvolvimento e validaçã
 ```sh
 git clone https://github.com/lucastrevvos/trevvos-gta.git
 cd trevvos-gta
-# Após o merge do PR de fundação, este checkout não será mais necessário.
-git checkout feat/1-project-foundation
 npm ci
 npm run dev
 ```
