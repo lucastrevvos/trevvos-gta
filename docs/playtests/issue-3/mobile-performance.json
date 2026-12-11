@@ -1,0 +1,17 @@
+{
+  "environment": "Chromium local, viewport 390x844, DPR 3, CPU 4x; GPU/rádio de celular real não simulados",
+  "metric": "Intervalos requestAnimationFrame durante drag; proxy de responsividade, não FPS de renderização do MapLibre",
+  "baseline2D": {
+    "samples": 37,
+    "medianFrameIntervalMs": 49.90000000000009,
+    "p95FrameIntervalMs": 66.69999999999982
+  },
+  "buildings3D": {
+    "samples": 34,
+    "medianFrameIntervalMs": 50,
+    "p95FrameIntervalMs": 66.70000000000073
+  },
+  "jsHeapBytes": 16932708,
+  "physicalCanvasWidth": 488,
+  "terrain": "off (comparação isolada de extrusões)"
+}

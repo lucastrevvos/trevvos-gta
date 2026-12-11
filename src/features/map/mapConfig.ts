@@ -3,6 +3,7 @@ export interface MapView {
   latitude: number
   zoom: number
   bearing: number
+  pitch?: number
 }
 
 // Posição virtual inicial; não representa a localização física do usuário.

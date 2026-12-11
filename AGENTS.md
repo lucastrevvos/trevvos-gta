@@ -27,9 +27,12 @@ explícito do mantenedor.
   features; a composição entre domínios pertence à camada de aplicação.
 - Separe acesso a dados de apresentação. Não antecipe novas capacidades como
   backend, autenticação ou 3D fora do escopo da issue ativa.
-- `src/features/map/` contém a visualização 2D. Mantenha o estilo e a configuração
+- `src/features/map/` contém a visualização 2D e o experimento 3D. Mantenha o estilo e a configuração
   separados da sessão MapLibre. Cada sessão deve remover mapa, listeners e timers
   ao desmontar, tentar novamente ou mudar de configuração, inclusive em StrictMode.
+- Preserve 2D como padrão e a alternância sem recriar o mapa. Alturas do provedor
+  podem ser aproximações; identifique incerteza e estimativas locais. Não invente
+  footprints. Relevo é opcional, com atribuição, exagero 1× e fallback para base plana.
 - Registre decisões e limitações no README ou em documentação curta no próprio PR.
 
 ## Testes e verificações
@@ -47,6 +50,9 @@ explícito do mantenedor.
 - Para o mapa, use `npm run test:e2e` após instalar Chromium com
   `npx playwright install chromium`. Os testes reais exigem WebGL e rede; ficam
   separados da CI padrão. Não substitua testes de ciclo de vida por screenshots.
+- Ao alterar 3D, teste câmera, alturas/bases, cobertura ausente, falhas do DEM e
+  retorno ao 2D. Capture perspectivas e registre condições/limitações de desempenho;
+  emulação móvel e intervalos rAF não são medição de GPU nem teste de celular físico.
 - A CI deve manter paridade com `npm run check`, executar em PRs para `main`, usar
   `npm ci` e falhar se qualquer verificação falhar. Não ignore erros de CI.
 

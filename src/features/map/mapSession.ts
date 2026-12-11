@@ -2,12 +2,15 @@ import { Map, NavigationControl, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { MAP_LOAD_TIMEOUT_MS, type MapView } from './mapConfig'
 import { createUrbanStyle } from './urbanStyle'
+import { attach3D, type Map3DCallbacks } from './map3dSession'
+import { isTerrainError, renderProfile } from './terrain'
+import type { MapEventType } from 'maplibre-gl'
 
 setWorkerUrl(workerUrl)
 
 export type MapStatus = 'loading' | 'ready' | 'error'
 
-interface MapCallbacks {
+interface MapCallbacks extends Map3DCallbacks {
   onStatus: (status: MapStatus) => void
   onView: (view: MapView) => void
 }
@@ -18,9 +21,10 @@ export function mountMap(container: HTMLDivElement, view: MapView, callbacks: Ma
   let disposed = false
   let failed = false
   let timeout: ReturnType<typeof setTimeout> | undefined
+  let dispose3D: (() => void) | undefined
 
-  const onError = () => {
-    if (disposed) return
+  const onError = (event?: MapEventType['error']) => {
+    if (disposed || isTerrainError(event)) return
     failed = true
     clearTimeout(timeout)
     callbacks.onStatus('error')
@@ -30,7 +34,7 @@ export function mountMap(container: HTMLDivElement, view: MapView, callbacks: Ma
     const center = map.getCenter()
     callbacks.onView({
       longitude: center.lng, latitude: center.lat,
-      zoom: map.getZoom(), bearing: map.getBearing(),
+      zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(),
     })
   }
   const onLoad = () => {
@@ -44,6 +48,7 @@ export function mountMap(container: HTMLDivElement, view: MapView, callbacks: Ma
     if (disposed) return
     disposed = true
     clearTimeout(timeout)
+    dispose3D?.()
     if (map) {
       map.off('load', onLoad)
       map.off('error', onError)
@@ -54,10 +59,14 @@ export function mountMap(container: HTMLDivElement, view: MapView, callbacks: Ma
   }
 
   try {
+    const profile = renderProfile(window.innerWidth, window.devicePixelRatio || 1,
+      window.matchMedia?.('(pointer: coarse)').matches ?? false)
     map = new Map({
       container, style: createUrbanStyle(),
       center: [view.longitude, view.latitude], zoom: view.zoom, bearing: view.bearing,
       pitch: 0, maxPitch: 0, minZoom: 2, maxZoom: 18,
+      pixelRatio: profile.pixelRatio, maxTileCacheSize: profile.maxTileCacheSize,
+      maxTileCacheZoomLevels: 2,
       attributionControl: false, // Atribuição persistente no componente, inclusive em falhas.
       keyboard: true, dragPan: true, dragRotate: true, touchZoomRotate: true,
       locale: {
@@ -70,7 +79,8 @@ export function mountMap(container: HTMLDivElement, view: MapView, callbacks: Ma
     map.on('error', onError)
     map.on('load', onLoad)
     map.on('moveend', onView)
-    map.addControl(new NavigationControl({ showZoom: true, showCompass: true }), 'top-right')
+    map.addControl(new NavigationControl({ showZoom: true, showCompass: true, visualizePitch: true }), 'top-right')
+    dispose3D = attach3D(map, callbacks, profile)
     timeout = setTimeout(onError, MAP_LOAD_TIMEOUT_MS)
   } catch {
     dispose()
