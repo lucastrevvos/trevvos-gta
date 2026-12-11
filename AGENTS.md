@@ -33,12 +33,19 @@ explícito do mantenedor.
 - Preserve 2D como padrão e a alternância sem recriar o mapa. Alturas do provedor
   podem ser aproximações; identifique incerteza e estimativas locais. Não invente
   footprints. Relevo é opcional, com atribuição, exagero 1× e fallback para base plana.
+- `features/map/character/` possui o personagem estático. Reutilize o canvas/contexto
+  do MapLibre e profundidade 3D; nunca limpe seus buffers nem use forceContextLoss.
+  Não adicione RAF contínuo para um modelo estático. Elevação vem da posição do
+  personagem; aguarde dados ou mantenha a base plana coerente com o mapa.
+- O GLB original e sua licença ficam em `public/models/`; o gerador é
+  `scripts/generate-character.mjs`. Preserve procedência/licença e escala métrica.
+  Novos assets exigem comprovação de origem compatível e teste de limites/recursos.
 - Registre decisões e limitações no README ou em documentação curta no próprio PR.
 
 ## Testes e verificações
 
 - Antes de abrir ou atualizar um PR, execute `npm ci` se dependências mudaram,
-  seguido de `npm run check` (lint, typecheck, Vitest e build). Não publique como
+  seguido de `npm run check` (lint, typecheck, Vitest, GLB reproduzível e build). Não publique como
   aprovado um comando que não executou; informe bloqueios e resultados reais.
 - Adicione testes proporcionais ao risco, focados no comportamento observável.
   Use Vitest e Testing Library com consultas por papel/nome; evite testes que
@@ -53,6 +60,9 @@ explícito do mantenedor.
 - Ao alterar 3D, teste câmera, alturas/bases, cobertura ausente, falhas do DEM e
   retorno ao 2D. Capture perspectivas e registre condições/limitações de desempenho;
   emulação móvel e intervalos rAF não são medição de GPU nem teste de celular físico.
+- Para o personagem, valide GLB, altura/orientação, compartilhamento de profundidade,
+  descarte deduplicado e respostas tardias/abortadas. Remover personagem não pode
+  destruir o contexto do mapa. Não antecipe movimentação, rig ou personalização.
 - A CI deve manter paridade com `npm run check`, executar em PRs para `main`, usar
   `npm ci` e falhar se qualquer verificação falhar. Não ignore erros de CI.
 

@@ -65,6 +65,7 @@ const engine = vi.hoisted(() => {
 })
 
 vi.mock('maplibre-gl', () => engine)
+vi.mock('./character/characterSession', () => ({ attachCharacter: vi.fn(() => vi.fn()) }))
 vi.mock('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url', () => ({ default: '/map-worker.js' }))
 
 beforeEach(() => {

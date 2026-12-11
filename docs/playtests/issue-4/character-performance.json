@@ -1,0 +1,13 @@
+{
+  "environment": "Chromium/Windows, viewport 390x844, DPR 3, CPU 4x; GPU de celular não simulada",
+  "metric": "Intervalos rAF durante órbita da câmera; não FPS do renderer",
+  "withCharacter": {
+    "samples": 41,
+    "medianIntervalMs": 49.900000000000546,
+    "p95IntervalMs": 66.69999999999982
+  },
+  "jsHeapBytes": 15355752,
+  "modelBytes": 47560,
+  "meshes": 8,
+  "note": "Cena estática, sem loop de animação contínuo. Medida inclui mapa, edifícios e modelo; DEM desligado."
+}
