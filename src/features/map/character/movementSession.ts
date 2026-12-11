@@ -18,6 +18,7 @@ export function createMovementSession(map: LibreMap, state: CharacterState,
     frame = undefined
     previous = 0
     input = { forward: 0, right: 0 }
+    state.speedMetersPerSecond = 0
     if (state.animation !== 'idle') { state.animation = 'idle'; update() }
     publish({ ...state })
   }
@@ -27,19 +28,10 @@ export function createMovementSession(map: LibreMap, state: CharacterState,
     const delta = previous ? (now - previous) / 1000 : 0
     previous = now
     if (canMove()) {
-      const moved = advanceCharacter(state, input, map.getBearing(), delta, config)
+      advanceCharacter(state, input, map.getBearing(), delta, config)
       update()
-      if (moved) {
-        // Zona central evita eventos de câmera a cada quadro. Sem órbita/HUD da #6.
-        const point = map.project([state.longitude, state.latitude])
-        const canvas = map.getCanvas()
-        if (point.x < canvas.clientWidth * 0.3 || point.x > canvas.clientWidth * 0.7 ||
-          point.y < canvas.clientHeight * 0.4 || point.y > canvas.clientHeight * 0.65) {
-          map.jumpTo({ center: [state.longitude, state.latitude] })
-        }
-      }
       if (state.atBoundary) { stop(); return }
-    } else if (state.animation !== 'idle') { state.animation = 'idle'; update() }
+    } else if (state.animation !== 'idle') { state.animation = 'idle'; state.speedMetersPerSecond = 0; update() }
     if (now - lastPublish >= 100) { publish({ ...state }); lastPublish = now }
     if (input.forward || input.right) frame = requestAnimationFrame(tick)
   }

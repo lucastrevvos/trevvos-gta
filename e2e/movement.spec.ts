@@ -11,6 +11,8 @@ async function activate(page: Page) {
   await page.getByRole('button', { name: 'Controlar personagem' }).click()
   await expect(page.getByRole('status', { name: 'Estado do movimento' })).toContainText('Controle do personagem ativo')
   await expect(page.locator('canvas')).toBeFocused()
+  await expect(page.getByLabel('Zoom do mapa')).toHaveText('21.2')
+  await page.waitForTimeout(1200) // Convergência do enquadramento antes de medir caminhada.
 }
 async function position(page: Page) {
   const [latitude, longitude] = (await page.getByLabel('Posição do personagem').innerText()).split(' / ').map(Number)
@@ -41,7 +43,7 @@ test.describe('movimentação gravada', () => {
     const straight = await walk(page, ['w'], 1600)
     expect(straight).toBeGreaterThan(1.5)
     expect(straight).toBeLessThan(3.4)
-    const heading = Number((await page.getByLabel('Direção do personagem').innerText()).replace('°', ''))
+    const heading = Number((await page.getByLabel('Direção do personagem').innerText()).match(/(-?\d+)°/)?.[1])
     expect(Math.abs(((heading - bearing + 540) % 360) - 180)).toBeLessThanOrEqual(2)
     const diagonal = await walk(page, ['ArrowUp', 'ArrowRight'], 1600)
     expect(diagonal / straight).toBeGreaterThan(0.8)
@@ -54,6 +56,7 @@ test.describe('movimentação gravada', () => {
     const stopped = await position(page)
     await page.waitForTimeout(500)
     expect(await position(page)).toEqual(stopped)
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
     await page.keyboard.up('a')
     await page.keyboard.press('Escape')
     await expect(page.getByRole('status', { name: 'Estado do movimento' })).toContainText('Navegação do mapa')

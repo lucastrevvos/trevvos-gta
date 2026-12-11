@@ -1,0 +1,17 @@
+{
+  "environment": "Chromium/Windows 390x844 DPR3 CPU4x; não celular físico nem FPS de GPU",
+  "minimapOn": {
+    "samples": 42,
+    "medianIntervalMs": 50.100000000000364,
+    "p95IntervalMs": 83.29999999999927
+  },
+  "minimapOff": {
+    "samples": 47,
+    "medianIntervalMs": 50,
+    "p95IntervalMs": 66.80000000000291
+  },
+  "paths": 80,
+  "canvases": 1,
+  "jsHeapBytes": 22532140,
+  "note": "SVG de vias carregadas, sem fetch próprio/contexto WebGL. Comparação sequencial com variação de carga; DEM desligado."
+}

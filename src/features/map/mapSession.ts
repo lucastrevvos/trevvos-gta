@@ -32,8 +32,14 @@ export function mountMap(container: HTMLDivElement, view: MapView, callbacks: Ma
     clearTimeout(timeout)
     callbacks.onStatus('error')
   }
-  const onView = () => {
+  let lastFollowView = -Infinity
+  const onView = (event?: MapEventType['moveend']) => {
     if (disposed || !map) return
+    if (event && 'trevvosFollow' in event && event.trevvosFollow === true) {
+      const now = performance.now()
+      if (now - lastFollowView < 100) return
+      lastFollowView = now
+    }
     const center = map.getCenter()
     callbacks.onView({
       longitude: center.lng, latitude: center.lat,

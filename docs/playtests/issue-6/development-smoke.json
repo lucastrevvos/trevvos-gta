@@ -1,0 +1,12 @@
+{
+  "url": "http://127.0.0.1:5173/",
+  "strictModeDevelopment": true,
+  "before": "-27.5975000 / -48.5497500",
+  "after": "-27.5974923 / -48.5497528",
+  "idleCameraStable": true,
+  "idleTaskSeconds": 0.000411,
+  "canvases": 1,
+  "minimaps": 1,
+  "noActiveMission": true,
+  "errors": []
+}

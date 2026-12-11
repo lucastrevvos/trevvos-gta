@@ -20,12 +20,13 @@ export interface CharacterState {
   animation: 'idle' | 'walk'
   distanceMeters: number
   atBoundary: boolean
+  speedMetersPerSecond: number
 }
 export interface MovementInput { forward: number; right: number }
 
 export function createCharacterState(config: CharacterConfig): CharacterState {
   return { longitude: config.longitude, latitude: config.latitude, headingDegrees: config.headingDegrees,
-    animation: 'idle', distanceMeters: 0, atBoundary: false }
+    animation: 'idle', distanceMeters: 0, atBoundary: false, speedMetersPerSecond: 0 }
 }
 
 export function offsetMeters(longitude: number, latitude: number, east: number, north: number) {
@@ -39,6 +40,7 @@ export function advanceCharacter(state: CharacterState, input: MovementInput, be
   const magnitude = Math.hypot(input.forward, input.right)
   const dt = Math.max(0, Math.min(Number.isFinite(deltaSeconds) ? deltaSeconds : 0, config.maxDeltaSeconds))
   state.animation = 'idle'
+  state.speedMetersPerSecond = 0
   state.atBoundary = false
   if (!magnitude || !dt) return false
   const angle = bearing * Math.PI / 180
@@ -57,5 +59,6 @@ export function advanceCharacter(state: CharacterState, input: MovementInput, be
   state.headingDegrees = (Math.atan2(east, north) * 180 / Math.PI + 360) % 360
   state.distanceMeters += distance
   state.animation = 'walk'
+  state.speedMetersPerSecond = Math.max(0, config.speedMetersPerSecond)
   return true
 }

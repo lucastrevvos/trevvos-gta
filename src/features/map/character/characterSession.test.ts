@@ -30,6 +30,8 @@ function setup() {
     stop: vi.fn(), jumpTo: vi.fn(),
     keyboard: { isEnabled: () => true, disable: vi.fn(), enable: vi.fn() },
     getCanvas: () => document.createElement('canvas'),
+    getPadding: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+    setPadding: vi.fn(),
   }
   const status = vi.fn()
   const dispose = attachCharacter(map as unknown as LibreMap, {
@@ -105,6 +107,25 @@ test('desmontagem antes do import/montagem não adiciona camada nem reativa call
   await Promise.resolve()
   expect(f.map.addLayer).not.toHaveBeenCalled()
   expect(f.listeners.size).toBe(0)
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+test('falha durante controle libera teclado e permite retry sem camada/câmera antigas', async () => {
+  const f = setup()
+  f.load()
+  await vi.waitFor(() => expect(f.map.addLayer).toHaveBeenCalledOnce())
+  f.current().onCharacterStatus?.('ready')
+  f.controls().setControl(true)
+  f.current().onCharacterStatus?.('error')
+  await Promise.resolve()
+  expect(f.map.keyboard.enable).toHaveBeenCalledOnce()
+  expect(f.controls().setControl(true)).toBe(false)
+  f.controls().retry()
+  await vi.waitFor(() => expect(f.map.addLayer).toHaveBeenCalledTimes(2))
+  f.current().onCharacterStatus?.('ready')
+  expect(f.controls().setControl(true)).toBe(true)
+  f.dispose()
+  expect(f.map.keyboard.enable).toHaveBeenCalledTimes(2)
   expect(vi.getTimerCount()).toBe(0)
 })
 

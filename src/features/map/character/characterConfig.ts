@@ -1,4 +1,5 @@
 import type { CharacterState } from './characterMotion'
+import type { CameraMode } from './followCamera'
 
 export const CHARACTER_LAYER_ID = 'trevvos-static-character'
 
@@ -34,6 +35,8 @@ export interface CharacterControls {
   focus: () => boolean
   retry: () => void
   setControl: (enabled: boolean) => boolean
+  setCamera: (mode: CameraMode) => void
+  setMinimap: (enabled: boolean) => void
 }
 export interface CharacterCallbacks {
   onCharacterStatus?: (status: 'loading' | 'ready' | 'error') => void
@@ -41,4 +44,6 @@ export interface CharacterCallbacks {
   onCharacterController?: (controls: CharacterControls | null) => void
   onCharacterState?: (state: CharacterState) => void
   onCharacterControl?: (enabled: boolean) => void
+  onCameraMode?: (mode: CameraMode) => void
+  onMinimapRoads?: (paths: string[]) => void
 }

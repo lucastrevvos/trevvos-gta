@@ -71,6 +71,7 @@ export function attach3D(map: Map, callbacks: Map3DCallbacks, profile: ReturnTyp
       map.easeTo({
         pitch: next === '3d' ? profile.initialPitch : 0,
         zoom: next === '3d' ? Math.max(map.getZoom(), 16) : map.getZoom(),
+        ...(next === '2d' ? { padding: { top: 0, bottom: 0, left: 0, right: 0 } } : {}),
         duration: 350,
       })
       callbacks.onCoverage?.(next === '3d' ? 'loading' : 'off')
