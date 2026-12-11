@@ -1,14 +1,16 @@
 import { render, screen } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { App } from './App'
 
-test('apresenta a entrada do projeto e o acesso ao seu desenvolvimento', () => {
+vi.mock('../features/map/mapSession', () => ({ mountMap: vi.fn(() => vi.fn()) }))
+
+test('apresenta o mapa como tela principal da aplicação', () => {
   render(<App />)
 
   expect(screen.getByRole('main', { name: 'Trevvos GTA' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 1, name: 'Trevvos GTA' })).toBeVisible()
-  expect(screen.getByRole('link', { name: 'Acompanhar o desenvolvimento' })).toHaveAttribute(
+  expect(screen.getByRole('heading', { level: 1, name: 'Florianópolis' })).toBeVisible()
+  expect(screen.getByRole('link', { name: '© OpenStreetMap contributors' })).toHaveAttribute(
     'href',
-    'https://github.com/lucastrevvos/trevvos-gta/issues',
+    'https://www.openstreetmap.org/copyright',
   )
 })
