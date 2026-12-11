@@ -6,6 +6,8 @@ import { MercatorCoordinate } from 'maplibre-gl'
 import { expect, test, vi } from 'vitest'
 import { CHARACTER_CONFIG } from './characterConfig'
 import { characterMatrix, disposeCharacter, normalizeCharacter } from './characterModel'
+import { createCharacterAnimation } from './characterAnimation'
+import { createCharacterState } from './characterMotion'
 
 test('GLB local original é autocontido, baixo em polígonos e tem altura de 1,75 m', async () => {
   const bytes = await readFile(resolve('public/models/trevvos-citizen.glb'))
@@ -29,9 +31,21 @@ test('GLB local original é autocontido, baixo em polígonos e tem altura de 1,7
     meshes++
     triangles += (object.geometry.index?.count ?? object.geometry.attributes.position.count) / 3
   })
-  expect(meshes).toBe(8)
+  expect(meshes).toBe(17)
   expect(triangles).toBeLessThan(1500)
-  expect(bytes.byteLength).toBeLessThan(50_000)
+  expect(bytes.byteLength).toBeLessThan(60_000)
+  const animate = createCharacterAnimation(gltf.scene)
+  const state = { ...createCharacterState(CHARACTER_CONFIG), animation: 'walk' as const, distanceMeters: 0.3 }
+  animate(state)
+  const leftLeg = gltf.scene.getObjectByName('leg_left')!
+  const rightLeg = gltf.scene.getObjectByName('leg_right')!
+  const leftArm = gltf.scene.getObjectByName('arm_left')!
+  expect(leftLeg.rotation.x).toBeCloseTo(-rightLeg.rotation.x)
+  expect(leftArm.rotation.x * leftLeg.rotation.x).toBeLessThan(0)
+  expect(Math.abs(leftLeg.rotation.x)).toBeGreaterThan(0.4)
+  animate({ ...state, animation: 'idle' })
+  expect(leftLeg.rotation.x).toBeCloseTo(0)
+  expect(leftArm.rotation.x).toBeCloseTo(0)
   disposeCharacter(gltf.scene)
 })
 

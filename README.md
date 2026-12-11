@@ -3,8 +3,8 @@
 Aplicação React + TypeScript + Vite com um mapa geográfico real em tela inteira.
 A base 2D permite explorar Florianópolis com MapLibre GL JS e lugares reais.
 Há edifícios extrudados, inclinação e relevo opcionais. A
-[issue #4](https://github.com/lucastrevvos/trevvos-gta/issues/4) integra um personagem
-humanoide estático original ao mapa por uma camada customizada Three.js.
+[issue #5](https://github.com/lucastrevvos/trevvos-gta/issues/5) adiciona movimento virtual
+e caminhada procedural ao humanoide original integrado por uma camada Three.js.
 
 ## Requisitos e instalação
 
@@ -82,8 +82,7 @@ AGENTS.md          # Regras permanentes para colaboradores e agentes
 
 O mapa preenche a viewport. O estilo original **Noite Atlântica** usa mar azul
 profundo, áreas verdes discretas, ruas cinza e vias principais douradas. O mapa
-inicia em 2D; a visualização 3D é opcional. O personagem desta etapa é estático,
-sem gameplay, animação ou controle de movimentação.
+inicia em 2D; a visualização 3D e o controle do personagem são opcionais.
 
 Altere `INITIAL_MAP_VIEW` e `INITIAL_LOCATION_NAME` em
 [`src/features/map/mapConfig.ts`](src/features/map/mapConfig.ts) para configurar
@@ -154,13 +153,41 @@ Isso é um proxy de responsividade no desktop, não FPS de GPU, consumo de bater
 memória de vídeo ou garantia em celular físico. Consulte o
 [relatório do experimento](docs/playtests/issue-3.md) e valide em hardware real.
 
-## Personagem estático no mapa
+## Personagem e movimento virtual
 
 Abra **Visão 2D / 3D** e aguarde **Personagem pronto · 1,75 m**. Use
 **Centralizar personagem**: a câmera entra no modo de inspeção 3D, aproxima para
 zoom 21,5 e aponta para a frente do personagem. No perfil móvel, o painel fecha
 automaticamente para não cobrir o modelo. Gire, ajuste a inclinação ou afaste o
-zoom para inspecionar o entorno; setas controlam a câmera, nunca o personagem.
+zoom para inspecionar o entorno. Por padrão, setas controlam a câmera.
+
+Para caminhar, clique em **Controlar personagem**. O painel fecha, o canvas recebe
+foco e o teclado do MapLibre é desativado temporariamente. **WASD ou setas** movem
+na direção relativa à rotação atual da câmera (W/↑ = frente, S/↓ = trás,
+A/← = esquerda, D/→ = direita). O personagem vira para a direção de deslocamento.
+**Esc** ou **Sair do controle** restaura a navegação do mapa. Mouse e toque continuam
+permitindo inspecionar/girar a câmera. Perder foco, entrar em controles HTML ou
+ocultar a aba interrompe a caminhada; voltar exige nova tecla, sem retomar sozinho.
+As teclas de movimento só são capturadas com o canvas em foco e sem modificadores.
+
+[`characterMotion.ts`](src/features/map/character/characterMotion.ts) configura
+**1,5 m/s**, delta máximo **50 ms** e limites virtuais oeste **-48.55005**, leste
+**-48.54945**, sul **-27.5978**, norte **-27.5972**. Ajuste limites junto da posição
+inicial se mudar de local. São aproximadamente 59 × 67 m na Praça XV; limites
+retangulares do protótipo, sem garantia de área caminhável. Um passo que ultrapasse
+a borda é recusado, informa o limite e encerra o loop até nova entrada.
+Diagonais são normalizadas. Metros usam a escala Mercator na latitude atual;
+delta limitado descarta tempo excedente em pausas/lentidão para evitar saltos.
+Movimento é virtual, não representa GPS nem oferece colisões com edifícios.
+
+Estado, entrada (`playerInput.ts`), atualização métrica (`characterMotion.ts`),
+agendamento (`movementSession.ts`) e renderização (`characterLayer.ts`) são separados.
+Braços/pernas oscilam em oposição conforme distância percorrida; **idle** é a pose
+de descanso estática, sem respiração contínua. A camada usa a posição atual para
+consultar o DEM a cada passo. Se faltam dados sob os pés, aguarda, sem avançar
+invisivelmente. Sem relevo, conserva base plana. A câmera só recentra ao sair da
+zona central (30–70% horizontal e 40–65% vertical), preservando zoom/rotação/inclinação; câmera definitiva
+e HUD de missões continuam na issue #6.
 
 Posição inicial: **Praça XV de Novembro**, Florianópolis, longitude **-48.54975**,
 latitude **-27.59750**. É uma posição virtual no parque público mapeado no
@@ -170,8 +197,8 @@ alterar coordenadas, altura, orientação e câmera de inspeção. Norte = 0°;
 o modelo GLB tem +Y para cima e +Z para a frente.
 
 **Trevvos Citizen** é um modelo original procedural criado por Codex para Trevvos
-GTA: 47.560 bytes, 416 triângulos, oito malhas/materiais, sem texturas externas,
-rig ou animações. Arquivo em `public/models/trevvos-citizen.glb`; autoria, receita e
+GTA: 54.808 bytes, 416 triângulos, 17 malhas/oito materiais e quatro pivôs de membros,
+sem texturas externas ou clips importados. Arquivo em `public/models/trevvos-citizen.glb`; autoria, receita e
 [licença MIT](public/models/LICENSE.txt) estão em
 [`public/models/README.md`](public/models/README.md). Não contém assets de GTA ou
 modelo de terceiros. A licença do modelo/gerador não altera a dos outros arquivos.
@@ -179,11 +206,12 @@ modelo de terceiros. A licença do modelo/gerador não altera a dos outros arqui
 A camada Three.js é carregada por import dinâmico após o mapa estar pronto. Usa o
 mesmo canvas/contexto WebGL e buffer de profundidade (`renderingMode: '3d'`), com
 `autoClear=false`; não limpa o mapa, não força perda de contexto e não possui loop
-RAF próprio. Iluminação estilizada por duas luzes, sem sombras dinâmicas adicionais.
+RAF próprio. O controlador solicita quadros somente durante entrada ativa e cancela
+ao parar/perder foco/desmontar. Iluminação por duas luzes, sem sombras adicionais.
 
 A escala usa metros convertidos por Mercator na latitude do personagem. Os pés
 são normalizados para o chão, com offset de 3 cm contra z-fighting. Com relevo, a
-camada consulta o DEM **na posição do personagem**, em eventos de terreno/idle.
+camada consulta o DEM **na posição do personagem**, durante passos e em eventos de terreno/idle.
 Enquanto a elevação não estiver disponível, oculta o modelo e informa o estado;
 sem DEM, utiliza o mesmo plano zero do mapa. Altitude é aproximada, não levantamento.
 
@@ -196,6 +224,7 @@ O zoom máximo passa a 22 para permitir inspeção de um humanoide em escala rea
 É overzoom de cartografia existente, não aumento da precisão/detalhe geográfico.
 Em zooms urbanos distantes, 1,75 m ocupa poucos pixels; use o controle de inspeção.
 Relatório, desempenho e capturas em [issue-4.md](docs/playtests/issue-4.md).
+Validação de movimento, capturas e gravação em [issue-5.md](docs/playtests/issue-5.md).
 
 ## Fonte cartográfica e atribuição
 
@@ -240,7 +269,7 @@ O build pode avisar sobre o tamanho do bundle do MapLibre; esse aviso não é oc
 
 ## Escopo e segurança
 
-Esta etapa não implementa movimentação controlável, personalização, missões,
+Esta etapa não implementa veículos, colisões completas, personalização, missões,
 autenticação, backend, multiplayer ou IA. Esses recursos pertencem às demais issues.
 Não há deploy ou serviço pago nesta etapa. As integrações externas de runtime
 são tiles/glifos do OpenFreeMap e, quando ativado, DEM público Mapzen/AWS.

@@ -109,7 +109,7 @@ test.describe('personagem no perfil móvel', () => {
     const heap = metrics.metrics.find((metric: { name: string; value: number }) => metric.name === 'JSHeapUsedSize')?.value
     const report = { environment: 'Chromium/Windows, viewport 390x844, DPR 3, CPU 4x; GPU de celular não simulada',
       metric: 'Intervalos rAF durante órbita da câmera; não FPS do renderer',
-      withCharacter, jsHeapBytes: heap, modelBytes: 47560, meshes: 8,
+      withCharacter, jsHeapBytes: heap, modelBytes: 54808, meshes: 17,
       note: 'Cena estática, sem loop de animação contínuo. Medida inclui mapa, edifícios e modelo; DEM desligado.' }
     const path = testInfo.outputPath('character-performance.json')
     await writeFile(path, JSON.stringify(report, null, 2))

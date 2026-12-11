@@ -11,7 +11,10 @@ O gerador está em `scripts/generate-character.mjs`, com primitivas geométricas
 cores próprias. Não requer Blender, serviço, API ou arquivo externo.
 
 Unidades em metros, altura 1,75 m, pés em Y=0, +Y para cima e +Z para a frente.
-Materiais PBR com cores sólidas e normais facetadas; sem texturas, animações,
-rig, extensões comprimidas ou dependências remotas. Malhas agrupadas por material
-reduzem draw calls: oito malhas, oito materiais e 416 triângulos, em 47.560 bytes.
-Personagem é estático; rig e movimentação são outro escopo.
+Materiais PBR com cores sólidas e normais facetadas; sem texturas, clips de animação,
+skin/skeleton, extensões comprimidas ou dependências remotas. A adaptação reproduzível
+da issue #5 preserva geometria/aparência e agrupa malhas por material e membro:
+17 malhas, oito materiais compartilhados e 416 triângulos, em 54.808 bytes.
+Pivôs `arm_left`, `arm_right`, `leg_left`, `leg_right` ficam nos ombros/quadris;
+`characterAnimation.ts` oscila os membros conforme a distância percorrida e retorna
+à pose estática em idle. Não usa animação ou modelo de terceiros.
