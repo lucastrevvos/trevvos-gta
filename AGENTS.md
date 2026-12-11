@@ -25,8 +25,11 @@ explícito do mantenedor.
 - Extraia utilitários ou componentes compartilhados apenas quando houver reuso.
   Evite abstrações preventivas, dependências circulares e imports internos entre
   features; a composição entre domínios pertence à camada de aplicação.
-- Separe acesso a dados de apresentação quando ele for introduzido. Não antecipe
-  backend, mapa, autenticação ou outros módulos do backlog nesta fundação.
+- Separe acesso a dados de apresentação. Não antecipe novas capacidades como
+  backend, autenticação ou 3D fora do escopo da issue ativa.
+- `src/features/map/` contém a visualização 2D. Mantenha o estilo e a configuração
+  separados da sessão MapLibre. Cada sessão deve remover mapa, listeners e timers
+  ao desmontar, tentar novamente ou mudar de configuração, inclusive em StrictMode.
 - Registre decisões e limitações no README ou em documentação curta no próprio PR.
 
 ## Testes e verificações
@@ -41,6 +44,9 @@ explícito do mantenedor.
   está em `src/test/setup.ts`; isole estado e limpe efeitos entre testes.
 - Para alterações de UI, valide também o fluxo no navegador, quando disponível,
   e reporte se só foi possível verificar DOM simulado ou respostas HTTP.
+- Para o mapa, use `npm run test:e2e` após instalar Chromium com
+  `npx playwright install chromium`. Os testes reais exigem WebGL e rede; ficam
+  separados da CI padrão. Não substitua testes de ciclo de vida por screenshots.
 - A CI deve manter paridade com `npm run check`, executar em PRs para `main`, usar
   `npm ci` e falhar se qualquer verificação falhar. Não ignore erros de CI.
 
@@ -52,6 +58,8 @@ explícito do mantenedor.
   frontend. Não introduza dependência de credenciais para executar esta base.
 - Não configure serviços pagos, assinaturas, deploy ou coleta de dados sem
   autorização explícita. Não exponha o servidor local à rede sem necessidade.
+- Preserve a atribuição cartográfica visível, os links de licença e os termos do
+  provedor. Não solicite GPS automaticamente nem introduza prefetch/offline em massa.
 - Revise dependências e `npm audit --audit-level=high` ao alterá-las; não aplique
   `npm audit fix --force` sem avaliar compatibilidade. Documente vulnerabilidades
   não resolvidas, caso existam.
