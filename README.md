@@ -1,8 +1,9 @@
 # Trevvos GTA
 
 Aplicação React + TypeScript + Vite com um mapa geográfico real em tela inteira.
-A [issue #2](https://github.com/lucastrevvos/trevvos-gta/issues/2) permite explorar
-Florianópolis com MapLibre GL JS, ruas e lugares reais e navegação em 2D.
+A base 2D permite explorar Florianópolis com MapLibre GL JS e lugares reais.
+A [issue #3](https://github.com/lucastrevvos/trevvos-gta/issues/3) adiciona um
+experimento opcional de edifícios extrudados, inclinação e relevo.
 
 ## Requisitos e instalação
 
@@ -52,6 +53,8 @@ src/
   features/map/    # Tela do mapa, sessão MapLibre, configuração e estilo original
   test/setup.ts    # Matchers de DOM e limpeza entre testes
 e2e/map.spec.ts    # Integração real com WebGL e OpenFreeMap
+e2e/3d.spec.ts     # Perspectiva 3D, DEM, fallbacks e avaliação móvel
+public/terrain-attribution.html # Créditos do DEM
 .github/workflows/ci.yml
 AGENTS.md          # Regras permanentes para colaboradores e agentes
 ```
@@ -71,8 +74,8 @@ AGENTS.md          # Regras permanentes para colaboradores e agentes
 ## Mapa e configuração
 
 O mapa preenche a viewport. O estilo original **Noite Atlântica** usa mar azul
-profundo, áreas verdes discretas, ruas cinza e vias principais douradas. As camadas
-são somente 2D; não há extrusões, relevo, personagens ou elementos de gameplay.
+profundo, áreas verdes discretas, ruas cinza e vias principais douradas. O mapa
+inicia em 2D; a visualização 3D é opcional e não inclui personagens ou gameplay.
 
 Altere `INITIAL_MAP_VIEW` e `INITIAL_LOCATION_NAME` em
 [`src/features/map/mapConfig.ts`](src/features/map/mapConfig.ts) para configurar
@@ -86,6 +89,62 @@ zoom **13.5** e direção **-18°**. O componente também aceita `initialView` e
 - O botão da bússola restaura o norte. A posição, o zoom e a direção são exibidos.
 - Falhas de rede/WebGL e ausência de resposta por 20 segundos exibem feedback
   com **Tentar novamente**, recriando o mapa. A atribuição continua visível.
+
+## Homologação do experimento 3D
+
+Na branch deste PR, execute `npm ci` e `npm run dev`. Abra a URL informada e siga:
+
+1. Confirme que o mapa 2D continua funcionando.
+2. Abra **Visão 2D / 3D** e clique em **Edifícios 3D**. A câmera aproxima até pelo
+   menos zoom 16 e inclina 55° no desktop ou 45° no perfil móvel.
+3. Ajuste **Inclinação**, gire com botão direito ou Shift + setas e clique em um
+   edifício para consultar sua altura/base e a origem do valor.
+4. Ative **Relevo experimental** e afaste o zoom até 14 para observar o entorno.
+5. Volte a **Mapa 2D**: inclinação zero, sem extrusões ou DEM; centro, zoom e direção
+   atuais são preservados. Relevo fica desligado também na próxima montagem/retry.
+
+As extrusões usam somente footprints reais da camada `building`, a partir do zoom
+14, respeitando `hide_3d`. `render_height` tem prioridade sobre `height` e a base
+usa `render_min_height`/`min_height`; bases são limitadas ao intervalo 0–altura.
+Altura ausente, inválida ou não positiva usa **6 m**, identificados em âmbar como
+estimativa local. Não inventamos edifícios onde não há geometria.
+
+O [esquema OpenMapTiles](https://openmaptiles.org/docs/schema/#building) informa que
+as alturas do provedor podem resultar de aproximações. Por isso volumes azuis não
+são apresentados como medições: a interface informa a incerteza, inclusive na
+seleção. Não há garantia de fidelidade arquitetônica, levantamento ou visual de GTA.
+
+Áreas sem edifícios continuam com o mapa base e mostram um aviso. Abaixo do zoom
+14, a interface pede aproximação. Falhas ou falta de dados de relevo removem o DEM
+e mantêm uma base plana, sem bloquear edifícios e navegação 2D.
+
+### Relevo e elevação
+
+O experimento usa [Mapzen Terrain Tiles no AWS Open Data](https://registry.opendata.aws/terrain-tiles/)
+em formato Terrarium. Acesso público sem conta/chave, confirmado em Florianópolis.
+O DEM representa o solo aproximado, não a altura dos prédios. Exagero **1×**, tiles
+de 256 px e nível máximo **12** para limitar o custo; resolução e acurácia variam
+conforme a fonte. A leitura no centro pode ser nula enquanto os dados carregam.
+
+Os [créditos do relevo](public/terrain-attribution.html) também são acessíveis pelo
+rodapé do mapa, com referências a Mapzen, USGS, NOAA e provedores regionais.
+Sem SLA ou funcionamento offline. Não houve contratação, criação de conta,
+provisionamento AWS ou inserção de credenciais. Custos futuros de hospedagem,
+tráfego, provedor ou acervos de maior resolução exigem uma decisão separada.
+
+### Desempenho
+
+O perfil inicial usa largura de tela/ponteiro: em mobile, razão de pixels até
+**1,25**, inclinação máxima **50°** e cache máximo de **64** tiles por fonte;
+no desktop, razão até **2**, inclinação máxima **60°** e cache **128**. A razão é
+arredondada para pixels inteiros pelo renderer. O DEM só é solicitado após ativação.
+Não há polling por frame, sombras adicionais ou geometria sintética.
+
+O cenário Playwright móvel compara navegação real 2D/3D com viewport 390×844,
+DPR 3 e CPU desacelerada 4×. Registra intervalos rAF e heap JS em artefato JSON.
+Isso é um proxy de responsividade no desktop, não FPS de GPU, consumo de bateria,
+memória de vídeo ou garantia em celular físico. Consulte o
+[relatório do experimento](docs/playtests/issue-3.md) e valide em hardware real.
 
 ## Fonte cartográfica e atribuição
 
@@ -117,6 +176,8 @@ npm run test:e2e
 Playwright inicia o build e o preview em `127.0.0.1:5182`, testa o Chromium e encerra
 o servidor. Verifica tiles reais, zoom, pan, rotação, ausência de solicitações de
 GPS, recuperação após bloquear a rede, viewport mobile e feedback sem WebGL.
+Também verifica edifícios reais, câmera inclinada, DEM, fallback sem footprints,
+retorno ao 2D e avaliação móvel com CPU 4×. Gera capturas 3D e relatório de navegação.
 Screenshots e traces ficam em `test-results/` (ignorado pelo Git).
 
 Esses testes são separados de `npm run check` porque exigem WebGL, um Chromium
@@ -126,10 +187,10 @@ O build pode avisar sobre o tamanho do bundle do MapLibre; esse aviso não é oc
 
 ## Escopo e segurança
 
-Esta etapa não implementa edifícios 3D, avatar, missões, autenticação, backend,
-multiplayer ou IA. Esses recursos pertencem às demais issues do backlog.
-Não há deploy ou serviço pago nesta etapa. A única integração externa de runtime
-é o carregamento cartográfico público documentado acima.
+Esta etapa não implementa personagens, movimentação de personagens, missões,
+autenticação, backend, multiplayer ou IA. Esses recursos pertencem às demais issues.
+Não há deploy ou serviço pago nesta etapa. As integrações externas de runtime
+são tiles/glifos do OpenFreeMap e, quando ativado, DEM público Mapzen/AWS.
 
 Nunca versione credenciais. Arquivos `.env*` são ignorados; variáveis `VITE_*`
 entram no bundle público e não podem conter segredos. Não envie dados de usuários

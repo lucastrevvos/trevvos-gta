@@ -4,17 +4,21 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { MapOptions } from 'maplibre-gl'
 import { WorldMap } from './WorldMap'
 import { INITIAL_MAP_VIEW, MAP_LOAD_TIMEOUT_MS } from './mapConfig'
+import { TERRAIN_SOURCE_ID } from './terrain'
 
 const engine = vi.hoisted(() => {
   const state = { failConstructor: false, failControl: false }
   const instances: FakeMap[] = []
 
   class FakeMap {
-    listeners = new Map<string, Set<() => void>>()
+    listeners = new Map<string, Set<(event?: unknown) => void>>()
     canvas = document.createElement('canvas')
     center = { lng: -48.5482, lat: -27.5969 }
     zoom = 13.5
     bearing = -18
+    pitch = 0
+    features: { properties: Record<string, unknown> }[] = [{ properties: { render_height: 30, render_min_height: 3 } }]
+    elevation: number | null = 120
 
     constructor(public options: MapOptions) {
       const container = options.container
@@ -23,12 +27,12 @@ const engine = vi.hoisted(() => {
       instances.push(this)
     }
 
-    on = vi.fn((event: string, callback: () => void) => {
+    on = vi.fn((event: string, callback: (event?: unknown) => void) => {
       if (!this.listeners.has(event)) this.listeners.set(event, new Set())
       this.listeners.get(event)?.add(callback)
       return this
     })
-    off = vi.fn((event: string, callback: () => void) => {
+    off = vi.fn((event: string, callback: (event?: unknown) => void) => {
       this.listeners.get(event)?.delete(callback)
       return this
     })
@@ -40,7 +44,21 @@ const engine = vi.hoisted(() => {
     getCenter = vi.fn(() => this.center)
     getZoom = () => this.zoom
     getBearing = () => this.bearing
-    emit(event: string) { this.listeners.get(event)?.forEach((callback) => callback()) }
+    getPitch = () => this.pitch
+    setLayoutProperty = vi.fn()
+    setMaxPitch = vi.fn()
+    easeTo = vi.fn((options: { pitch: number; zoom: number }) => {
+      this.pitch = options.pitch
+      this.zoom = options.zoom
+      this.emit('moveend')
+    })
+    setPitch = vi.fn((pitch: number) => { this.pitch = pitch; this.emit('moveend') })
+    addSource = vi.fn()
+    removeSource = vi.fn()
+    setTerrain = vi.fn()
+    queryRenderedFeatures = vi.fn(() => this.features)
+    queryTerrainElevation = vi.fn(() => this.elevation)
+    emit(event: string, payload?: unknown) { this.listeners.get(event)?.forEach((callback) => callback(payload)) }
   }
 
   return { Map: FakeMap, instances, state, NavigationControl: vi.fn(), setWorkerUrl: vi.fn() }
@@ -76,7 +94,7 @@ test('inicia em Florianópolis com controles de navegação e atribuição perma
     keyboard: true, dragPan: true, dragRotate: true, touchZoomRotate: true,
     pitch: 0, maxPitch: 0,
   })
-  expect(engine.NavigationControl).toHaveBeenCalledWith({ showZoom: true, showCompass: true })
+  expect(engine.NavigationControl).toHaveBeenCalledWith({ showZoom: true, showCompass: true, visualizePitch: true })
   expect(currentMap().addControl).toHaveBeenCalledWith(expect.anything(), 'top-right')
   expect(screen.getByRole('status', { name: 'Estado do mapa' })).toHaveTextContent('Carregando mapa')
   for (const name of ['OpenFreeMap', '© OpenMapTiles', '© OpenStreetMap contributors']) {
@@ -174,4 +192,99 @@ test('não recria por identidade de props e limpa a sessão ao mudar a posição
   expect(first.remove).toHaveBeenCalledTimes(1)
   expect(currentMap().options.center).toEqual([-43.17, -22.9])
   expect(screen.getByRole('heading', { name: 'Rio de Janeiro' })).toBeVisible()
+})
+
+function activate3D() {
+  act(() => currentMap().emit('load'))
+  fireEvent.click(screen.getByText('Visão 2D / 3D'))
+  act(() => vi.advanceTimersByTime(0)) // Evento toggle assíncrono do <details> no jsdom.
+  fireEvent.click(screen.getByRole('button', { name: 'Edifícios 3D' }))
+}
+
+test('preserva 2D por padrão e alterna 3D/câmera sem recriar a instância', () => {
+  render(<WorldMap />)
+  const map = currentMap()
+  expect(map.addSource).not.toHaveBeenCalled()
+  activate3D()
+  expect(map.setLayoutProperty).toHaveBeenLastCalledWith('city-buildings-3d', 'visibility', 'visible')
+  expect(screen.getByLabelText('Inclinação atual')).toHaveTextContent('55°')
+  act(() => map.emit('idle'))
+  expect(screen.getByRole('status', { name: 'Cobertura 3D' })).toHaveTextContent('Edifícios disponíveis')
+  fireEvent.change(screen.getByRole('slider', { name: 'Inclinação da câmera' }), { target: { value: '30' } })
+  expect(screen.getByLabelText('Inclinação atual')).toHaveTextContent('30°')
+  fireEvent.click(screen.getByRole('button', { name: 'Mapa 2D' }))
+  expect(map.setLayoutProperty).toHaveBeenLastCalledWith('city-buildings-3d', 'visibility', 'none')
+  expect(map.pitch).toBe(0)
+  expect(map.center).toEqual({ lng: -48.5482, lat: -27.5969 })
+  expect(engine.instances).toHaveLength(1)
+})
+
+test('regiões sem edifícios preservam o mapa base e zoom distante pede aproximação', () => {
+  render(<WorldMap />)
+  currentMap().features = []
+  activate3D()
+  act(() => currentMap().emit('idle'))
+  expect(screen.getByRole('status', { name: 'Cobertura 3D' })).toHaveTextContent('Mapa base preservado')
+  currentMap().zoom = 10
+  act(() => currentMap().emit('idle'))
+  expect(screen.getByRole('status', { name: 'Cobertura 3D' })).toHaveTextContent('Aproxime')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+test('seleção distingue alturas do provedor e estimativas locais sem altura disponível', () => {
+  render(<WorldMap />)
+  activate3D()
+  act(() => currentMap().emit('click', { point: { x: 100, y: 100 } }))
+  expect(screen.getByLabelText('Edificação selecionada')).toHaveTextContent('30.0 m · base: 3.0 m')
+  expect(screen.getByLabelText('Edificação selecionada')).toHaveTextContent('não distinguível')
+  currentMap().features = [{ properties: {} }]
+  act(() => currentMap().emit('click', { point: { x: 100, y: 100 } }))
+  expect(screen.getByLabelText('Edificação selecionada')).toHaveTextContent('6.0 m')
+  expect(screen.getByLabelText('Edificação selecionada')).toHaveTextContent('Estimativa local')
+})
+
+test('falha do DEM remove relevo e mantém mapa e edifícios disponíveis', () => {
+  render(<WorldMap />)
+  activate3D()
+  const map = currentMap()
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Relevo experimental' }))
+  expect(map.setTerrain).toHaveBeenCalledWith({ source: TERRAIN_SOURCE_ID, exaggeration: 1 })
+  act(() => map.emit('error', { sourceId: TERRAIN_SOURCE_ID }))
+  expect(screen.getByRole('status', { name: 'Estado do relevo' })).toHaveTextContent('Base plana preservada')
+  expect(screen.getByRole('status', { name: 'Estado do mapa' })).toHaveTextContent('Mapa carregado')
+  expect(map.setTerrain).toHaveBeenLastCalledWith(null)
+  expect(map.removeSource).toHaveBeenCalledWith(TERRAIN_SOURCE_ID)
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+test('DEM aceita zero no nível do mar e voltar a 2D libera fonte e timers', () => {
+  render(<WorldMap />)
+  activate3D()
+  const map = currentMap()
+  map.elevation = 0
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Relevo experimental' }))
+  act(() => map.emit('idle'))
+  expect(screen.getByRole('status', { name: 'Estado do relevo' })).toHaveTextContent('DEM aprox. 0 m')
+  fireEvent.click(screen.getByRole('button', { name: 'Mapa 2D' }))
+  expect(map.removeSource).toHaveBeenCalledWith(TERRAIN_SOURCE_ID)
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+test('DEM sem cobertura, timeout e desmontagem têm fallback e liberação', () => {
+  const { unmount } = render(<StrictMode><WorldMap /></StrictMode>)
+  activate3D()
+  const map = currentMap()
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Relevo experimental' }))
+  act(() => vi.advanceTimersByTime(MAP_LOAD_TIMEOUT_MS))
+  expect(screen.getByRole('status', { name: 'Estado do relevo' })).toHaveTextContent('Base plana preservada')
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Relevo experimental' }))
+  map.elevation = null
+  act(() => map.emit('idle'))
+  expect(screen.getByRole('checkbox', { name: 'Relevo experimental' })).not.toBeChecked()
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Relevo experimental' }))
+  unmount()
+  expect(map.remove).toHaveBeenCalledTimes(1)
+  expect(map.removeSource).toHaveBeenCalledTimes(3)
+  expect([...map.listeners.values()].every((listeners) => listeners.size === 0)).toBe(true)
+  expect(vi.getTimerCount()).toBe(0)
 })

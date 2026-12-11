@@ -1,10 +1,12 @@
 import type { StyleSpecification } from 'maplibre-gl'
+import { createBuildingsLayer } from './buildings3d'
 
-// Estilo original Trevvos: somente geometria 2D do esquema OpenMapTiles.
+// Estilo original Trevvos; a camada 3D só é habilitada por ação explícita.
 export function createUrbanStyle(): StyleSpecification {
   return {
     version: 8,
     name: 'Trevvos — Noite Atlântica',
+    light: { anchor: 'viewport', color: '#f0e4cb', intensity: 0.45, position: [1.5, 210, 35] },
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: { city: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
     layers: [
@@ -48,6 +50,7 @@ export function createUrbanStyle(): StyleSpecification {
         filter: ['in', ['get', 'class'], ['literal', ['path', 'track']]],
         paint: { 'line-color': '#7c8c87', 'line-width': 1, 'line-dasharray': [2, 2] },
       },
+      createBuildingsLayer(),
       {
         id: 'street-names', type: 'symbol', source: 'city', 'source-layer': 'transportation_name', minzoom: 12,
         layout: {

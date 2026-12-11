@@ -77,6 +77,42 @@
 .maplibregl-ctrl-group button { width: 38px; height: 38px; }
 .maplibregl-canvas:focus-visible { outline: 2px solid #d5b576; outline-offset: -3px; }
 
+.map-experiment {
+  position: absolute;
+  top: 10.5rem;
+  right: 1.6rem;
+  width: min(17rem, calc(100% - 2.5rem));
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #40505e;
+  border-radius: 4px;
+  background: #101a29f5;
+  font-size: 0.75rem;
+}
+.map-experiment summary { cursor: pointer; color: #dbca9e; }
+.map-mode-buttons { display: flex; gap: 0.4rem; margin-block: 0.8rem; }
+.map-mode-buttons button { flex: 1; padding: 0.5rem 0.3rem; border: 1px solid #637889; border-radius: 3px; background: #142537; color: #eee8d6; font: inherit; cursor: pointer; }
+.map-mode-buttons button[aria-pressed="true"] { background: #d5b576; color: #111a25; }
+.map-mode-buttons button:disabled { cursor: wait; opacity: 0.5; }
+.pitch-control { display: block; }
+.pitch-control output { float: right; }
+.pitch-control input { display: block; width: 100%; margin: 0.7rem 0; accent-color: #d5b576; }
+.terrain-toggle { display: flex; align-items: center; gap: 0.5rem; }
+.terrain-toggle input { accent-color: #d5b576; }
+.experiment-note { margin-bottom: 0; color: #b4c2ce; font-size: 0.65rem; }
+.building-readout { max-width: 20rem; font-size: 0.7rem; color: #ced6de; }
+.building-readout p { margin: 0.55rem 0 0; }
+
+@media (max-width: 640px) {
+  .map-experiment { top: 13rem; right: 1.25rem; }
+  .building-readout { font-size: 0.65rem; }
+  .map-readout:has(.building-readout) details { display: none; }
+}
+
+@media (max-height: 560px) {
+  .map-experiment { top: 1rem; right: 4.5rem; max-height: calc(100dvh - 5rem); overflow-y: auto; }
+  .building-readout p:not(:first-child) { display: none; }
+}
+
 @media (max-width: 540px) {
   .map-heading { max-width: calc(100% - 6rem); }
   .map-subtitle { max-width: 13rem; }
