@@ -5,6 +5,7 @@ import { mountMap, type MapStatus } from './mapSession'
 import type { BuildingHeight } from './buildings3d'
 import type { BuildingCoverage, Map3DControls, MapMode, TerrainState } from './map3dSession'
 import { renderProfile } from './terrain'
+import { CHARACTER_CONFIG, type CharacterControls, type CharacterGround } from './character/characterConfig'
 import './worldMap.css'
 
 interface WorldMapProps {
@@ -19,6 +20,7 @@ export function WorldMap({ initialView = INITIAL_MAP_VIEW, locationName = INITIA
 
 function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
   const container = useRef<HTMLDivElement>(null)
+  const experimentPanel = useRef<HTMLDetailsElement>(null)
   const [status, setStatus] = useState<MapStatus>('loading')
   const [view, setView] = useState(initialView)
   const [attempt, setAttempt] = useState(0)
@@ -27,6 +29,9 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
   const [coverage, setCoverage] = useState<BuildingCoverage>('off')
   const [terrain, setTerrain] = useState<TerrainState>({ status: 'off', elevation: null })
   const [building, setBuilding] = useState<BuildingHeight | null>(null)
+  const characterControls = useRef<CharacterControls | null>(null)
+  const [characterStatus, setCharacterStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [characterGround, setCharacterGround] = useState<CharacterGround>({ kind: 'pending', elevation: null })
   const [profile] = useState(() => renderProfile(window.innerWidth, window.devicePixelRatio || 1,
     window.matchMedia?.('(pointer: coarse)').matches ?? false))
   const { longitude, latitude, zoom, bearing } = initialView
@@ -37,6 +42,8 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
       onStatus: setStatus, onView: setView,
       onController: (controller) => { controls.current = controller },
       onCoverage: setCoverage, onTerrain: setTerrain, onBuilding: setBuilding,
+      onCharacterStatus: setCharacterStatus, onCharacterGround: setCharacterGround,
+      onCharacterController: (controller) => { characterControls.current = controller },
     })
   }, [longitude, latitude, zoom, bearing, attempt])
 
@@ -46,6 +53,8 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
     setCoverage('off')
     setTerrain({ status: 'off', elevation: null })
     setBuilding(null)
+    setCharacterStatus('loading')
+    setCharacterGround({ kind: 'pending', elevation: null })
     setAttempt((previous) => previous + 1)
   }
 
@@ -53,6 +62,14 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
     if (!controls.current?.setMode(next)) return
     setMode(next)
     if (next === '2d') setTerrain({ status: 'off', elevation: null })
+  }
+
+  function inspectCharacter() {
+    if (characterStatus !== 'ready') return
+    changeMode('3d')
+    if (characterControls.current?.focus() && profile.mobile && experimentPanel.current) {
+      experimentPanel.current.open = false
+    }
   }
 
   return (
@@ -77,7 +94,7 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
         </p>
       )}
 
-      <details className="map-experiment">
+      <details ref={experimentPanel} className="map-experiment">
         <summary>Visão 2D / 3D</summary>
         <div role="group" aria-label="Modo de visualização" className="map-mode-buttons">
           <button type="button" aria-pressed={mode === '2d'} onClick={() => changeMode('2d')} disabled={status === 'loading'}>Mapa 2D</button>
@@ -101,6 +118,22 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
             terrain.status === 'loading' ? 'Carregando relevo…' :
               terrain.status === 'unavailable' ? 'Relevo indisponível. Base plana preservada.' : 'Relevo desligado · base plana'}
         </p>
+        <section className="character-controls" aria-label="Personagem estático">
+          <p className="character-title">Personagem · {CHARACTER_CONFIG.place}</p>
+          <p role="status" aria-label="Estado do personagem">
+            {characterStatus === 'ready' ? 'Personagem pronto · 1,75 m' :
+              characterStatus === 'loading' ? 'Carregando personagem…' : 'Personagem indisponível. O mapa continua disponível.'}
+          </p>
+          <button type="button" onClick={inspectCharacter} disabled={characterStatus !== 'ready'}>Centralizar personagem</button>
+          <p className="experiment-note">Abre inspeção em 3D. Personagem permanece parado.</p>
+          {characterStatus === 'error' ? <button type="button" onClick={() => characterControls.current?.retry()}>Recarregar personagem</button> : null}
+          {characterStatus === 'ready' ? (
+            <p role="status" aria-label="Solo do personagem" className="experiment-note">
+              {characterGround.kind === 'pending' ? 'Aguardando relevo sob o personagem…' :
+                characterGround.kind === 'terrain' ? `Pés no DEM aprox. ${characterGround.elevation?.toFixed(1)} m` : 'Pés na base plana · sem DEM'}
+            </p>
+          ) : null}
+        </section>
       </details>
 
       <aside className="map-readout" aria-label="Navegação do mapa">
@@ -115,7 +148,7 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
             <p role="status" aria-label="Cobertura 3D">
               {coverage === 'available' ? 'Edifícios disponíveis nesta vista.' :
                 coverage === 'zoom' ? 'Aproxime o mapa para ver edifícios.' :
-                  coverage === 'loading' ? 'Verificando edifícios…' : 'Sem dados 3D nesta vista. Mapa base preservado.'}
+                  coverage === 'loading' ? 'Verificando edifícios…' : 'Sem edifícios nesta vista. Mapa base preservado.'}
             </p>
             <p>Azul: altura do provedor, pode ser estimada.<br />Âmbar: estimativa local de 6 m.</p>
             {building ? (

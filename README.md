@@ -2,8 +2,9 @@
 
 Aplicação React + TypeScript + Vite com um mapa geográfico real em tela inteira.
 A base 2D permite explorar Florianópolis com MapLibre GL JS e lugares reais.
-A [issue #3](https://github.com/lucastrevvos/trevvos-gta/issues/3) adiciona um
-experimento opcional de edifícios extrudados, inclinação e relevo.
+Há edifícios extrudados, inclinação e relevo opcionais. A
+[issue #4](https://github.com/lucastrevvos/trevvos-gta/issues/4) integra um personagem
+humanoide estático original ao mapa por uma camada customizada Three.js.
 
 ## Requisitos e instalação
 
@@ -33,9 +34,11 @@ Se a porta estiver ocupada, o Vite informa a próxima porta disponível.
 | `npm test` | Testes com Vitest, Testing Library e jsdom, sem modo interativo |
 | `npm run test:watch` | Testes em modo de observação |
 | `npm run test:e2e` | Testes locais no Chromium com Playwright e dados reais |
+| `npm run asset:character` | Gerar o GLB original local a partir de primitivas |
+| `npm run asset:character:check` | Conferir se o GLB corresponde ao gerador versionado |
 | `npm run build` | Typecheck e bundle de produção em `dist/` |
 | `npm run preview` | Servir o build já gerado, normalmente na porta 4173 |
-| `npm run check` | Lint, typecheck, testes e build, como na CI |
+| `npm run check` | Lint, typecheck, testes, verificação do GLB e build, como na CI |
 | `npm audit --audit-level=high` | Consultar vulnerabilidades das dependências |
 
 Para validar uma instalação limpa, use `npm ci` e depois `npm run check`.
@@ -51,9 +54,13 @@ src/
   main.tsx          # Entrada React e StrictMode
   app/             # Composição da aplicação, tela inicial, CSS e teste
   features/map/    # Tela do mapa, sessão MapLibre, configuração e estilo original
+    character/     # Configuração, camada Three.js, carregamento e descarte do modelo
   test/setup.ts    # Matchers de DOM e limpeza entre testes
 e2e/map.spec.ts    # Integração real com WebGL e OpenFreeMap
 e2e/3d.spec.ts     # Perspectiva 3D, DEM, fallbacks e avaliação móvel
+e2e/character.spec.ts # Personagem real, retry, preservação de modos e avaliação móvel
+public/models/    # GLB original, origem e licença MIT do modelo
+scripts/generate-character.mjs # Receita original reproduzível do GLB
 public/terrain-attribution.html # Créditos do DEM
 .github/workflows/ci.yml
 AGENTS.md          # Regras permanentes para colaboradores e agentes
@@ -75,7 +82,8 @@ AGENTS.md          # Regras permanentes para colaboradores e agentes
 
 O mapa preenche a viewport. O estilo original **Noite Atlântica** usa mar azul
 profundo, áreas verdes discretas, ruas cinza e vias principais douradas. O mapa
-inicia em 2D; a visualização 3D é opcional e não inclui personagens ou gameplay.
+inicia em 2D; a visualização 3D é opcional. O personagem desta etapa é estático,
+sem gameplay, animação ou controle de movimentação.
 
 Altere `INITIAL_MAP_VIEW` e `INITIAL_LOCATION_NAME` em
 [`src/features/map/mapConfig.ts`](src/features/map/mapConfig.ts) para configurar
@@ -146,6 +154,49 @@ Isso é um proxy de responsividade no desktop, não FPS de GPU, consumo de bater
 memória de vídeo ou garantia em celular físico. Consulte o
 [relatório do experimento](docs/playtests/issue-3.md) e valide em hardware real.
 
+## Personagem estático no mapa
+
+Abra **Visão 2D / 3D** e aguarde **Personagem pronto · 1,75 m**. Use
+**Centralizar personagem**: a câmera entra no modo de inspeção 3D, aproxima para
+zoom 21,5 e aponta para a frente do personagem. No perfil móvel, o painel fecha
+automaticamente para não cobrir o modelo. Gire, ajuste a inclinação ou afaste o
+zoom para inspecionar o entorno; setas controlam a câmera, nunca o personagem.
+
+Posição inicial: **Praça XV de Novembro**, Florianópolis, longitude **-48.54975**,
+latitude **-27.59750**. É uma posição virtual no parque público mapeado no
+[OpenStreetMap, way 130549883](https://www.openstreetmap.org/way/130549883), não GPS.
+Edite [`characterConfig.ts`](src/features/map/character/characterConfig.ts) para
+alterar coordenadas, altura, orientação e câmera de inspeção. Norte = 0°;
+o modelo GLB tem +Y para cima e +Z para a frente.
+
+**Trevvos Citizen** é um modelo original procedural criado por Codex para Trevvos
+GTA: 47.560 bytes, 416 triângulos, oito malhas/materiais, sem texturas externas,
+rig ou animações. Arquivo em `public/models/trevvos-citizen.glb`; autoria, receita e
+[licença MIT](public/models/LICENSE.txt) estão em
+[`public/models/README.md`](public/models/README.md). Não contém assets de GTA ou
+modelo de terceiros. A licença do modelo/gerador não altera a dos outros arquivos.
+
+A camada Three.js é carregada por import dinâmico após o mapa estar pronto. Usa o
+mesmo canvas/contexto WebGL e buffer de profundidade (`renderingMode: '3d'`), com
+`autoClear=false`; não limpa o mapa, não força perda de contexto e não possui loop
+RAF próprio. Iluminação estilizada por duas luzes, sem sombras dinâmicas adicionais.
+
+A escala usa metros convertidos por Mercator na latitude do personagem. Os pés
+são normalizados para o chão, com offset de 3 cm contra z-fighting. Com relevo, a
+camada consulta o DEM **na posição do personagem**, em eventos de terreno/idle.
+Enquanto a elevação não estiver disponível, oculta o modelo e informa o estado;
+sem DEM, utiliza o mesmo plano zero do mapa. Altitude é aproximada, não levantamento.
+
+Falha no GLB/import/renderizador ou timeout de 20 s informa indisponibilidade e
+oferece **Recarregar personagem**. Isso mantém mapa, câmera e modos existentes.
+Desmontagem/retry abortam o fetch, invalidam respostas tardias, removem a camada
+e liberam geometrias, materiais, texturas/imagens, listeners, timers e renderer.
+
+O zoom máximo passa a 22 para permitir inspeção de um humanoide em escala real.
+É overzoom de cartografia existente, não aumento da precisão/detalhe geográfico.
+Em zooms urbanos distantes, 1,75 m ocupa poucos pixels; use o controle de inspeção.
+Relatório, desempenho e capturas em [issue-4.md](docs/playtests/issue-4.md).
+
 ## Fonte cartográfica e atribuição
 
 O estilo é local, em `src/features/map/urbanStyle.ts`. Tiles vetoriais e glifos
@@ -178,6 +229,8 @@ o servidor. Verifica tiles reais, zoom, pan, rotação, ausência de solicitaç�
 GPS, recuperação após bloquear a rede, viewport mobile e feedback sem WebGL.
 Também verifica edifícios reais, câmera inclinada, DEM, fallback sem footprints,
 retorno ao 2D e avaliação móvel com CPU 4×. Gera capturas 3D e relatório de navegação.
+Inclui o personagem no mesmo canvas, inspeção, relevo sob os pés, GLB local,
+falha/retry do modelo, preservação dos modos e órbita móvel com CPU 4×.
 Screenshots e traces ficam em `test-results/` (ignorado pelo Git).
 
 Esses testes são separados de `npm run check` porque exigem WebGL, um Chromium
@@ -187,10 +240,11 @@ O build pode avisar sobre o tamanho do bundle do MapLibre; esse aviso não é oc
 
 ## Escopo e segurança
 
-Esta etapa não implementa personagens, movimentação de personagens, missões,
+Esta etapa não implementa movimentação controlável, personalização, missões,
 autenticação, backend, multiplayer ou IA. Esses recursos pertencem às demais issues.
 Não há deploy ou serviço pago nesta etapa. As integrações externas de runtime
 são tiles/glifos do OpenFreeMap e, quando ativado, DEM público Mapzen/AWS.
+Three.js, seu código e o modelo são servidos localmente; nenhum serviço 3D foi contratado.
 
 Nunca versione credenciais. Arquivos `.env*` são ignorados; variáveis `VITE_*`
 entram no bundle público e não podem conter segredos. Não envie dados de usuários

@@ -5,12 +5,14 @@ import { createUrbanStyle } from './urbanStyle'
 import { attach3D, type Map3DCallbacks } from './map3dSession'
 import { isTerrainError, renderProfile } from './terrain'
 import type { MapEventType } from 'maplibre-gl'
+import { attachCharacter } from './character/characterSession'
+import type { CharacterCallbacks } from './character/characterConfig'
 
 setWorkerUrl(workerUrl)
 
 export type MapStatus = 'loading' | 'ready' | 'error'
 
-interface MapCallbacks extends Map3DCallbacks {
+interface MapCallbacks extends Map3DCallbacks, CharacterCallbacks {
   onStatus: (status: MapStatus) => void
   onView: (view: MapView) => void
 }
@@ -22,6 +24,7 @@ export function mountMap(container: HTMLDivElement, view: MapView, callbacks: Ma
   let failed = false
   let timeout: ReturnType<typeof setTimeout> | undefined
   let dispose3D: (() => void) | undefined
+  let disposeCharacter: (() => void) | undefined
 
   const onError = (event?: MapEventType['error']) => {
     if (disposed || isTerrainError(event)) return
@@ -48,6 +51,7 @@ export function mountMap(container: HTMLDivElement, view: MapView, callbacks: Ma
     if (disposed) return
     disposed = true
     clearTimeout(timeout)
+    disposeCharacter?.()
     dispose3D?.()
     if (map) {
       map.off('load', onLoad)
@@ -64,7 +68,7 @@ export function mountMap(container: HTMLDivElement, view: MapView, callbacks: Ma
     map = new Map({
       container, style: createUrbanStyle(),
       center: [view.longitude, view.latitude], zoom: view.zoom, bearing: view.bearing,
-      pitch: 0, maxPitch: 0, minZoom: 2, maxZoom: 18,
+      pitch: 0, maxPitch: 0, minZoom: 2, maxZoom: 22,
       pixelRatio: profile.pixelRatio, maxTileCacheSize: profile.maxTileCacheSize,
       maxTileCacheZoomLevels: 2,
       attributionControl: false, // Atribuição persistente no componente, inclusive em falhas.
@@ -81,6 +85,7 @@ export function mountMap(container: HTMLDivElement, view: MapView, callbacks: Ma
     map.on('moveend', onView)
     map.addControl(new NavigationControl({ showZoom: true, showCompass: true, visualizePitch: true }), 'top-right')
     dispose3D = attach3D(map, callbacks, profile)
+    disposeCharacter = attachCharacter(map, callbacks, profile.maxPitch)
     timeout = setTimeout(onError, MAP_LOAD_TIMEOUT_MS)
   } catch {
     dispose()
