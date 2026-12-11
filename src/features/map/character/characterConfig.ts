@@ -1,3 +1,5 @@
+import type { CharacterState } from './characterMotion'
+
 export const CHARACTER_LAYER_ID = 'trevvos-static-character'
 
 export const CHARACTER_CONFIG = {
@@ -31,9 +33,12 @@ export interface CharacterGround {
 export interface CharacterControls {
   focus: () => boolean
   retry: () => void
+  setControl: (enabled: boolean) => boolean
 }
 export interface CharacterCallbacks {
   onCharacterStatus?: (status: 'loading' | 'ready' | 'error') => void
   onCharacterGround?: (ground: CharacterGround) => void
   onCharacterController?: (controls: CharacterControls | null) => void
+  onCharacterState?: (state: CharacterState) => void
+  onCharacterControl?: (enabled: boolean) => void
 }

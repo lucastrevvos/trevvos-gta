@@ -3,6 +3,7 @@ import type { CustomRenderMethodInput, Map as LibreMap } from 'maplibre-gl'
 import { expect, test, vi } from 'vitest'
 import { CHARACTER_CONFIG } from './characterConfig'
 import { createCharacterLayer } from './characterLayer'
+import { createCharacterState } from './characterMotion'
 
 function fixture() {
   const listeners = new Map<string, Set<() => void>>()
@@ -10,7 +11,7 @@ function fixture() {
   const map = {
     getCanvas: () => document.createElement('canvas'),
     getTerrain: () => ground.enabled ? { source: 'ground-elevation' } : null,
-    queryTerrainElevation: () => ground.elevation,
+    queryTerrainElevation: vi.fn(() => ground.elevation),
     triggerRepaint: vi.fn(),
     on: (event: string, callback: () => void) => { if (!listeners.has(event)) listeners.set(event, new Set()); listeners.get(event)?.add(callback) },
     off: (event: string, callback: () => void) => { listeners.get(event)?.delete(callback) },
@@ -54,6 +55,30 @@ test('compartilha canvas/contexto/profundidade e libera renderer, modelo e liste
   expect([...f.listeners.values()].every((set) => set.size === 0)).toBe(true)
   layer.render(f.context, input)
   expect(f.renderer.render).toHaveBeenCalledTimes(1)
+})
+
+test('movimento consulta terreno nas novas coordenadas e não repinta continuamente em idle', async () => {
+  const f = fixture()
+  const state = createCharacterState(CHARACTER_CONFIG)
+  f.ground.enabled = true
+  f.ground.elevation = 2
+  const layer = createCharacterLayer(CHARACTER_CONFIG, { onCharacterStatus: f.status }, {
+    load: async () => f.model, renderer: () => f.renderer,
+  }, state)
+  layer.onAdd?.(f.owner, f.context)
+  await vi.waitFor(() => expect(f.status).toHaveBeenCalledWith('ready'))
+  state.longitude += 0.00001
+  state.headingDegrees = 90
+  state.animation = 'walk'
+  layer.updateCharacter()
+  expect(f.map.queryTerrainElevation).toHaveBeenLastCalledWith([state.longitude, state.latitude])
+  const count = f.map.triggerRepaint.mock.calls.length
+  layer.render(f.context, input)
+  f.listeners.get('idle')?.forEach((callback) => callback())
+  expect(f.map.triggerRepaint).toHaveBeenCalledTimes(count)
+  layer.onRemove?.(f.owner, f.context)
+  layer.updateCharacter()
+  expect(f.map.triggerRepaint).toHaveBeenCalledTimes(count)
 })
 
 test('oculta durante DEM pendente e reage ao solo disponível e ao retorno à base plana', async () => {

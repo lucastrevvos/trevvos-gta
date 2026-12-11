@@ -132,3 +132,12 @@
   .map-feedback { top: 7rem; }
   .map-readout { bottom: 2.5rem; padding: 0.5rem 0.8rem; }
 }
+.character-motion { position: absolute; z-index: 2; bottom: 2.5rem; left: 50%; transform: translateX(-50%); max-width: calc(100% - 2rem); padding: .6rem .8rem; background: #101e29ee; border: 1px solid #438f8580; border-radius: .5rem; font-size: .75rem; text-align: center; }
+.character-motion p { margin: 0 0 .25rem; }
+.character-motion output { display: inline-block; margin: 0 .3rem; font-variant-numeric: tabular-nums; }
+.character-motion button { display: block; margin: .4rem auto 0; padding: .4rem .7rem; border: 1px solid #9bbfbb; border-radius: 3px; background: #25473f; color: #f2ede0; font: inherit; cursor: pointer; }
+@media (max-width: 640px) {
+  .character-motion { bottom: 3rem; width: max-content; }
+  .map-readout { bottom: 9rem; }
+  .character-control-active .map-readout { display: none; }
+}

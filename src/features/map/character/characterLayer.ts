@@ -3,13 +3,18 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { CustomLayerInterface, Map as LibreMap } from 'maplibre-gl'
 import { CHARACTER_LAYER_ID, type CharacterCallbacks, type CharacterConfig, type CharacterGround } from './characterConfig'
 import { characterMatrix, disposeCharacter, normalizeCharacter } from './characterModel'
+import { createCharacterState, type CharacterState } from './characterMotion'
+import { createCharacterAnimation } from './characterAnimation'
 
 interface LayerDependencies {
   load: (signal: AbortSignal) => Promise<Object3D>
   renderer: (canvas: HTMLCanvasElement, context: WebGL2RenderingContext) => Pick<WebGLRenderer, 'autoClear' | 'resetState' | 'setViewport' | 'render' | 'dispose'>
 }
 
-export function createCharacterLayer(config: CharacterConfig, callbacks: CharacterCallbacks, dependencies?: LayerDependencies): CustomLayerInterface {
+export interface CharacterLayer extends CustomLayerInterface { updateCharacter: () => void }
+
+export function createCharacterLayer(config: CharacterConfig, callbacks: CharacterCallbacks, dependencies?: LayerDependencies,
+  state: CharacterState = createCharacterState(config)): CharacterLayer {
   const load = dependencies?.load ?? (async (signal: AbortSignal) => {
     const response = await fetch(config.modelUrl, { signal, credentials: 'same-origin' })
     if (!response.ok) throw new Error('Modelo indisponível')
@@ -27,6 +32,7 @@ export function createCharacterLayer(config: CharacterConfig, callbacks: Charact
   let disposed = false
   let failed = false
   let ground: CharacterGround = { kind: 'pending', elevation: null }
+  let animate: ReturnType<typeof createCharacterAnimation> | undefined
 
   function fail() {
     if (disposed || failed) return
@@ -36,11 +42,11 @@ export function createCharacterLayer(config: CharacterConfig, callbacks: Charact
   function updateGround() {
     if (disposed || !map) return
     const terrain = map.getTerrain()
-    const elevation = terrain ? map.queryTerrainElevation([config.longitude, config.latitude]) : 0
+    const elevation = terrain ? map.queryTerrainElevation([state.longitude, state.latitude]) : 0
     const next: CharacterGround = elevation === null || !Number.isFinite(elevation) ?
       { kind: 'pending', elevation: null } : { kind: terrain ? 'terrain' : 'flat', elevation }
     if (model) model.visible = next.kind !== 'pending'
-    if (next.elevation !== null) transform.copy(characterMatrix(config, next.elevation))
+    if (next.elevation !== null) transform.copy(characterMatrix({ ...config, ...state }, next.elevation))
     if (next.kind !== ground.kind || next.elevation !== ground.elevation) {
       ground = next
       callbacks.onCharacterGround?.(next)
@@ -62,6 +68,12 @@ export function createCharacterLayer(config: CharacterConfig, callbacks: Charact
     id: CHARACTER_LAYER_ID,
     type: 'custom',
     renderingMode: '3d',
+    updateCharacter() {
+      if (disposed || failed) return
+      updateGround()
+      animate?.(state)
+      map?.triggerRepaint()
+    },
     onAdd(owner, gl) {
       map = owner
       try {
@@ -77,6 +89,8 @@ export function createCharacterLayer(config: CharacterConfig, callbacks: Charact
           if (disposed || failed) { disposeCharacter(loaded); return }
           try {
             model = normalizeCharacter(loaded, config.heightMeters)
+            animate = createCharacterAnimation(model)
+            animate(state)
             scene.add(model)
             updateGround()
             callbacks.onCharacterStatus?.('ready')

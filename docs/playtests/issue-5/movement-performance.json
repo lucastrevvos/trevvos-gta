@@ -1,0 +1,11 @@
+{
+  "environment": "Chromium/Windows 390x844 DPR3 CPU4x; teclado emulado, não celular físico",
+  "samples": 42,
+  "medianIntervalMs": 50.099999999999454,
+  "p95IntervalMs": 83.39999999999964,
+  "idleTaskSeconds": 0.025866999999999862,
+  "jsHeapBytes": 19855156,
+  "modelBytes": 54808,
+  "meshes": 17,
+  "note": "rAF da página durante caminhada, não FPS/GPU; idle 1,2 s, sem RAF do controlador; DEM desligado"
+}

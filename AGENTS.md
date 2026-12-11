@@ -33,9 +33,9 @@ explícito do mantenedor.
 - Preserve 2D como padrão e a alternância sem recriar o mapa. Alturas do provedor
   podem ser aproximações; identifique incerteza e estimativas locais. Não invente
   footprints. Relevo é opcional, com atribuição, exagero 1× e fallback para base plana.
-- `features/map/character/` possui o personagem estático. Reutilize o canvas/contexto
+- `features/map/character/` possui estado, entrada, simulação métrica e apresentação do personagem. Reutilize o canvas/contexto
   do MapLibre e profundidade 3D; nunca limpe seus buffers nem use forceContextLoss.
-  Não adicione RAF contínuo para um modelo estático. Elevação vem da posição do
+  Agende RAF apenas durante entrada ativa; idle não exige loop de animação. Elevação vem da posição do
   personagem; aguarde dados ou mantenha a base plana coerente com o mapa.
 - O GLB original e sua licença ficam em `public/models/`; o gerador é
   `scripts/generate-character.mjs`. Preserve procedência/licença e escala métrica.
@@ -62,7 +62,9 @@ explícito do mantenedor.
   emulação móvel e intervalos rAF não são medição de GPU nem teste de celular físico.
 - Para o personagem, valide GLB, altura/orientação, compartilhamento de profundidade,
   descarte deduplicado e respostas tardias/abortadas. Remover personagem não pode
-  destruir o contexto do mapa. Não antecipe movimentação, rig ou personalização.
+  destruir o contexto do mapa. Movimento deve normalizar diagonais, limitar delta,
+  respeitar limites em metros/coordenadas, parar em blur/aba oculta e liberar entrada/RAF.
+  Teste a devolução do teclado ao mapa; não antecipe câmera definitiva, colisões completas ou personalização.
 - A CI deve manter paridade com `npm run check`, executar em PRs para `main`, usar
   `npm ci` e falhar se qualquer verificação falhar. Não ignore erros de CI.
 

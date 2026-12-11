@@ -18,7 +18,7 @@ function setup() {
   const removed = vi.fn()
   factory.create.mockImplementation((_config, next: CharacterCallbacks) => {
     callbacks = next
-    return { id: 'trevvos-static-character', type: 'custom', render: vi.fn(), onRemove: removed }
+    return { id: 'trevvos-static-character', type: 'custom', render: vi.fn(), updateCharacter: vi.fn(), onRemove: removed }
   })
   const map = {
     on: (_event: string, callback: () => void) => { listeners.add(callback) },
@@ -27,6 +27,9 @@ function setup() {
     getLayer: () => layer,
     removeLayer: vi.fn(() => { layer?.onRemove?.(map as unknown as LibreMap, {} as WebGL2RenderingContext); layer = undefined }),
     easeTo: vi.fn(),
+    stop: vi.fn(), jumpTo: vi.fn(),
+    keyboard: { isEnabled: () => true, disable: vi.fn(), enable: vi.fn() },
+    getCanvas: () => document.createElement('canvas'),
   }
   const status = vi.fn()
   const dispose = attachCharacter(map as unknown as LibreMap, {
@@ -56,6 +59,24 @@ test('inspeção usa posição conhecida e limite da câmera; retry mantém a in
   f.dispose()
   expect(f.removed).toHaveBeenCalledTimes(2)
   expect(f.listeners.size).toBe(0)
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+test('ativação aguarda modelo e retry/desmontagem devolvem teclado ao mapa', async () => {
+  const f = setup()
+  expect(f.controls().setControl(true)).toBe(false)
+  f.load()
+  await vi.waitFor(() => expect(f.map.addLayer).toHaveBeenCalledTimes(1))
+  f.current().onCharacterStatus?.('ready')
+  expect(f.controls().setControl(true)).toBe(true)
+  expect(f.map.keyboard.disable).toHaveBeenCalledOnce()
+  f.controls().retry()
+  expect(f.map.keyboard.enable).toHaveBeenCalledOnce()
+  await vi.waitFor(() => expect(f.map.addLayer).toHaveBeenCalledTimes(2))
+  f.current().onCharacterStatus?.('ready')
+  f.controls().setControl(true)
+  f.dispose()
+  expect(f.map.keyboard.enable).toHaveBeenCalledTimes(2)
   expect(vi.getTimerCount()).toBe(0)
 })
 
