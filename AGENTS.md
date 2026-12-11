@@ -1,0 +1,83 @@
+# Instruções permanentes
+
+Estas instruções se aplicam a todo o repositório. Leia integralmente a issue e seus
+critérios de aceite antes de editar. Entregue somente o escopo autorizado; não
+avance para outra issue, não faça merge e não contrate serviços pagos sem pedido
+explícito do mantenedor.
+
+## Desenvolvimento
+
+- Use Node.js 24 (mínimo 24.15.0), npm 11 e o `package-lock.json` versionado.
+- Instale com `npm ci`; alterações intencionais de dependências usam `npm install`
+  e incluem a atualização do lockfile. Evite dependências sem necessidade concreta.
+- Execute `npm run dev` e use o endereço impresso pelo Vite. Não exponha o servidor
+  à rede por padrão. Use UTF-8, LF e indentação de dois espaços.
+- Mantenha TypeScript estrito, componentes funcionais e HTML semântico. Preserve
+  navegação por teclado, foco visível e nomes acessíveis. Não use `any`, supressões
+  de lint/typecheck ou HTML bruto para contornar problemas.
+
+## Arquitetura
+
+- `src/main.tsx`: inicialização do React, estilos globais e StrictMode.
+- `src/app/`: composição da aplicação e elementos que existem no nível da aplicação.
+- Novas capacidades devem nascer em `src/features/<dominio>/` apenas quando
+  exigidas pela issue; mantenha componentes, lógica e testes próximos ao domínio.
+- Extraia utilitários ou componentes compartilhados apenas quando houver reuso.
+  Evite abstrações preventivas, dependências circulares e imports internos entre
+  features; a composição entre domínios pertence à camada de aplicação.
+- Separe acesso a dados de apresentação quando ele for introduzido. Não antecipe
+  backend, mapa, autenticação ou outros módulos do backlog nesta fundação.
+- Registre decisões e limitações no README ou em documentação curta no próprio PR.
+
+## Testes e verificações
+
+- Antes de abrir ou atualizar um PR, execute `npm ci` se dependências mudaram,
+  seguido de `npm run check` (lint, typecheck, Vitest e build). Não publique como
+  aprovado um comando que não executou; informe bloqueios e resultados reais.
+- Adicione testes proporcionais ao risco, focados no comportamento observável.
+  Use Vitest e Testing Library com consultas por papel/nome; evite testes que
+  apenas espelham a implementação ou snapshots sem valor funcional.
+- Coloque testes ao lado do código (`*.test.ts`/`*.test.tsx`). O setup compartilhado
+  está em `src/test/setup.ts`; isole estado e limpe efeitos entre testes.
+- Para alterações de UI, valide também o fluxo no navegador, quando disponível,
+  e reporte se só foi possível verificar DOM simulado ou respostas HTTP.
+- A CI deve manter paridade com `npm run check`, executar em PRs para `main`, usar
+  `npm ci` e falhar se qualquer verificação falhar. Não ignore erros de CI.
+
+## Segurança e custos
+
+- Nunca adicione segredos, tokens, dados pessoais ou credenciais em código, logs,
+  commits, issues ou PRs. `.env*` permanece ignorado; exemplos contêm só placeholders.
+- `VITE_*` é público no navegador. Credenciais de servidor nunca pertencem ao
+  frontend. Não introduza dependência de credenciais para executar esta base.
+- Não configure serviços pagos, assinaturas, deploy ou coleta de dados sem
+  autorização explícita. Não exponha o servidor local à rede sem necessidade.
+- Revise dependências e `npm audit --audit-level=high` ao alterá-las; não aplique
+  `npm audit fix --force` sem avaliar compatibilidade. Documente vulnerabilidades
+  não resolvidas, caso existam.
+- Na CI, mantenha permissões mínimas, Actions fixadas por SHA e checkout sem
+  persistir credenciais. Não execute código de PR com `pull_request_target`.
+
+## Git e GitHub Projects
+
+- Repositório: `lucastrevvos/trevvos-gta`.
+- Quadro: https://github.com/users/lucastrevvos/projects/3/views/1
+- Projeto: `PVT_kwHODB_5VM4BvfI8`; campo Status: `PVTSSF_lAHODB_5VM4BvfI8zhtfKV4`.
+  Consulte o projeto para confirmar IDs/opções antes de atualizar; não suponha que
+  esses identificadores continuarão iguais após uma reconfiguração.
+- Estados: Backlog → Ready → In Progress → Review → Testing → Done.
+- Reutilize as issues existentes. Não recrie backlog nem altere cards de outras
+  issues. Antes de codificar, mova somente a issue atribuída para In Progress.
+- Use GitHub CLI (`gh issue view`, `gh project item-edit`, `gh pr create` e
+  `gh pr checks`). Se faltar acesso, explique o bloqueio; não copie tokens para
+  arquivos do projeto. Nunca versione credenciais de automação.
+- Crie uma branch a partir da `main` atualizada: `feat/<numero>-<descricao>` ou
+  `fix/<numero>-<descricao>`. Não faça commits diretos em `main`; o commit inicial
+  de bootstrap com README já foi feito e não deve ser repetido.
+- Faça commits focados e abra PR para `main` com problema, solução, validação,
+  limitações relevantes e `Closes #<numero>`. Evite incluir mudanças não relacionadas.
+- Depois de abrir o PR, mova a issue para Review e acompanhe as verificações.
+  Corrija falhas antes de concluir a entrega. Referenciar `Closes` não autoriza
+  fechar a issue manualmente, fazer merge ou movê-la para Done.
+- Testing e Done dependem de revisão/aceite. Não faça merge, não feche a issue,
+  não altere permissões e não inicie a próxima issue sem autorização.
