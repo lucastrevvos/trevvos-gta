@@ -40,7 +40,7 @@ test('modo explícito separa teclado do mapa, para em idle e remove listeners/RA
   f.frame(116)
   expect(f.state.animation).toBe('walk')
   expect(f.state.headingDegrees).toBe(90)
-  expect(f.map.jumpTo).toHaveBeenCalledWith({ center: [f.state.longitude, f.state.latitude] })
+  expect(f.map.jumpTo).not.toHaveBeenCalled()
   f.key('KeyW', 'keyup')
   expect(f.state.animation).toBe('idle')
   expect(f.frames.size).toBe(0)
@@ -102,7 +102,7 @@ test('limita suspensão longa, espera DEM e encerra loop na borda', () => {
   f.session.dispose()
 })
 
-test('câmera preserva visão enquanto está na zona central e recentra ao sair', () => {
+test('simulação publica movimento sem reposicionar a câmera diretamente', () => {
   const f = fixture()
   Object.defineProperties(f.canvas, { clientWidth: { value: 600 }, clientHeight: { value: 800 } })
   f.map.project.mockReturnValue({ x: 300, y: 400 })
@@ -111,7 +111,8 @@ test('câmera preserva visão enquanto está na zona central e recentra ao sair'
   expect(f.map.jumpTo).not.toHaveBeenCalled()
   f.map.project.mockReturnValue({ x: 300, y: 300 })
   f.frame(132)
-  expect(f.map.jumpTo).toHaveBeenCalledExactlyOnceWith({ center: [f.state.longitude, f.state.latitude] })
+  expect(f.map.jumpTo).not.toHaveBeenCalled()
+  expect(f.update).toHaveBeenCalled()
   f.session.dispose()
 })
 

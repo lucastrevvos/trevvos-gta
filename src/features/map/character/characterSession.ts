@@ -4,6 +4,8 @@ import { CHARACTER_CONFIG, CHARACTER_LAYER_ID, type CharacterCallbacks, type Cha
 import { createCharacterState } from './characterMotion'
 import { createMovementSession } from './movementSession'
 import type { CharacterLayer } from './characterLayer'
+import { createFollowCamera } from './followCamera'
+import { attachMinimap } from '../hud/minimap'
 
 export function attachCharacter(map: LibreMap, callbacks: CharacterCallbacks, maxPitch: number, config: CharacterConfig = CHARACTER_CONFIG) {
   let disposed = false
@@ -14,9 +16,23 @@ export function attachCharacter(map: LibreMap, callbacks: CharacterCallbacks, ma
   const state = createCharacterState(config)
   let layer: CharacterLayer | undefined
   let groundReady = false
-  const movement = createMovementSession(map, state, () => layer?.updateCharacter(),
+  let controlled = false
+  let minimapEnabled = true
+  let disposeMinimap: (() => void) | undefined
+  const camera = createFollowCamera(map, state, maxPitch, (mode) => callbacks.onCameraMode?.(mode))
+  function updateMinimap() {
+    disposeMinimap?.()
+    disposeMinimap = controlled && minimapEnabled ? attachMinimap(map, (roads) => callbacks.onMinimapRoads?.(roads)) : undefined
+  }
+  const movement = createMovementSession(map, state, () => { layer?.updateCharacter(); camera.track() },
     (next) => callbacks.onCharacterState?.(next), () => ready && groundReady,
-    (enabled) => callbacks.onCharacterControl?.(enabled))
+    (enabled) => {
+      controlled = enabled
+      if (enabled) camera.setMode('follow')
+      else camera.reset()
+      updateMinimap()
+      callbacks.onCharacterControl?.(enabled)
+    })
   callbacks.onCharacterState?.({ ...state })
 
   function removeLayer() {
@@ -70,19 +86,20 @@ export function attachCharacter(map: LibreMap, callbacks: CharacterCallbacks, ma
   callbacks.onCharacterController?.({
     focus() {
       if (disposed || !loaded || !ready) return false
+      camera.setMode('free')
       map.easeTo({ center: [state.longitude, state.latitude], zoom: config.inspectionZoom,
-        pitch: Math.min(55, maxPitch), bearing: config.inspectionBearing, duration: 650 })
+        pitch: Math.min(55, maxPitch), bearing: config.inspectionBearing, duration: 650, padding: camera.basePadding() })
       return true
     },
     retry() { void start() },
     setControl(enabled) {
       if (disposed || !ready) return false
       map.stop()
-      if (enabled) map.jumpTo({ center: [state.longitude, state.latitude], zoom: config.inspectionZoom,
-        pitch: Math.min(55, maxPitch) })
       movement.setEnabled(enabled)
       return true
     },
+    setCamera(mode) { if (!disposed && controlled) camera.setMode(mode) },
+    setMinimap(enabled) { minimapEnabled = enabled; updateMinimap() },
   })
   return () => {
     if (disposed) return
@@ -92,6 +109,8 @@ export function attachCharacter(map: LibreMap, callbacks: CharacterCallbacks, ma
     map.off('load', onLoad)
     removeLayer()
     movement.dispose()
+    disposeMinimap?.()
+    camera.dispose()
     callbacks.onCharacterController?.(null)
   }
 }

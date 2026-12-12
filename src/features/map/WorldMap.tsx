@@ -7,6 +7,8 @@ import type { BuildingCoverage, Map3DControls, MapMode, TerrainState } from './m
 import { renderProfile } from './terrain'
 import { CHARACTER_CONFIG, type CharacterControls, type CharacterGround } from './character/characterConfig'
 import { createCharacterState, MOVEMENT_CONFIG } from './character/characterMotion'
+import { GameHud } from './hud/GameHud'
+import type { CameraMode } from './character/followCamera'
 import './worldMap.css'
 
 interface WorldMapProps {
@@ -35,6 +37,10 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
   const [characterGround, setCharacterGround] = useState<CharacterGround>({ kind: 'pending', elevation: null })
   const [characterState, setCharacterState] = useState(() => createCharacterState(CHARACTER_CONFIG))
   const [characterControl, setCharacterControl] = useState(false)
+  const [cameraMode, setCameraMode] = useState<CameraMode>('free')
+  const [roads, setRoads] = useState<string[]>([])
+  const [minimap, setMinimap] = useState(true)
+  const minimapPreference = useRef(true)
   const [profile] = useState(() => renderProfile(window.innerWidth, window.devicePixelRatio || 1,
     window.matchMedia?.('(pointer: coarse)').matches ?? false))
   const { longitude, latitude, zoom, bearing } = initialView
@@ -47,7 +53,8 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
       onCoverage: setCoverage, onTerrain: setTerrain, onBuilding: setBuilding,
       onCharacterStatus: setCharacterStatus, onCharacterGround: setCharacterGround,
       onCharacterState: setCharacterState, onCharacterControl: setCharacterControl,
-      onCharacterController: (controller) => { characterControls.current = controller },
+      onCameraMode: setCameraMode, onMinimapRoads: setRoads,
+      onCharacterController: (controller) => { characterControls.current = controller; controller?.setMinimap(minimapPreference.current) },
     })
   }, [longitude, latitude, zoom, bearing, attempt])
 
@@ -60,6 +67,8 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
     setCharacterStatus('loading')
     setCharacterGround({ kind: 'pending', elevation: null })
     setCharacterControl(false)
+    setCameraMode('free')
+    setRoads([])
     setAttempt((previous) => previous + 1)
   }
 
@@ -80,9 +89,14 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
 
   function toggleCharacterControl() {
     if (characterControl) { characterControls.current?.setControl(false); return }
-    inspectCharacter()
+    changeMode('3d')
     characterControls.current?.setControl(true)
     if (experimentPanel.current) experimentPanel.current.open = false
+  }
+
+  function changeCamera(next: CameraMode) {
+    characterControls.current?.setCamera(next)
+    container.current?.querySelector('canvas')?.focus({ preventScroll: true })
   }
 
   return (
@@ -108,7 +122,7 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
       )}
 
       <details ref={experimentPanel} className="map-experiment">
-        <summary>Visão 2D / 3D</summary>
+        <summary aria-label="Configurações de mapa e personagem">Visão 2D / 3D</summary>
         <div role="group" aria-label="Modo de visualização" className="map-mode-buttons">
           <button type="button" aria-pressed={mode === '2d'} onClick={() => changeMode('2d')} disabled={status === 'loading'}>Mapa 2D</button>
           <button type="button" aria-pressed={mode === '3d'} onClick={() => changeMode('3d')} disabled={status === 'loading'}>Edifícios 3D</button>
@@ -117,7 +131,7 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
           Inclinação <output aria-label="Inclinação atual">{(view.pitch ?? 0).toFixed(0)}°</output>
           <input aria-label="Inclinação da câmera" type="range" min="0" max={profile.maxPitch}
             value={view.pitch ?? 0} disabled={mode !== '3d'}
-            onChange={(event) => controls.current?.setPitch(Number(event.target.value))} />
+            onChange={(event) => { characterControls.current?.setCamera('free'); controls.current?.setPitch(Number(event.target.value)) }} />
         </label>
         <label className="terrain-toggle">
           <input type="checkbox" disabled={mode !== '3d'}
@@ -140,7 +154,7 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
           <button type="button" onClick={inspectCharacter} disabled={characterStatus !== 'ready'}>Centralizar personagem</button>
           <button type="button" onClick={toggleCharacterControl} disabled={characterStatus !== 'ready'} aria-pressed={characterControl}>Controlar personagem</button>
           <p className="experiment-note">WASD ou setas com o mapa em foco. Direção relativa à câmera · {MOVEMENT_CONFIG.speedMetersPerSecond.toFixed(1)} m/s. Esc devolve o teclado ao mapa.</p>
-          <p className="experiment-note">Movimento virtual, sem GPS e sem colisões com edifícios. Exploração limitada à área configurada da praça.</p>
+          <p className="experiment-note">Movimento virtual, sem GPS e sem colisões com edifícios. O recorte da praça é temporário e será revisto.</p>
           {characterStatus === 'error' ? <button type="button" onClick={() => characterControls.current?.retry()}>Recarregar personagem</button> : null}
           {characterStatus === 'ready' ? (
             <p role="status" aria-label="Solo do personagem" className="experiment-note">
@@ -149,18 +163,24 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
             </p>
           ) : null}
         </section>
+        <label className="terrain-toggle minimap-toggle">
+          <input type="checkbox" checked={minimap} onChange={(event) => {
+            const enabled = event.target.checked
+            minimapPreference.current = enabled
+            setMinimap(enabled)
+            characterControls.current?.setMinimap(enabled)
+          }} />
+          Minimapa simplificado
+        </label>
+        <p className="experiment-note">Vias já carregadas, norte para cima. Sem segundo mapa ou renderer.</p>
       </details>
 
-      <aside className="character-motion" aria-label="Movimento virtual">
-        <p role="status" aria-label="Estado do movimento">{characterControl ? 'Controle do personagem ativo' : 'Navegação do mapa'} · {characterState.animation === 'walk' ? 'Caminhando' : 'Parado'}{characterState.atBoundary ? ' · Limite da exploração' : ''}</p>
-        <output aria-label="Posição do personagem">{characterState.latitude.toFixed(7)} / {characterState.longitude.toFixed(7)}</output>
-        <output aria-label="Direção do personagem">{characterState.headingDegrees.toFixed(0)}°</output>
-        {characterControl ? <button type="button" onClick={() => characterControls.current?.setControl(false)}>Sair do controle</button> : null}
-      </aside>
+      <GameHud state={characterState} active={characterControl} cameraMode={cameraMode} roads={roads} minimap={minimap}
+        onCamera={changeCamera} onExit={() => characterControls.current?.setControl(false)} />
 
       <aside className="map-readout" aria-label="Navegação do mapa">
         <p className="readout-label">Coordenadas virtuais</p>
-        <output aria-label="Posição do mapa">{view.latitude.toFixed(4)} / {view.longitude.toFixed(4)}</output>
+        <output aria-label="Posição do mapa">{view.latitude.toFixed(7)} / {view.longitude.toFixed(7)}</output>
         <div className="camera-readout">
           <span>Zoom <output aria-label="Zoom do mapa">{view.zoom.toFixed(1)}</output></span>
           <span>Direção <output aria-label="Rotação do mapa">{view.bearing.toFixed(0)}°</output></span>

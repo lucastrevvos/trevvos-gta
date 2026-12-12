@@ -64,7 +64,7 @@ const engine = vi.hoisted(() => {
   return { Map: FakeMap, instances, state, NavigationControl: vi.fn(), setWorkerUrl: vi.fn() }
 })
 
-vi.mock('maplibre-gl', () => engine)
+vi.mock('maplibre-gl', async (importOriginal) => ({ ...await importOriginal<typeof import('maplibre-gl')>(), ...engine }))
 vi.mock('./character/characterSession', () => ({ attachCharacter: vi.fn(() => vi.fn()) }))
 vi.mock('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url', () => ({ default: '/map-worker.js' }))
 
@@ -113,7 +113,7 @@ test('informa o carregamento e atualiza coordenadas, zoom e rotação após nave
   map.zoom = 15
   map.bearing = 32
   act(() => map.emit('moveend'))
-  expect(screen.getByLabelText('Posição do mapa')).toHaveTextContent('-27.7000 / -48.6000')
+  expect(screen.getByLabelText('Posição do mapa')).toHaveTextContent('-27.7000000 / -48.6000000')
   expect(screen.getByLabelText('Zoom do mapa')).toHaveTextContent('15.0')
   expect(screen.getByLabelText('Rotação do mapa')).toHaveTextContent('32°')
 })
@@ -216,6 +216,7 @@ test('preserva 2D por padrão e alterna 3D/câmera sem recriar a instância', ()
   fireEvent.click(screen.getByRole('button', { name: 'Mapa 2D' }))
   expect(map.setLayoutProperty).toHaveBeenLastCalledWith('city-buildings-3d', 'visibility', 'none')
   expect(map.pitch).toBe(0)
+  expect(map.easeTo).toHaveBeenLastCalledWith(expect.objectContaining({ padding: { top: 0, bottom: 0, left: 0, right: 0 } }))
   expect(map.center).toEqual({ lng: -48.5482, lat: -27.5969 })
   expect(engine.instances).toHaveLength(1)
 })

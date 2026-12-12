@@ -132,12 +132,57 @@
   .map-feedback { top: 7rem; }
   .map-readout { bottom: 2.5rem; padding: 0.5rem 0.8rem; }
 }
-.character-motion { position: absolute; z-index: 2; bottom: 2.5rem; left: 50%; transform: translateX(-50%); max-width: calc(100% - 2rem); padding: .6rem .8rem; background: #101e29ee; border: 1px solid #438f8580; border-radius: .5rem; font-size: .75rem; text-align: center; }
-.character-motion p { margin: 0 0 .25rem; }
-.character-motion output { display: inline-block; margin: 0 .3rem; font-variant-numeric: tabular-nums; }
-.character-motion button { display: block; margin: .4rem auto 0; padding: .4rem .7rem; border: 1px solid #9bbfbb; border-radius: 3px; background: #25473f; color: #f2ede0; font: inherit; cursor: pointer; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.game-hud { position: absolute; z-index: 2; right: 1.5rem; bottom: 3.4rem; padding: .7rem 1rem; background: #0e1d29ee; border: 1px solid #48636b; border-radius: 6px; max-width: calc(100% - 2rem); font-size: .7rem; }
+.game-hud.active { right: auto; left: 1.5rem; display: grid; grid-template-columns: 1fr; gap: .85rem; width: 20rem; padding: .9rem; border-top: 2px solid #80c8b8; box-shadow: 0 8px 35px #07101980; }
+.game-hud.active.with-minimap { grid-template-columns: 8rem 1fr; width: 23rem; }
+.hud-state { margin: 0 0 .5rem; color: #a9c6c7; font-size: .6rem; line-height: 1.5; }
+.hud-idle-heading { font-size: .65rem; color: #dbc795; }
+.hud-information { min-width: 0; }
+.hud-telemetry { display: flex; gap: 1.4rem; }
+.hud-telemetry span, .hud-mission > span { display: block; color: #9bb0bf; font-size: .55rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .35rem; }
+.hud-telemetry output { display: block; font-size: .85rem; color: #f3e6ca; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hud-telemetry small { font-size: .6rem; color: #adc7c7; }
+.hud-mission { border-top: 1px solid #3c515c; margin-top: .7rem; padding-top: .55rem; }
+.hud-mission p { margin: 0; color: #dee7e6; font-size: .72rem; }
+.hud-help { font-size: .55rem; color: #a5bbc4; margin: .6rem 0 0; }
+.hud-minimap { position: relative; align-self: stretch; min-height: 8rem; background: #192f35; border: 1px solid #607977; border-radius: 4px; overflow: hidden; }
+.hud-minimap svg { display: block; width: 100%; height: 100%; min-height: 8rem; overflow: hidden; }
+.minimap-roads { fill: none; stroke: #c7b586; stroke-width: 1.7; stroke-linecap: round; opacity: .8; }
+.minimap-boundary { fill: #5bba9a0d; stroke: #e1bd78; stroke-width: 1; stroke-dasharray: 3 3; }
+.minimap-halo { fill: #111b28; opacity: .9; }
+.minimap-player { fill: #9de3cf; stroke: #e8fff3; stroke-width: .6; }
+.minimap-north { position: absolute; top: .3rem; right: .4rem; font-size: .6rem; color: #fcf0cd; }
+.minimap-scale { position: absolute; bottom: .25rem; left: .3rem; font-size: .5rem; color: #d4e1dc; background: #122733df; padding: .15rem; }
+.hud-boundary-notice { grid-column: 1 / -1; margin: 0; border-top: 1px solid #d3ab66; padding-top: .65rem; color: #e9d6ad; font-size: .7rem; line-height: 1.5; }
+.hud-boundary-notice strong { display: block; margin-bottom: .3rem; }
+.game-camera-controls { position: absolute; z-index: 3; top: 1.5rem; left: 50%; transform: translateX(-50%); display: flex; gap: .3rem; padding: .3rem; background: #10232be8; border: 1px solid #48636b; border-radius: 5px; }
+.game-camera-controls button { padding: .5rem .65rem; border: 1px solid transparent; background: transparent; color: #cadbdc; font: inherit; font-size: .65rem; cursor: pointer; white-space: nowrap; }
+.game-camera-controls button[aria-pressed="true"] { border-color: #8ac5b6; background: #30544d; color: #f5efdb; }
+.minimap-toggle { margin-top: .85rem; }
+.character-control-active .map-heading { top: 1.5rem; left: 1.5rem; }
+.character-control-active .map-heading h1 { font-size: 1.4rem; }
+.character-control-active .map-kicker { font-size: .5rem; margin-bottom: .4rem; }
+.character-control-active .map-subtitle, .character-control-active .map-readout { display: none; }
+.character-control-active .map-status { top: 5.5rem; left: 1.5rem; font-size: .6rem; padding: .4rem .6rem; }
+.character-control-active .map-experiment { top: 5.5rem; right: 4.8rem; max-height: calc(100dvh - 11rem); overflow: auto; }
+.character-control-active .map-experiment summary::before { content: 'Configurações · '; }
 @media (max-width: 640px) {
-  .character-motion { bottom: 3rem; width: max-content; }
-  .map-readout { bottom: 9rem; }
-  .character-control-active .map-readout { display: none; }
+  .game-hud { right: 1rem; bottom: 3.2rem; }
+  .game-hud.active { left: 1rem; bottom: 3.3rem; width: calc(100% - 2rem); padding: .7rem; }
+  .game-hud.active.with-minimap { width: calc(100% - 2rem); grid-template-columns: 6.5rem 1fr; gap: .7rem; }
+  .hud-telemetry { gap: .8rem; }
+  .hud-minimap svg { min-height: 7rem; }
+  .game-camera-controls { left: 1rem; top: 5rem; transform: none; max-width: calc(100% - 2rem); }
+  .character-control-active .map-status { display: none; }
+  .character-control-active .map-experiment { top: 9.5rem; right: 1rem; max-height: calc(100dvh - 14rem); }
+  .map-readout { bottom: 8rem; }
+}
+@media (max-height: 560px) {
+  .game-hud.active.with-minimap { grid-template-columns: 5rem 1fr; width: 20rem; padding: .5rem; }
+  .hud-minimap, .hud-minimap svg { min-height: 5rem; }
+  .hud-state, .hud-help { display: none; }
+  .hud-mission { margin-top: .3rem; padding-top: .3rem; }
+  .game-camera-controls { top: .7rem; }
+  .character-control-active .map-experiment { top: 4rem; max-height: calc(100dvh - 8rem); }
 }

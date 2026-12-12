@@ -3,8 +3,8 @@
 Aplicação React + TypeScript + Vite com um mapa geográfico real em tela inteira.
 A base 2D permite explorar Florianópolis com MapLibre GL JS e lugares reais.
 Há edifícios extrudados, inclinação e relevo opcionais. A
-[issue #5](https://github.com/lucastrevvos/trevvos-gta/issues/5) adiciona movimento virtual
-e caminhada procedural ao humanoide original integrado por uma camada Three.js.
+[issue #6](https://github.com/lucastrevvos/trevvos-gta/issues/6) adiciona câmera suave
+e HUD original ao personagem com movimento virtual e caminhada procedural.
 
 ## Requisitos e instalação
 
@@ -55,10 +55,12 @@ src/
   app/             # Composição da aplicação, tela inicial, CSS e teste
   features/map/    # Tela do mapa, sessão MapLibre, configuração e estilo original
     character/     # Configuração, camada Three.js, carregamento e descarte do modelo
+    hud/           # HUD React e minimapa SVG com vias já carregadas
   test/setup.ts    # Matchers de DOM e limpeza entre testes
 e2e/map.spec.ts    # Integração real com WebGL e OpenFreeMap
 e2e/3d.spec.ts     # Perspectiva 3D, DEM, fallbacks e avaliação móvel
 e2e/character.spec.ts # Personagem real, retry, preservação de modos e avaliação móvel
+e2e/hud.spec.ts    # Câmera suave, HUD, minimapa, borda temporária e custo móvel
 public/models/    # GLB original, origem e licença MIT do modelo
 scripts/generate-character.mjs # Receita original reproduzível do GLB
 public/terrain-attribution.html # Créditos do DEM
@@ -162,11 +164,13 @@ automaticamente para não cobrir o modelo. Gire, ajuste a inclinação ou afaste
 zoom para inspecionar o entorno. Por padrão, setas controlam a câmera.
 
 Para caminhar, clique em **Controlar personagem**. O painel fecha, o canvas recebe
-foco e o teclado do MapLibre é desativado temporariamente. **WASD ou setas** movem
+foco, a câmera entra em acompanhamento suave e o teclado do MapLibre é desativado
+temporariamente. **WASD ou setas** movem
 na direção relativa à rotação atual da câmera (W/↑ = frente, S/↓ = trás,
 A/← = esquerda, D/→ = direita). O personagem vira para a direção de deslocamento.
 **Esc** ou **Sair do controle** restaura a navegação do mapa. Mouse e toque continuam
-permitindo inspecionar/girar a câmera. Perder foco, entrar em controles HTML ou
+permitindo inspecionar/girar a câmera e passam para **Câmera livre** por interação nativa.
+Perder foco, entrar em controles HTML ou
 ocultar a aba interrompe a caminhada; voltar exige nova tecla, sem retomar sozinho.
 As teclas de movimento só são capturadas com o canvas em foco e sem modificadores.
 
@@ -181,13 +185,50 @@ delta limitado descarta tempo excedente em pausas/lentidão para evitar saltos.
 Movimento é virtual, não representa GPS nem oferece colisões com edifícios.
 
 Estado, entrada (`playerInput.ts`), atualização métrica (`characterMotion.ts`),
-agendamento (`movementSession.ts`) e renderização (`characterLayer.ts`) são separados.
+agendamento (`movementSession.ts`), câmera (`followCamera.ts`) e renderização
+(`characterLayer.ts`) são separados.
 Braços/pernas oscilam em oposição conforme distância percorrida; **idle** é a pose
 de descanso estática, sem respiração contínua. A camada usa a posição atual para
 consultar o DEM a cada passo. Se faltam dados sob os pés, aguarda, sem avançar
-invisivelmente. Sem relevo, conserva base plana. A câmera só recentra ao sair da
-zona central (30–70% horizontal e 40–65% vertical), preservando zoom/rotação/inclinação; câmera definitiva
-e HUD de missões continuam na issue #6.
+invisivelmente. Sem relevo, conserva base plana. O recorte de exploração continua
+temporário: não representa uma barreira física ou regra definitiva do produto.
+
+### Câmera e HUD Noite Atlântica
+
+**Acompanhar** usa interpolação exponencial em metros/Mercator, com resposta de
+0,18 s e delta máximo de 50 ms. Enquadra os pés perto de **62% da altura da tela**,
+com zoom **21,2** e inclinação **55°** (até 50° no perfil móvel). Preserva o bearing:
+WASD permanece relativo à câmera, sem realimentar a direção ao girar o personagem.
+O acompanhamento não usa mais recortes de recentralização. Transições também
+convergem suavemente ao iniciar, redimensionar ou retomar de visão livre.
+
+**Câmera livre** deixa pan, zoom, rotação e inclinação nas mãos do jogador enquanto
+WASD/setas continuam controlando o personagem com o canvas em foco. Arrastar,
+girar, usar zoom ou ajustar o slider libera o acompanhamento automaticamente.
+Clique em **Acompanhar** para voltar. Os botões de câmera devolvem foco ao canvas;
+configurações HTML mantêm seu teclado. Ao sair do controle, a câmera restaura seu
+padding e as setas voltam ao mapa. A câmera para seu RAF ao estabilizar e pausa
+em blur/aba oculta; não mantém renderização contínua com o personagem parado.
+
+O HUD mostra orientação geográfica, ritmo de caminhada (nominal da simulação,
+0 ou 1,5 m/s) e **Nenhuma missão ativa**. Não existe sistema de missões nesta issue.
+No modo de jogo, os painéis técnicos e o cabeçalho são reduzidos. **Configurações ·
+Visão 2D / 3D**, navegação nativa, saída e créditos cartográficos continuam acessíveis.
+Quando a borda é alcançada, o aviso informa que o recorte será revisto e pede
+retorno à área de teste, sem tratá-lo como colisão física.
+
+O minimapa é um **SVG norte para cima**, cobrindo 120 m, com personagem, limite
+temporário e vias reais da fonte `transportation` já carregada pelo mapa principal.
+Não cria outro MapLibre, canvas, contexto WebGL ou fetch de tiles. Atualiza somente
+por eventos da fonte, no máximo uma consulta por segundo; limita a 80 caminhos,
+1.600 pontos desenhados e 4.000 segmentos examinados por atualização. Vias ausentes
+exibem **vias sem dados**, preservando personagem/área, sem inventar ruas.
+Pode ser desligado em **Minimapa simplificado**, removendo também suas consultas/listeners.
+Não mostra edifícios/DEM, rota ou cartografia completa e não funciona como radar de missões.
+
+Relatório de suavidade, comparação do custo gráfico, capturas e vídeo em
+[issue-6.md](docs/playtests/issue-6.md). MapLibre continua sendo uma câmera de mapa
+inclinada: não há câmera física com colisões, oclusão resolvida ou zoom de um jogo AAA.
 
 Posição inicial: **Praça XV de Novembro**, Florianópolis, longitude **-48.54975**,
 latitude **-27.59750**. É uma posição virtual no parque público mapeado no
@@ -207,7 +248,8 @@ A camada Three.js é carregada por import dinâmico após o mapa estar pronto. U
 mesmo canvas/contexto WebGL e buffer de profundidade (`renderingMode: '3d'`), com
 `autoClear=false`; não limpa o mapa, não força perda de contexto e não possui loop
 RAF próprio. O controlador solicita quadros somente durante entrada ativa e cancela
-ao parar/perder foco/desmontar. Iluminação por duas luzes, sem sombras adicionais.
+ao parar/perder foco/desmontar. A câmera pode concluir uma transição finita após
+a parada e então cancela seu RAF. Iluminação por duas luzes, sem sombras adicionais.
 
 A escala usa metros convertidos por Mercator na latitude do personagem. Os pés
 são normalizados para o chão, com offset de 3 cm contra z-fighting. Com relevo, a
