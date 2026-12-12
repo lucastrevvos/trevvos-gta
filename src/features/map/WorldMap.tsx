@@ -106,6 +106,7 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
         <p className="map-kicker">Trevvos GTA <span>/</span> Mundo aberto</p>
         <h1>{locationName}</h1>
         <p className="map-subtitle">Explore a cidade. Encontre seu caminho.</p>
+        <a className="graphics-lab-entry" href="/graphics-lab">Abrir Graphics Lab →</a>
       </header>
 
       {status === 'error' ? (
@@ -123,6 +124,7 @@ function MapSession({ initialView, locationName }: Required<WorldMapProps>) {
 
       <details ref={experimentPanel} className="map-experiment">
         <summary aria-label="Configurações de mapa e personagem">Visão 2D / 3D</summary>
+        <p><a href="/graphics-lab">Graphics Lab · comparar renderizadores</a></p>
         <div role="group" aria-label="Modo de visualização" className="map-mode-buttons">
           <button type="button" aria-pressed={mode === '2d'} onClick={() => changeMode('2d')} disabled={status === 'loading'}>Mapa 2D</button>
           <button type="button" aria-pressed={mode === '3d'} onClick={() => changeMode('3d')} disabled={status === 'loading'}>Edifícios 3D</button>

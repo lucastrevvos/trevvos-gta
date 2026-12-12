@@ -1,0 +1,58 @@
+{
+  "environment": "Windows, 1280x800 viewport, native DPR 1, no CPU throttle; renderer GPU string in each sample",
+  "samples": [
+    {
+      "profile": "balanced",
+      "measurement": {
+        "fps": 60,
+        "frameMs": 16.67,
+        "p95Ms": 16.7,
+        "calls": 239,
+        "triangles": 304502,
+        "loadMs": 323,
+        "heap": "35100000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      }
+    },
+    {
+      "profile": "low",
+      "measurement": {
+        "fps": 60,
+        "frameMs": 16.67,
+        "p95Ms": 16.8,
+        "calls": 159,
+        "triangles": 285770,
+        "loadMs": 345,
+        "heap": "35100000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      }
+    },
+    {
+      "profile": "high",
+      "measurement": {
+        "fps": 60,
+        "frameMs": 16.67,
+        "p95Ms": 16.8,
+        "calls": 239,
+        "triangles": 304502,
+        "loadMs": 317,
+        "heap": "35100000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      }
+    },
+    {
+      "profile": "ambient-only",
+      "measurement": {
+        "fps": 60,
+        "frameMs": 16.67,
+        "p95Ms": 16.7,
+        "calls": 159,
+        "triangles": 285770,
+        "loadMs": 358,
+        "heap": "35100000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      }
+    }
+  ],
+  "note": "Rolling max 120 rAF intervals; renderer.info manually reset per frame, includes shadow passes; target 60 FPS is not guaranteed."
+}

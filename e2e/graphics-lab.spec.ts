@@ -1,0 +1,283 @@
+import { expect, test, type Page } from '@playwright/test'
+import { writeFile } from 'node:fs/promises'
+
+// Default headless Chromium selects SwiftShader on this Windows host. Record
+// real integrated GPU separately; no browser flags are imposed on application users.
+test.use({
+  launchOptions: {
+    args:
+      process.platform === 'win32' && process.env.TREVVOS_SOFTWARE !== '1'
+        ? ['--use-angle=d3d11', '--enable-gpu']
+        : []
+  },
+  video: { mode: 'on', size: { width: 960, height: 600 } }
+})
+
+async function enter(page: Page) {
+  await page.goto('/graphics-lab')
+  await expect(
+    page.getByRole('status', { name: 'Estado do Graphics Lab' })
+  ).toContainText('Cenário pronto', { timeout: 30_000 })
+  await page.getByRole('button', { name: 'Explorar cenário' }).click()
+  await expect(page.getByLabel('FPS do Lab')).not.toHaveText('…')
+}
+async function position(page: Page) {
+  return (
+    (await page.getByLabel('Posição local do jogador').textContent()) ?? ''
+  )
+    .split(' / ')
+    .map(Number)
+}
+async function metrics(page: Page) {
+  const read = async (name: string) =>
+    Number(await page.getByLabel(name).textContent())
+  return {
+    fps: await read('FPS do Lab'),
+    frameMs: await read('Frame time do Lab'),
+    p95Ms: await read('P95 do Lab'),
+    calls: await read('Draw calls do Lab'),
+    triangles: await read('Triângulos do Lab'),
+    loadMs: await read('Carga inicial do Lab'),
+    heap: await page.getByLabel('Heap do Lab').textContent(),
+    gpu: await page.getByLabel('GPU do Lab').textContent()
+  }
+}
+
+test('geografia real, câmera independente, walk/run, colisão mapeada e comparação preservada', async ({
+  page
+}, testInfo) => {
+  const errors: string[] = [],
+    external: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('request', (request) => {
+    if (!request.url().startsWith('http://127.0.0.1:5182'))
+      external.push(request.url())
+  })
+  await enter(page)
+  const start = await position(page)
+  await page.keyboard.down('w')
+  await page.waitForTimeout(700)
+  await page.keyboard.up('w')
+  const walk = await position(page)
+  expect(walk[2]).toBeLessThan(start[2] - 0.5)
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('w')
+  await expect(
+    page.getByRole('status', { name: 'Animação no Lab' })
+  ).toContainText('Correndo')
+  await expect(
+    page.getByRole('status', { name: 'Estado da exploração' })
+  ).toContainText('Victor Meirelles', { timeout: 12_000 })
+  const hit = await position(page)
+  await page.waitForTimeout(500)
+  const stopped = await position(page)
+  expect(stopped[2]).toBeCloseTo(hit[2], 1)
+  await page.screenshot({ path: testInfo.outputPath('lab-collision.png') })
+  await page.keyboard.up('w')
+  await page.keyboard.up('Shift')
+  await expect(
+    page.getByRole('status', { name: 'Animação no Lab' })
+  ).toContainText('Parado')
+  const canvas = page.locator('canvas')
+  await canvas.hover()
+  await page.mouse.down()
+  await page.mouse.move(850, 440, { steps: 20 })
+  await page.mouse.up()
+  await page.waitForTimeout(700)
+  await page.screenshot({ path: testInfo.outputPath('lab-orbit.png') })
+  await page.keyboard.down('s')
+  await page.waitForTimeout(500)
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  const blurred = await position(page)
+  await page.waitForTimeout(500)
+  expect(await position(page)).toEqual(blurred)
+  await page.keyboard.up('s')
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.locator('canvas')).toHaveCount(1)
+  await expect(
+    page.getByRole('link', { name: '© OpenStreetMap contributors · ODbL' })
+  ).toBeVisible()
+  expect(external).toEqual([])
+  expect(errors).toEqual([])
+  await page.getByRole('link', { name: 'Comparar com MapLibre' }).click()
+  await expect(page.getByRole('status', { name: 'Estado do mapa' })).toHaveText(
+    'Mapa carregado',
+    { timeout: 30_000 }
+  )
+  await expect(
+    page.getByRole('heading', { name: 'Florianópolis' })
+  ).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: 'Abrir Graphics Lab →' })
+  ).toBeVisible()
+  await expect(page.locator('canvas')).toHaveCount(1)
+})
+
+test('benchmark desktop comparável: sombras/perfis, FPS, geometrias e memória', async ({
+  page
+}, testInfo) => {
+  await enter(page)
+  await page.waitForTimeout(1800)
+  await page.screenshot({ path: testInfo.outputPath('lab-desktop.png') })
+  const report: {
+    profile: string
+    measurement: Awaited<ReturnType<typeof metrics>>
+  }[] = []
+  for (const profile of ['balanced', 'low', 'high', 'ambient-only']) {
+    await enter(page)
+    await page.locator('.lab-settings>summary').click()
+    await page
+      .getByLabel('Qualidade gráfica')
+      .selectOption(profile === 'ambient-only' ? 'low' : profile)
+    if (profile === 'ambient-only')
+      await page
+        .getByRole('checkbox', { name: 'Luz solar de estudo' })
+        .uncheck()
+    await page.locator('.lab-settings>summary').click()
+    await page.getByRole('button', { name: 'Explorar cenário' }).click()
+    await page.keyboard.down('d')
+    await page.waitForTimeout(3500)
+    report.push({ profile, measurement: await metrics(page) })
+    await page.keyboard.up('d')
+  }
+  expect(
+    report.every(
+      (row) =>
+        row.measurement.fps > 0 &&
+        row.measurement.calls > 0 &&
+        row.measurement.triangles > 0
+    )
+  ).toBe(true)
+  expect(report[1].measurement.calls).toBeLessThan(report[0].measurement.calls)
+  const payload = {
+    environment:
+      'Windows, 1280x800 viewport, native DPR 1, no CPU throttle; renderer GPU string in each sample',
+    samples: report,
+    note: 'Rolling max 120 rAF intervals; renderer.info manually reset per frame, includes shadow passes; target 60 FPS is not guaranteed.'
+  }
+  await writeFile(
+    testInfo.outputPath('lab-performance.json'),
+    JSON.stringify(payload, null, 2)
+  )
+  console.log(JSON.stringify(payload))
+  await page.locator('.lab-settings>summary').click()
+  await page.getByLabel('Qualidade gráfica').selectOption('low')
+  await page.locator('.lab-settings>summary').click()
+  await page.screenshot({ path: testInfo.outputPath('lab-low-profile.png') })
+})
+
+test('falha de dados e GLB permite recuperação, sem duplicar instâncias', async ({
+  page
+}) => {
+  await page.route('**/data/graphics-lab/praca-xv.json', (route) =>
+    route.fulfill({ status: 503, body: 'unavailable' })
+  )
+  await page.goto('/graphics-lab')
+  await expect(page.getByRole('alert')).toContainText(
+    'Não foi possível preparar'
+  )
+  await page.unroute('**/data/graphics-lab/praca-xv.json')
+  await page.route('**/models/trevvos-citizen.glb', (route) =>
+    route.fulfill({ status: 404, body: 'missing' })
+  )
+  await page.getByRole('button', { name: 'Recarregar Graphics Lab' }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await page.unroute('**/models/trevvos-citizen.glb')
+  await page.getByRole('button', { name: 'Recarregar Graphics Lab' }).click()
+  await expect(
+    page.getByRole('status', { name: 'Estado do Graphics Lab' })
+  ).toContainText('Cenário pronto', { timeout: 30_000 })
+  await expect(page.locator('canvas')).toHaveCount(1)
+})
+
+test('HUD móvel e perfil leve mantêm terreno, câmera e controles acessíveis', async ({
+  page
+}, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await enter(page)
+  await page.locator('.lab-settings>summary').click()
+  await page.getByLabel('Qualidade gráfica').selectOption('low')
+  await page.locator('.lab-settings>summary').click()
+  await page.getByRole('button', { name: 'Explorar cenário' }).click()
+  await page.keyboard.down('ArrowRight')
+  await page.waitForTimeout(500)
+  await page.keyboard.up('ArrowRight')
+  await expect(
+    page.getByRole('img', { name: 'Minimapa geográfico do Lab' })
+  ).toBeVisible()
+  const hud = await page
+    .getByRole('complementary', { name: 'HUD Graphics Lab' })
+    .boundingBox()
+  expect(hud && hud.x >= 0 && hud.x + hud.width <= 390).toBeTruthy()
+  await page.screenshot({ path: testInfo.outputPath('lab-mobile.png') })
+  const measured = await metrics(page)
+  await writeFile(
+    testInfo.outputPath('lab-mobile-performance.json'),
+    JSON.stringify({ viewport: '390x844', ...measured }, null, 2)
+  )
+  await expect(page.locator('canvas')).toHaveCount(1)
+  await expect(
+    page.getByRole('link', { name: '© OpenStreetMap contributors · ODbL' })
+  ).toBeVisible()
+})
+
+test('compara cadência de caminhada MapLibre e Three.js no mesmo backend gráfico', async ({
+  page
+}, testInfo) => {
+  async function sample() {
+    await page.keyboard.down('d')
+    const values = await page.evaluate(
+      () =>
+        new Promise<number[]>((resolve) => {
+          const samples: number[] = [],
+            start = performance.now()
+          let previous = start
+          function frame(now: number) {
+            samples.push(now - previous)
+            previous = now
+            if (now - start < 2400) requestAnimationFrame(frame)
+            else resolve(samples.slice(1).sort((a, b) => a - b))
+          }
+          requestAnimationFrame(frame)
+        })
+    )
+    await page.keyboard.up('d')
+    return {
+      samples: values.length,
+      medianMs: values[Math.floor(values.length * 0.5)],
+      p95Ms: values[Math.floor(values.length * 0.95)]
+    }
+  }
+  await page.goto('/')
+  await expect(page.getByRole('status', { name: 'Estado do mapa' })).toHaveText(
+    'Mapa carregado',
+    { timeout: 30_000 }
+  )
+  await page.getByText('Visão 2D / 3D', { exact: true }).click()
+  await expect(
+    page.getByRole('status', { name: 'Estado do personagem' })
+  ).toContainText('Personagem pronto', { timeout: 20_000 })
+  await page.getByRole('button', { name: 'Controlar personagem' }).click()
+  await expect(page.getByLabel('Zoom do mapa')).toHaveText('21.2')
+  await page.waitForTimeout(1400)
+  const maplibre = await sample()
+  await page.screenshot({
+    path: testInfo.outputPath('comparison-maplibre.png')
+  })
+  await enter(page)
+  await page.waitForTimeout(1200)
+  const three = await sample()
+  await page.screenshot({ path: testInfo.outputPath('comparison-three.png') })
+  const report = {
+    backend: await page.getByLabel('GPU do Lab').textContent(),
+    viewport: '1280x800 DPR1, no CPU throttle',
+    maplibre,
+    three,
+    note: 'Page rAF responsiveness during camera-relative walking. Different scene content/camera/shadow workload; not an apples-to-apples GPU throughput comparison.'
+  }
+  await writeFile(
+    testInfo.outputPath('comparison-performance.json'),
+    JSON.stringify(report, null, 2)
+  )
+  console.log(JSON.stringify(report))
+})

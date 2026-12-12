@@ -1,0 +1,780 @@
+import {
+  BoxGeometry,
+  BufferGeometry,
+  CylinderGeometry,
+  ExtrudeGeometry,
+  Float32BufferAttribute,
+  Group,
+  IcosahedronGeometry,
+  InstancedMesh,
+  LineDashedMaterial,
+  LineLoop,
+  Mesh,
+  Object3D,
+  Path,
+  PlaneGeometry,
+  Shape,
+  ShapeGeometry,
+  Vector2,
+  Vector3
+} from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import {
+  buildingHeight,
+  localPoints,
+  type Bounds,
+  type GeoEntity,
+  type LabData,
+  type Point
+} from './geography'
+import { createMaterials } from './materials'
+import { blocked, insideRing, type Collider } from './physics'
+import { playableBounds } from './player'
+
+export interface WorldPlace {
+  id: string
+  name: string
+  point: Point
+  kind: string
+}
+export function polygonBounds(ring: Point[]): Bounds {
+  return {
+    minX: Math.min(...ring.map((p) => p.x)),
+    maxX: Math.max(...ring.map((p) => p.x)),
+    minZ: Math.min(...ring.map((p) => p.z)),
+    maxZ: Math.max(...ring.map((p) => p.z))
+  }
+}
+export function roadWidth(entity: GeoEntity) {
+  const width = Number.parseFloat(entity.tags.width ?? '')
+  if (Number.isFinite(width) && width >= 0.5 && width < 40) return width
+  return (
+    (
+      {
+        primary: 10,
+        secondary: 9,
+        tertiary: 8,
+        residential: 6,
+        service: 4,
+        pedestrian: 5,
+        footway: 2,
+        path: 1.8,
+        cycleway: 2.5,
+        steps: 2
+      } as Record<string, number>
+    )[entity.tags.highway] ?? 5
+  )
+}
+function shapeFromRings(rings: Point[][], center: Point = { x: 0, z: 0 }) {
+  const shape = new Shape(
+    rings[0].map((p) => new Vector2(p.x - center.x, -(p.z - center.z)))
+  )
+  for (const ring of rings.slice(1))
+    shape.holes.push(
+      new Path(ring.map((p) => new Vector2(p.x - center.x, -(p.z - center.z))))
+    )
+  return shape
+}
+function geometry(vertices: number[]) {
+  const result = new BufferGeometry()
+  result.setAttribute('position', new Float32BufferAttribute(vertices, 3))
+  const uv: number[] = []
+  for (let i = 0; i < vertices.length; i += 3)
+    uv.push(vertices[i] / 1.8, vertices[i + 2] / 1.8)
+  result.setAttribute('uv', new Float32BufferAttribute(uv, 2))
+  result.computeVertexNormals()
+  return result
+}
+function clipSegment(a: Point, b: Point, bounds: Bounds) {
+  const dx = b.x - a.x,
+    dz = b.z - a.z
+  let low = 0,
+    high = 1
+  const p = [-dx, dx, -dz, dz],
+    q = [
+      a.x - bounds.minX,
+      bounds.maxX - a.x,
+      a.z - bounds.minZ,
+      bounds.maxZ - a.z
+    ]
+  for (let i = 0; i < 4; i++) {
+    if (p[i] === 0) {
+      if (q[i] < 0) return null
+      continue
+    }
+    const t = q[i] / p[i]
+    if (p[i] < 0) low = Math.max(low, t)
+    else high = Math.min(high, t)
+    if (low > high) return null
+  }
+  return [
+    { x: a.x + low * dx, z: a.z + low * dz },
+    { x: a.x + high * dx, z: a.z + high * dz }
+  ]
+}
+
+export function createWorld(data: LabData) {
+  const root = new Group(),
+    materials = createMaterials()
+  const colliders: Collider[] = [],
+    obstacles: Mesh[] = [],
+    entityRoots = new Map<string, Group>(),
+    places: WorldPlace[] = []
+  const surfaces: { a: Point; b: Point; width: number; offset: number }[] = []
+  const areas: { rings: Point[][]; offset: number }[] = []
+  const paving: BufferGeometry[] = [],
+    asphalt: BufferGeometry[] = [],
+    curbs: BufferGeometry[] = [],
+    grass: BufferGeometry[] = []
+  const windows: { point: Vector3; yaw: number; entityId: string }[] = [],
+    trunks: Object3D[] = [],
+    crowns: Object3D[] = []
+  const bounds = data.bounds,
+    playable = playableBounds(bounds)
+  let artisticFurniture = 0
+  function inBounds(p: Point) {
+    return (
+      p.x >= bounds.minX &&
+      p.x <= bounds.maxX &&
+      p.z >= bounds.minZ &&
+      p.z <= bounds.maxZ
+    )
+  }
+  function addBox(
+    parent: Group,
+    x: number,
+    y: number,
+    z: number,
+    sx: number,
+    sy: number,
+    sz: number,
+    material = materials.trim
+  ) {
+    const mesh = new Mesh(new BoxGeometry(sx, sy, sz), material)
+    mesh.position.set(x, y, z)
+    mesh.castShadow = mesh.receiveShadow = true
+    parent.add(mesh)
+    return mesh
+  }
+  function drape(rings: Point[][], offset: number) {
+    const flat = new ShapeGeometry(shapeFromRings(rings)).toNonIndexed()
+    const positions = flat.attributes.position
+    const vertices: number[] = []
+    function triangle(a: Point, b: Point, c: Point, depth = 0) {
+      if (
+        depth < 6 &&
+        Math.max(
+          Math.hypot(a.x - b.x, a.z - b.z),
+          Math.hypot(a.x - c.x, a.z - c.z),
+          Math.hypot(b.x - c.x, b.z - c.z)
+        ) > 8
+      ) {
+        const ab = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 },
+          ac = { x: (a.x + c.x) / 2, z: (a.z + c.z) / 2 },
+          bc = { x: (b.x + c.x) / 2, z: (b.z + c.z) / 2 }
+        triangle(a, ab, ac, depth + 1)
+        triangle(ab, b, bc, depth + 1)
+        triangle(ac, bc, c, depth + 1)
+        triangle(ab, bc, ac, depth + 1)
+      } else
+        for (const p of [a, b, c])
+          vertices.push(p.x, data.ground(p.x, p.z) + offset, p.z)
+    }
+    for (let i = 0; i < positions.count; i += 3)
+      triangle(
+        { x: positions.getX(i), z: -positions.getY(i) },
+        { x: positions.getX(i + 1), z: -positions.getY(i + 1) },
+        { x: positions.getX(i + 2), z: -positions.getY(i + 2) }
+      )
+    flat.dispose()
+    return geometry(vertices)
+  }
+  function ribbon(
+    a: Point,
+    b: Point,
+    half: number,
+    offset: number,
+    lateral = 0
+  ) {
+    const distance = Math.hypot(b.x - a.x, b.z - a.z),
+      count = Math.max(1, Math.ceil(distance / 4))
+    const nx = -(b.z - a.z) / (distance || 1),
+      nz = (b.x - a.x) / (distance || 1)
+    const vertices: number[] = []
+    for (let i = 0; i < count; i++) {
+      const points = [i / count, (i + 1) / count].flatMap((t) =>
+        [-half, half].map((side) => ({
+          x: a.x + (b.x - a.x) * t + nx * (side + lateral),
+          z: a.z + (b.z - a.z) * t + nz * (side + lateral)
+        }))
+      )
+      for (const k of [0, 1, 2, 1, 3, 2])
+        vertices.push(
+          points[k].x,
+          data.ground(points[k].x, points[k].z) + offset,
+          points[k].z
+        )
+    }
+    return geometry(vertices)
+  }
+  const terrain = new PlaneGeometry(
+    bounds.maxX - bounds.minX,
+    bounds.maxZ - bounds.minZ,
+    64,
+    64
+  )
+  terrain.rotateX(-Math.PI / 2)
+  terrain.translate(
+    (bounds.maxX + bounds.minX) / 2,
+    0,
+    (bounds.maxZ + bounds.minZ) / 2
+  )
+  const position = terrain.attributes.position
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i),
+      z = position.getZ(i)
+    position.setY(i, data.ground(x, z))
+    terrain.attributes.uv.setXY(i, x / 4, z / 4)
+  }
+  terrain.computeVertexNormals()
+  const ground = new Mesh(terrain, materials.ground)
+  ground.receiveShadow = true
+  root.add(ground)
+
+  for (const entity of data.geography.features) {
+    const { tags, geometry: geo } = entity
+    if (
+      geo.type === 'LineString' &&
+      tags.highway &&
+      ![
+        'construction',
+        'proposed',
+        'motorway_link',
+        'motorway',
+        'trunk'
+      ].includes(tags.highway)
+    ) {
+      const points = localPoints(data, geo.coordinates),
+        width = roadWidth(entity)
+      const foot = [
+        'path',
+        'footway',
+        'pedestrian',
+        'steps',
+        'cycleway'
+      ].includes(tags.highway)
+      for (let i = 1; i < points.length; i++) {
+        const clipped = clipSegment(points[i - 1], points[i], bounds)
+        if (!clipped) continue
+        const [a, b] = clipped
+        if (Math.hypot(b.x - a.x, b.z - a.z) < 0.0001) continue
+        ;(foot ? paving : asphalt).push(
+          ribbon(a, b, width / 2, foot ? 0.09 : 0.06)
+        )
+        surfaces.push({ a, b, width, offset: foot ? 0.09 : 0.06 })
+        if (!foot)
+          for (const side of [-1, 1]) {
+            curbs.push(ribbon(a, b, 0.7, 0.18, side * (width / 2 + 0.7)))
+            surfaces.push({
+              a: {
+                x:
+                  a.x +
+                  ((b.z - a.z) / Math.hypot(b.x - a.x, b.z - a.z)) *
+                    side *
+                    (width / 2 + 0.7),
+                z:
+                  a.z -
+                  ((b.x - a.x) / Math.hypot(b.x - a.x, b.z - a.z)) *
+                    side *
+                    (width / 2 + 0.7)
+              },
+              b: {
+                x:
+                  b.x +
+                  ((b.z - a.z) / Math.hypot(b.x - a.x, b.z - a.z)) *
+                    side *
+                    (width / 2 + 0.7),
+                z:
+                  b.z -
+                  ((b.x - a.x) / Math.hypot(b.x - a.x, b.z - a.z)) *
+                    side *
+                    (width / 2 + 0.7)
+              },
+              width: 1.4,
+              offset: 0.18
+            })
+          }
+      }
+    }
+    if (geo.type === 'Polygon') {
+      const rings = geo.coordinates.map((ring) => localPoints(data, ring)),
+        box = polygonBounds(rings[0])
+      const center = {
+        x: (box.minX + box.maxX) / 2,
+        z: (box.minZ + box.maxZ) / 2
+      }
+      if (!inBounds(center)) continue
+      if (
+        (tags.building && tags.building !== 'no') ||
+        (tags['building:part'] && tags['building:part'] !== 'no')
+      ) {
+        const height = buildingHeight(tags),
+          base = Math.min(...rings[0].map((p) => data.ground(p.x, p.z))) - 0.2
+        const anchor = new Group()
+        anchor.name = entity.id
+        anchor.position.set(center.x, base, center.z)
+        anchor.userData = {
+          entityId: entity.id,
+          geo: data.coordinates.toGeo({ x: center.x, y: base, z: center.z }),
+          heightSource: height.source,
+          detail: 'procedural artistic facade/roof'
+        }
+        const shape = shapeFromRings(rings, center)
+        const walls = new ExtrudeGeometry(shape, {
+          depth: height.meters,
+          bevelEnabled: false
+        })
+        walls.rotateX(-Math.PI / 2)
+        const palette =
+          tags['building:colour'] === 'pink'
+            ? 5
+            : Number(entity.id.split('/')[1]) % materials.wall.length
+        const wall = new Mesh(walls, materials.wall[palette])
+        wall.castShadow = wall.receiveShadow = true
+        anchor.add(wall)
+        obstacles.push(wall)
+        const roof = new ExtrudeGeometry(shape, {
+          depth: 0.25,
+          bevelEnabled: true,
+          bevelSize: 0.18,
+          bevelThickness: 0.2,
+          bevelSegments: 1
+        })
+        roof.rotateX(-Math.PI / 2)
+        const cap = new Mesh(roof, materials.roof)
+        cap.position.y = height.meters
+        cap.castShadow = true
+        anchor.add(cap)
+        root.add(anchor)
+        entityRoots.set(entity.id, anchor)
+        colliders.push({ id: entity.id, type: 'polygon', rings, bounds: box })
+        const taggedLevels = Number.parseFloat(tags['building:levels'] ?? '')
+        const floors = Math.max(
+          1,
+          Math.min(
+            16,
+            Number.isFinite(taggedLevels) && taggedLevels > 0
+              ? Math.round(taggedLevels)
+              : Math.round(height.meters / 3)
+          )
+        )
+        anchor.userData.levels = floors
+        for (const ring of rings) {
+          const sign =
+            ring.reduce((v, a, i) => {
+              const b = ring[(i + 1) % ring.length]
+              return v + a.x * b.z - b.x * a.z
+            }, 0) > 0
+              ? 1
+              : -1
+          for (let i = 1; i < ring.length; i++) {
+            const a = ring[i - 1],
+              b = ring[i],
+              dx = b.x - a.x,
+              dz = b.z - a.z,
+              length = Math.hypot(dx, dz)
+            if (length < 2) continue
+            const nx = (dz / length) * sign,
+              nz = (-dx / length) * sign,
+              count = Math.floor(length / 2.6)
+            for (let column = 0; column < count; column++)
+              for (let floor = 0; floor < floors; floor++) {
+                const t = (column + 0.5) / count
+                windows.push({
+                  point: new Vector3(
+                    a.x + dx * t + nx * 0.06,
+                    base + ((floor + 0.6) * height.meters) / floors,
+                    a.z + dz * t + nz * 0.06
+                  ),
+                  yaw: Math.atan2(nx, nz),
+                  entityId: entity.id
+                })
+              }
+          }
+        }
+      } else if (
+        tags.leisure === 'park' ||
+        tags.landuse === 'grass' ||
+        tags.natural === 'grassland' ||
+        tags.highway === 'pedestrian'
+      ) {
+        const paved =
+          tags.surface === 'sett' ||
+          tags.surface === 'paved' ||
+          tags.highway === 'pedestrian'
+        ;(paved ? paving : grass).push(drape(rings, paved ? 0.045 : 0.1))
+        areas.push({ rings, offset: paved ? 0.045 : 0.1 })
+      } else if (tags.historic === 'memorial' || tags.historic === 'monument') {
+        const anchor = new Group()
+        anchor.position.set(center.x, data.ground(center.x, center.z), center.z)
+        const column = new ExtrudeGeometry(shapeFromRings(rings, center), {
+          depth: 0.4,
+          bevelEnabled: false
+        })
+        column.rotateX(-Math.PI / 2)
+        const mesh = new Mesh(column, materials.monument)
+        mesh.castShadow = true
+        anchor.add(mesh)
+        root.add(anchor)
+        const obelisk = new Mesh(
+          new CylinderGeometry(0.3, 0.65, 4, 4),
+          materials.monument
+        )
+        obelisk.position.y = 2.4
+        obelisk.castShadow = true
+        anchor.add(obelisk)
+        colliders.push({ id: entity.id, type: 'polygon', rings, bounds: box })
+        obstacles.push(mesh)
+      }
+      if (
+        tags.name &&
+        (tags.tourism ||
+          tags.historic ||
+          tags.shop ||
+          tags.amenity ||
+          tags.leisure)
+      )
+        places.push({
+          id: entity.id,
+          name: tags.name,
+          point: center,
+          kind: tags.shop ? 'comércio OSM' : 'local OSM'
+        })
+    }
+    if (geo.type === 'Point') {
+      const point = localPoints(data, [geo.coordinates])[0]
+      if (!inBounds(point)) continue
+      const y = data.ground(point.x, point.z)
+      if (
+        tags.name &&
+        (tags.shop ||
+          tags.amenity ||
+          tags.tourism ||
+          tags.historic ||
+          tags.natural === 'tree')
+      )
+        places.push({
+          id: entity.id,
+          name: tags.name,
+          point,
+          kind: tags.shop
+            ? 'comércio OSM'
+            : tags.natural === 'tree'
+              ? 'árvore OSM'
+              : 'local OSM'
+        })
+      if (tags.natural === 'tree') {
+        const fig = entity.id === 'node/5711754286',
+          h = fig ? 9 : 5.5
+        const trunk = new Object3D()
+        trunk.position.set(point.x, y + h * 0.38, point.z)
+        trunk.scale.set(fig ? 1.1 : 0.18, h * 0.76, fig ? 1.1 : 0.18)
+        trunks.push(trunk)
+        for (let i = 0; i < (fig ? 6 : 3); i++) {
+          const crown = new Object3D(),
+            angle = i * 2.4
+          crown.position.set(
+            point.x + Math.sin(angle) * (fig ? 4 : 0.9),
+            y + h * 0.75 + Math.cos(angle) * 0.4,
+            point.z + Math.cos(angle) * (fig ? 4 : 0.9)
+          )
+          crown.scale.set(fig ? 5 : 2.2, fig ? 3 : 2.6, fig ? 5 : 2.2)
+          crowns.push(crown)
+        }
+        colliders.push({
+          id: entity.id,
+          type: 'circle',
+          center: point,
+          radius: fig ? 1.1 : 0.2
+        })
+      }
+      if (tags.amenity === 'bench') {
+        const bench = new Group()
+        bench.position.set(point.x, y, point.z)
+        addBox(bench, 0, 0.46, 0, 1.7, 0.12, 0.5, materials.wood)
+        addBox(bench, 0, 0.8, 0.25, 1.7, 0.6, 0.09, materials.wood)
+        addBox(bench, -0.6, 0.23, 0, 0.09, 0.46, 0.4, materials.metal)
+        addBox(bench, 0.6, 0.23, 0, 0.09, 0.46, 0.4, materials.metal)
+        root.add(bench)
+        colliders.push({
+          id: entity.id,
+          type: 'polygon',
+          rings: [
+            [
+              { x: point.x - 0.9, z: point.z - 0.35 },
+              { x: point.x + 0.9, z: point.z - 0.35 },
+              { x: point.x + 0.9, z: point.z + 0.35 },
+              { x: point.x - 0.9, z: point.z + 0.35 }
+            ]
+          ]
+        })
+      }
+      if (tags.historic === 'memorial' || tags.historic === 'monument') {
+        const memorial = new Group()
+        memorial.position.set(point.x, y, point.z)
+        addBox(memorial, 0, 0.5, 0, 0.7, 1, 0.7, materials.monument)
+        const bust = new Mesh(
+          new IcosahedronGeometry(0.22, 1),
+          materials.monument
+        )
+        bust.position.y = 1.6
+        bust.castShadow = true
+        memorial.add(bust)
+        const shoulders = new Mesh(
+          new CylinderGeometry(0.18, 0.3, 0.35, 6),
+          materials.monument
+        )
+        shoulders.position.y = 1.25
+        shoulders.castShadow = true
+        memorial.add(shoulders)
+        root.add(memorial)
+        colliders.push({
+          id: entity.id,
+          type: 'circle',
+          center: point,
+          radius: 0.6
+        })
+      }
+      if (tags.highway === 'street_lamp') {
+        const lamp = new Group()
+        lamp.position.set(point.x, y, point.z)
+        addBox(lamp, 0, 2.4, 0, 0.1, 4.8, 0.1, materials.metal)
+        addBox(lamp, 0, 4.8, 0, 0.55, 0.2, 0.55, materials.trim)
+        root.add(lamp)
+      }
+    }
+  }
+  // Unsurveyed furniture is explicitly artistic, beside real mapped paths.
+  const plaza = data.geography.features.find(
+    (entity) => entity.id === 'way/130549883'
+  )
+  const plazaRings =
+    plaza?.geometry.type === 'Polygon'
+      ? plaza.geometry.coordinates.map((ring) => localPoints(data, ring))
+      : []
+  const furniturePoints: Point[] = []
+  for (const path of surfaces) {
+    if (artisticFurniture >= 6 || path.width > 2.5 || !plazaRings.length)
+      continue
+    const dx = path.b.x - path.a.x,
+      dz = path.b.z - path.a.z,
+      length = Math.hypot(dx, dz)
+    if (length < 5) continue
+    const nx = -dz / length,
+      nz = dx / length
+    const point = {
+      x: (path.a.x + path.b.x) / 2 + nx * (path.width / 2 + 1),
+      z: (path.a.z + path.b.z) / 2 + nz * (path.width / 2 + 1)
+    }
+    if (
+      Math.hypot(point.x, point.z) < 18 ||
+      !insideRing(point, plazaRings[0]) ||
+      furniturePoints.some(
+        (p) => Math.hypot(p.x - point.x, p.z - point.z) < 14
+      ) ||
+      colliders.some((c) => blocked(point, c, 2))
+    )
+      continue
+    const bench = new Group()
+    bench.position.set(point.x, data.ground(point.x, point.z) + 0.05, point.z)
+    bench.rotation.y = Math.atan2(nx, nz)
+    addBox(bench, 0, 0.46, 0, 1.7, 0.12, 0.5, materials.wood)
+    addBox(bench, 0, 0.8, 0.25, 1.7, 0.6, 0.09, materials.wood)
+    for (const side of [-1, 1])
+      addBox(bench, side * 0.6, 0.23, 0, 0.09, 0.46, 0.4, materials.metal)
+    root.add(bench)
+    colliders.push({
+      id: `art/bench/${artisticFurniture}`,
+      type: 'circle',
+      center: point,
+      radius: 0.9
+    })
+    const lamp = new Group()
+    lamp.position.set(
+      point.x + nx * 1.5,
+      data.ground(point.x + nx * 1.5, point.z + nz * 1.5),
+      point.z + nz * 1.5
+    )
+    addBox(lamp, 0, 2.25, 0, 0.1, 4.5, 0.1, materials.metal)
+    addBox(lamp, 0, 4.5, 0, 0.45, 0.25, 0.45, materials.trim)
+    root.add(lamp)
+    colliders.push({
+      id: `art/lamp/${artisticFurniture}`,
+      type: 'circle',
+      center: { x: lamp.position.x, z: lamp.position.z },
+      radius: 0.12
+    })
+    furniturePoints.push(point)
+    artisticFurniture++
+  }
+  function batch(parts: BufferGeometry[], material: typeof materials.ground) {
+    if (!parts.length) return
+    const merged = mergeGeometries(parts)
+    const mesh = new Mesh(merged, material)
+    mesh.receiveShadow = true
+    root.add(mesh)
+    for (const part of parts) part.dispose()
+  }
+  batch(paving, materials.paving)
+  batch(asphalt, materials.asphalt)
+  batch(curbs, materials.curb)
+  batch(grass, materials.grass)
+  function instances(
+    objects: Object3D[],
+    base: BufferGeometry,
+    material: typeof materials.ground,
+    shadow: boolean
+  ) {
+    if (!objects.length) {
+      base.dispose()
+      return
+    }
+    const mesh = new InstancedMesh(base, material, objects.length)
+    objects.forEach((object, i) => {
+      object.updateMatrix()
+      mesh.setMatrixAt(i, object.matrix)
+    })
+    mesh.castShadow = shadow
+    mesh.receiveShadow = true
+    mesh.computeBoundingSphere()
+    root.add(mesh)
+    return mesh
+  }
+  const frames: Object3D[] = [],
+    glass: Object3D[] = []
+  for (const window of windows.slice(0, 10000)) {
+    const frame = new Object3D()
+    frame.position.copy(window.point)
+    frame.rotation.y = window.yaw
+    frames.push(frame)
+    const pane = new Object3D()
+    pane.position
+      .copy(window.point)
+      .add(
+        new Vector3(Math.sin(window.yaw) * 0.09, 0, Math.cos(window.yaw) * 0.09)
+      )
+    pane.rotation.y = window.yaw
+    glass.push(pane)
+  }
+  const windowFrames = instances(
+    frames,
+    new BoxGeometry(1.15, 1.65, 0.12),
+    materials.trim,
+    false
+  )
+  const windowGlass = instances(
+    glass,
+    new BoxGeometry(0.9, 1.4, 0.08),
+    materials.glass,
+    false
+  )
+  instances(trunks, new CylinderGeometry(1, 1, 1, 7), materials.trunk, true)
+  instances(crowns, new IcosahedronGeometry(1, 1), materials.leaf, true)
+  const edgePoints = [
+    { x: playable.minX, z: playable.minZ },
+    { x: playable.maxX, z: playable.minZ },
+    { x: playable.maxX, z: playable.maxZ },
+    { x: playable.minX, z: playable.maxZ }
+  ]
+  const boundaryVertices: Vector3[] = []
+  edgePoints.forEach((a, index) => {
+    const b = edgePoints[(index + 1) % edgePoints.length],
+      steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 8)
+    for (let i = 0; i < steps; i++) {
+      const x = a.x + ((b.x - a.x) * i) / steps,
+        z = a.z + ((b.z - a.z) * i) / steps
+      boundaryVertices.push(new Vector3(x, data.ground(x, z) + 0.25, z))
+    }
+  })
+  const edge = new LineLoop(
+    new BufferGeometry().setFromPoints(boundaryVertices),
+    new LineDashedMaterial({ color: '#e8bb71', dashSize: 3, gapSize: 2 })
+  )
+  edge.computeLineDistances()
+  root.add(edge)
+  // Ensure materials with no mapped instances still participate in deterministic disposal.
+  root.userData.materials = materials
+  root.updateMatrixWorld(true)
+  return {
+    root,
+    colliders,
+    obstacles,
+    entityRoots,
+    places,
+    playable,
+    replaceBuildingVisual(id: string, model: Object3D) {
+      const anchor = entityRoots.get(id)
+      if (!anchor) return false
+      anchor.traverse((object) => {
+        if (object instanceof Mesh) {
+          object.geometry.dispose()
+          const index = obstacles.indexOf(object)
+          if (index >= 0) obstacles.splice(index, 1)
+        }
+      })
+      anchor.clear()
+      anchor.add(model)
+      model.traverse((object) => {
+        if (object instanceof Mesh) {
+          object.castShadow = true
+          obstacles.push(object)
+        }
+      })
+      const hidden = new Object3D()
+      hidden.scale.setScalar(0)
+      hidden.updateMatrix()
+      windows.slice(0, 10000).forEach((window, index) => {
+        if (window.entityId === id) {
+          windowFrames?.setMatrixAt(index, hidden.matrix)
+          windowGlass?.setMatrixAt(index, hidden.matrix)
+        }
+      })
+      if (windowFrames) windowFrames.instanceMatrix.needsUpdate = true
+      if (windowGlass) windowGlass.instanceMatrix.needsUpdate = true
+      anchor.updateMatrixWorld(true)
+      return true
+    },
+    surface(x: number, z: number) {
+      let offset = 0
+      for (const area of areas)
+        if (
+          insideRing({ x, z }, area.rings[0]) &&
+          !area.rings.slice(1).some((ring) => insideRing({ x, z }, ring))
+        )
+          offset = Math.max(offset, area.offset)
+      for (const { a, b, width, offset: height } of surfaces) {
+        const dx = b.x - a.x,
+          dz = b.z - a.z,
+          t = Math.max(
+            0,
+            Math.min(
+              1,
+              ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)
+            )
+          )
+        if (Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < width / 2)
+          offset = Math.max(offset, height)
+      }
+      return data.ground(x, z) + offset
+    },
+    materials,
+    summary: {
+      buildings: entityRoots.size,
+      trees: trunks.length,
+      windows: windows.length,
+      places: places.length,
+      artisticFurniture
+    }
+  }
+}
+export type LabWorld = ReturnType<typeof createWorld>

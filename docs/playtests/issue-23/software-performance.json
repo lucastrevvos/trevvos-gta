@@ -1,0 +1,23 @@
+{
+  "environment": "Vite development, Windows default headless Chromium backend, 1280x800 DPR1, static origin, 8.5s each profile; separate smoke, not walking benchmark",
+  "samples": [
+    {
+      "profile": "balanced",
+      "fps": "1.4",
+      "frameMs": "698.05",
+      "p95Ms": "733.30",
+      "calls": "241",
+      "triangles": "304662",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "profile": "low",
+      "fps": "1.7",
+      "frameMs": "589.17",
+      "p95Ms": "616.70",
+      "calls": "163",
+      "triangles": "286014",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+  ]
+}

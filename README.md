@@ -1,10 +1,42 @@
 # Trevvos GTA
 
-Aplicação React + TypeScript + Vite com um mapa geográfico real em tela inteira.
-A base 2D permite explorar Florianópolis com MapLibre GL JS e lugares reais.
-Há edifícios extrudados, inclinação e relevo opcionais. A
-[issue #6](https://github.com/lucastrevvos/trevvos-gta/issues/6) adiciona câmera suave
-e HUD original ao personagem com movimento virtual e caminhada procedural.
+Jogo experimental de exploração urbana baseado em geografia real, inicialmente
+Florianópolis, com React + TypeScript + Vite. O antigo escopo de afazeres foi
+abandonado. A prioridade atual é validar gráficos, fidelidade geográfica e jogabilidade.
+
+A [issue #23](https://github.com/lucastrevvos/trevvos-gta/issues/23) acrescenta o
+**Graphics Lab**: um recorte real da Praça XV e arredores renderizado diretamente
+em Three.js, com câmera independente, caminhada/corrida e colisões básicas.
+A prova de conceito MapLibre das issues #1–#6 permanece disponível e homologada.
+Este experimento não aprova uma migração irreversível ou a arquitetura final.
+
+## Graphics Lab
+
+Depois de `npm ci` e `npm run dev`, abra <http://127.0.0.1:5173/graphics-lab>.
+Na página principal, **Abrir Graphics Lab** oferece o mesmo acesso. O link
+**Comparar com MapLibre** retorna à prova de conceito em `/`.
+
+- Clique em **Explorar cenário** ou no canvas. WASD/setas caminham; **Shift** corre.
+- Arraste com mouse para orbitar, use a roda para ajustar a distância e Esc para parar.
+- Colisões usam footprints e obstáculos; o solo vem do DEM e pavimentação aproximada.
+- **Laboratório e fontes** permite escolher qualidade, estudar iluminação e consultar
+  FPS, frame time, draw calls, triângulos, carga, memória disponível e coordenadas.
+- O minimapa mostra vias/pontos OSM sem outro renderer. A borda é temporária e
+  identificada como recorte de teste, sem virar regra definitiva do produto.
+
+Geografia local: extrato OSM e grade de elevação pública versionados, sem backend,
+chave ou requisição externa de geografia no Lab. Alturas sem dados, fachadas,
+telhados, dimensões de vegetação e mobiliário sem cadastro são estimados/artísticos,
+explicitados na interface. Não é reconstrução arquitetônica fiel ou levantamento
+cadastral. Os dados OSM permanecem ODbL; assets/texturas próprios têm aviso MIT.
+
+Consulte [fontes e licenças](docs/graphics-lab/sources.md),
+[arquitetura e alternativas](docs/graphics-lab/architecture.md) e o
+[roteiro, medições, capturas e vídeo](docs/playtests/issue-23.md).
+WebGL2 acelerado é necessário para a experiência pretendida; a meta inicial é
+60 FPS no desktop, sem garantia para outros hardwares. SwiftShader/software foi
+consideravelmente mais lento. A aplicação continua funcionando como laboratório,
+com perfis simples para comparação. Nenhum serviço ou asset foi comprado.
 
 ## Requisitos e instalação
 
@@ -311,8 +343,9 @@ O build pode avisar sobre o tamanho do bundle do MapLibre; esse aviso não é oc
 
 ## Escopo e segurança
 
-Esta etapa não implementa veículos, colisões completas, personalização, missões,
-autenticação, backend, multiplayer ou IA. Esses recursos pertencem às demais issues.
+Esta etapa não implementa afazeres, missões/economia, KM One, veículos controláveis,
+Instagram, clima real, colisões completas, personalização, backend ou multiplayer.
+O backlog antigo permanece preservado até reorganização; não iniciar a antiga #7.
 Não há deploy ou serviço pago nesta etapa. As integrações externas de runtime
 são tiles/glifos do OpenFreeMap e, quando ativado, DEM público Mapzen/AWS.
 Three.js, seu código e o modelo são servidos localmente; nenhum serviço 3D foi contratado.
