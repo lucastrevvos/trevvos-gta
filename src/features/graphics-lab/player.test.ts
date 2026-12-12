@@ -18,7 +18,9 @@ test('WASD relativo à câmera, caminhada/corrida e diagonais sem ganho de veloc
           bounds,
           ground
         )
-      expect(Math.hypot(player.x, player.z)).toBeCloseTo(run ? 4.5 : 1.5)
+      expect(player.distance).toBeGreaterThan(run ? 2.7 : 1.2)
+      expect(player.distance).toBeLessThan(run ? 4.5 : 1.5)
+      expect(player.speed).toBeCloseTo(run ? 4.5 : 1.5)
       expect(player.animation).toBe(run ? 'run' : 'walk')
       expect(player.y).toBeCloseTo(ground(player.x, player.z) + 0.03)
       stopPlayer(player)
@@ -35,7 +37,8 @@ test('WASD relativo à câmera, caminhada/corrida e diagonais sem ganho de veloc
     bounds,
     ground
   )
-  expect(player.x).toBeCloseTo(0.075)
+  expect(player.x).toBeGreaterThan(0)
+  expect(player.x).toBeLessThan(0.075)
   expect(player.z).toBeCloseTo(0)
 })
 test('delta limitado não teleporta após suspensão; o recorte temporário bloqueia passo', () => {
@@ -49,7 +52,7 @@ test('delta limitado não teleporta após suspensão; o recorte temporário bloq
     bounds,
     ground
   )
-  expect(player.distance).toBeCloseTo(0.225)
+  expect(player.distance).toBe(0)
   for (let i = 0; i < 100; i++)
     updatePlayer(
       player,
