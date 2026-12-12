@@ -54,3 +54,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+G6 / issue #34 — regional derived database (2026-12-12 UTC)
+
+regions/catalog.json and regions/*.json extend the original snapshot to the
+bounded Centro Historico corridor: Praca XV, Largo da Alfandega, Mercado Publico.
+OSM geometry, IDs, tags and the derived regional database remain ODbL 1.0,
+© OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+Editable regional files are served with this application; the reproducible,
+sanitized input is scripts/geography/centro-source.json in the public repository:
+https://github.com/lucastrevvos/trevvos-gta
+The code and original procedural models/materials have a separate MIT license.
+
+Elevation in the regional payloads comes from the same public Terrarium PNG
+credited in this file. Canonical 4m resampling/128m halos do not imply 4m survey accuracy.
+The old snapshot's samples remain the input for the old core, with the extension
+sampled from the same DEM source. No municipal cadastral/MDT data was copied.
+Heritage photographs were consulted only as visual references; none is included
+or used as a texture. Alfandega/Mercado facade detail and untagged heights are
+original artistic estimates, not a measured architectural reconstruction.

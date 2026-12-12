@@ -81,12 +81,14 @@ export function LabHud({
         />
       </svg>
       <div className="lab-hud-info">
-        <p className="lab-eyebrow">N ↑ · Praça XV · 120 m</p>
+        <p className="lab-eyebrow">N ↑ · Centro Histórico · 120 m</p>
         <div className="lab-telemetry">
           <output aria-label="Velocidade no Lab">
             {(player?.speed ?? 0).toFixed(1)} <small>m/s</small>
           </output>
-          <output aria-label="Orientação no Lab">{heading.toFixed(0)}°</output>
+          <output aria-label="Orientação no Lab">
+            {heading.toFixed(0)}°
+          </output>
         </div>
         <p role="status" aria-label="Animação no Lab">
           {player?.animation === 'run'
@@ -98,7 +100,9 @@ export function LabHud({
         <p className="lab-nearest" aria-label="Local próximo">
           {snapshot?.nearest ?? 'Centro histórico de Florianópolis'}
         </p>
-        <p className="lab-eyebrow">Vias e pontos OSM · volumes aproximados</p>
+        <p className="lab-eyebrow">
+          Vias e pontos OSM · volumes aproximados
+        </p>
       </div>
       <p
         className="lab-world-notice"
@@ -107,13 +111,15 @@ export function LabHud({
       >
         {player?.boundary
           ? 'Limite temporário deste recorte. Volte para a área de teste; não é uma regra definitiva.'
-          : player?.collision
-            ? `Obstáculo · ${snapshot?.collisionName ?? 'objeto do cenário'}`
-            : player?.groundBlock
-              ? player.groundBlock === 'slope'
-                ? 'Inclinação acima do limite deste pedestre. Contorne a área.'
-                : 'Desnível alto demais para este pedestre. Procure uma passagem.'
-              : 'WASD / setas · Shift para correr · arraste para orbitar'}
+          : player?.collision?.startsWith('stream/')
+            ? 'Próxima região indisponível. Aguarde o carregamento; em caso de falha, tente novamente no Laboratório.'
+            : player?.collision
+              ? `Obstáculo · ${snapshot?.collisionName ?? 'objeto do cenário'}`
+              : player?.groundBlock
+                ? player.groundBlock === 'slope'
+                  ? 'Inclinação acima do limite deste pedestre. Contorne a área.'
+                  : 'Desnível alto demais para este pedestre. Procure uma passagem.'
+                : 'WASD / setas · Shift para correr · arraste para orbitar'}
       </p>
     </aside>
   )

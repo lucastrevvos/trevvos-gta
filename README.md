@@ -43,6 +43,23 @@ Veja [decisões e proposta de regiões](docs/graphics-lab/optimization-32.md) e
 [baseline, comparação, custos e vídeo](docs/playtests/issue-32.md).
 
 Depois de `npm ci` e `npm run dev`, abra <http://127.0.0.1:5173/graphics-lab>.
+O G6 ([issue #34](https://github.com/lucastrevvos/trevvos-gta/issues/34)) conecta
+Praça XV, Largo da Alfândega e Mercado Público com **streaming real de regiões**.
+O catálogo de 12 células de 256 m serve arquivos locais sob demanda; no máximo
+6 regiões ficam residentes. Pré-carregamento, cancelamento, descarte e retry
+preservam terreno/colisões a 120 Hz. Uma região indisponível fica temporariamente
+bloqueada, sem teletransporte. Consulte os estados e **Tentar regiões novamente**
+em **Laboratório e fontes**.
+
+A geografia continua OSM/ODbL, com footprints/IDs reais e DEM público. Alfândega e
+Mercado têm interpretações procedurais originais; alturas sem tags e detalhes
+arquitetônicos são estimados, sem promessa de fachadas/interiores exatos.
+[Arquitetura, fontes, pipeline e limites](docs/graphics-lab/streaming-34.md) ·
+[homologação, capturas, percurso contínuo e desempenho](docs/playtests/issue-34.md).
+`/graphics-lab?streaming=off` preserva o recorte estático anterior para comparação.
+O modo **Referência** no recorte novo continua regional, com detalhes completos
+e consultas exaustivas dentro de cada região residente.
+
 Na página principal, **Abrir Graphics Lab** oferece o mesmo acesso. O link
 **Comparar com MapLibre** retorna à prova de conceito em `/`.
 
@@ -78,6 +95,7 @@ com perfis simples para comparação. Nenhum serviço ou asset foi comprado.
 
 - Node.js 24, versão 24.15.0 ou superior dentro da série 24 (`.nvmrc`).
 - npm 11, incluído no Node.js 24. O projeto usa exclusivamente npm.
+- Python 3 (somente biblioteca padrão) para reproduzir/verificar os pacotes geográficos no `npm run check`.
 - Nenhuma credencial, variável de ambiente ou conta de serviço é necessária.
 - Para o mapa: navegador com WebGL e conexão à internet para os dados cartográficos.
 

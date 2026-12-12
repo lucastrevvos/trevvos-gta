@@ -1,0 +1,131 @@
+{
+  "commit": "e5aebcf32be414927046bb3c55080bed5e8eab6f",
+  "sourceHashes": {
+    "world.ts": "93c9423a26287cc5b2ef2047f5cc6a2013a93f2283feac671847a2021ebea837",
+    "physics.ts": "ce875bab6c72de301f983b20b217989081904c37378d9a0437ad9e38cdaf6186",
+    "player.ts": "a56601631ae0ae49e8bc7fb66775f627765ef0631a4e2895a80b88fe1210571a",
+    "session.ts": "9d494ab765985941d74217ae028c3af1259afc33561a829518ac7ebb2461e9a8",
+    "worldRendering.ts": "14dd2ffeed8a251b403ea7f973e0b57107671deb03d05108a60e3c1dd89c3ae8",
+    "spatialIndex.ts": "392acc41908c8d524d86c15950ba1b7fb6155c40ab6285c30fcd99a4f236958b"
+  },
+  "sourceDirty": true,
+  "browser": "160.0.8195.19",
+  "origin": "http://127.0.0.1:5173",
+  "mode": "on",
+  "method": "Vite observational route instrumentation, no app files changed; fixed 60Hz simulation 120 warm-up + 180 measured ticks, native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.",
+  "errors": [],
+  "assets": {
+    "public/models/human/casual-walker.glb": {
+      "bytes": 1789516,
+      "sha256": "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7"
+    },
+    "public/models/human/locomotion.json": {
+      "bytes": 79076,
+      "sha256": "75e3de8b6d1c56a850600c67da9ef178a5ca509f9c6e3b1fbd0918d1ef22e487"
+    },
+    "public/data/graphics-lab/praca-xv.json": {
+      "bytes": 197029,
+      "sha256": "013dbea33a7918928c2f1b7993d068c54415a8fbf9abe5069905d74391bb7396"
+    },
+    "public/data/graphics-lab/terrain.json": {
+      "bytes": 2350,
+      "sha256": "4f3e1984ed6242aed3429a8c00e4f0c131a9baf90879abe18d533451ff1079fd"
+    }
+  },
+  "samples": [
+    {
+      "view": "figueira",
+      "profile": "balanced",
+      "walk": true,
+      "collision": true,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.064",
+        "physicsP95Ms": "0.200",
+        "loadMs": "3144",
+        "heap": "148000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": -12.403855643369011,
+          "y": -0.2151116698227,
+          "z": 6.716738990445438,
+          "distance": 26.066455726806463
+        },
+        "camera": {
+          "position": [
+            -7.086713646924975,
+            1.971063640060247,
+            13.02945251346053
+          ],
+          "quaternion": [
+            -0.06198308855238326,
+            0.3421512390093915,
+            0.022625646277514014,
+            0.9373252938592719
+          ]
+        },
+        "calls": 384,
+        "triangles": 308649,
+        "geometries": 350,
+        "textures": 15,
+        "candidatesPerFrame": 1.6708333333333334,
+        "surfaceCandidatesPerFrame": 8.89375,
+        "cpuRender": {
+          "samples": 480,
+          "meanMs": 4.981250000931323,
+          "p95Ms": 7.200000017881393
+        },
+        "gpuTime": {
+          "samples": 481,
+          "meanMs": 8.60798093555093,
+          "p95Ms": 16.517
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14076
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14040
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10740
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10668
+          },
+          {
+            "name": "way/138150580",
+            "triangles": 9088
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 135,
+          "far": 67,
+          "transitions": 2
+        },
+        "streaming": null
+      }
+    }
+  ]
+}
