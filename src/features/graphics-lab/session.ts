@@ -15,8 +15,12 @@ import {
 } from 'three'
 import { LAB_AVATAR, loadLabAvatar } from './assets'
 import { Sky } from 'three/addons/objects/Sky.js'
-import { normalizeCharacter, disposeCharacter } from '../../shared/avatarAsset'
-import { createCharacterAnimation } from '../../shared/avatarAnimation'
+import { disposeCharacter } from '../../shared/avatarAsset'
+import {
+  createCharacterVisual,
+  type CharacterVisual,
+  type VisualDiagnostics
+} from './characterVisual'
 import { loadLabData, type LabData } from './geography'
 import { createWorld, type LabWorld } from './world'
 import {
@@ -33,6 +37,7 @@ import { referenceView } from './referenceViews'
 
 export type GraphicsProfile = 'balanced' | 'low' | 'high'
 export interface LabSnapshot {
+  avatar: VisualDiagnostics
   player: PlayerState
   geo: { longitude: number; latitude: number; altitude: number }
   nearest: string | null
@@ -62,7 +67,7 @@ export interface LabCallbacks {
 }
 interface Dependencies {
   data: (signal: AbortSignal) => Promise<LabData>
-  avatar: (signal: AbortSignal) => Promise<Object3D>
+  avatar: (signal: AbortSignal, renderer: WebGLRenderer) => Promise<Object3D>
   renderer: () => WebGLRenderer
 }
 export function mountGraphicsLab(
@@ -80,6 +85,7 @@ export function mountGraphicsLab(
     loop: ReturnType<typeof createGameLoop> | undefined
   let input: ReturnType<typeof attachLabInput> | undefined,
     observer: ResizeObserver | undefined
+  let visual: CharacterVisual | undefined
   let profile: GraphicsProfile = 'balanced',
     loadMs = 0,
     width = 1,
@@ -209,18 +215,21 @@ export function mountGraphicsLab(
       scene.add(sky)
       world = createWorld(data)
       scene.add(world.root)
-      avatar = await (dependencies?.avatar ?? loadLabAvatar)(abort.signal)
+      avatar = await (dependencies?.avatar ?? loadLabAvatar)(
+        abort.signal,
+        renderer
+      )
       if (disposed || failed) {
         disposeCharacter(avatar)
         return
       }
-      const model = normalizeCharacter(avatar, LAB_AVATAR.heightMeters)
+      visual = createCharacterVisual(avatar, LAB_AVATAR.heightMeters)
+      const model = visual.model
       scene.add(model)
       model.traverse((object) => {
         if (object instanceof Mesh) object.castShadow = true
       })
-      const animate = createCharacterAnimation(model),
-        player = createPlayer(world.surface)
+      const player = createPlayer(world.surface)
       Object.assign(player, {
         x: view.x,
         z: view.z,
@@ -246,12 +255,7 @@ export function mountGraphicsLab(
           world.playable,
           world.surface
         )
-        model.position.set(player.x, player.y, player.z)
-        model.rotation.y = Math.PI - player.heading
-        animate({
-          animation: player.animation,
-          distanceMeters: player.distance
-        })
+        visual?.update(player, delta)
         follow(player, orbit, delta)
         sun.position.set(player.x - 70, player.y + 110, player.z + 50)
         sun.target.position.set(player.x, player.y, player.z)
@@ -286,6 +290,7 @@ export function mountGraphicsLab(
           }
           const entity = nearestEntity(player, world.places)
           callbacks.snapshot({
+            avatar: visual!.snapshot(),
             player: { ...player },
             geo: data.coordinates.toGeo(player),
             nearest: entity?.name ?? null,
@@ -324,6 +329,7 @@ export function mountGraphicsLab(
     abort.abort()
     loop?.dispose()
     input?.dispose()
+    visual?.dispose()
     observer?.disconnect()
     callbacks.controller(null)
     renderer?.domElement.removeEventListener('webglcontextlost', lost)

@@ -7,6 +7,8 @@ import {
   Material,
   Mesh,
   Points,
+  Skeleton,
+  SkinnedMesh,
   Texture,
   Vector3,
   type Object3D
@@ -40,6 +42,7 @@ export function disposeCharacter(
     materials = new Set<Material>(extraMaterials),
     textures = new Set<Texture>(),
     images = new Set<unknown>()
+  const skeletons = new Set<Skeleton>()
   model.traverse((object) => {
     if (
       !(object instanceof Mesh) &&
@@ -48,6 +51,7 @@ export function disposeCharacter(
     )
       return
     if (object instanceof InstancedMesh) object.dispose()
+    if (object instanceof SkinnedMesh) skeletons.add(object.skeleton)
     geometries.add(object.geometry)
     for (const material of Array.isArray(object.material)
       ? object.material
@@ -72,6 +76,7 @@ export function disposeCharacter(
     )
       image.close()
   for (const material of materials) material.dispose()
+  for (const skeleton of skeletons) skeleton.dispose()
   for (const geometry of geometries) geometry.dispose()
   model.removeFromParent()
   model.clear()

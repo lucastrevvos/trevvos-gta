@@ -86,6 +86,45 @@ export function GraphicsLab() {
       <details className="lab-settings">
         <summary>Laboratório e fontes</summary>
         <label>
+          Personagem de comparação
+          <select
+            aria-label="Personagem de comparação"
+            defaultValue={
+              new URLSearchParams(window.location.search).get('avatar') ===
+              'original'
+                ? 'original'
+                : 'human'
+            }
+            onChange={(event) => {
+              const url = new URL(window.location.href)
+              url.searchParams.set('avatar', event.target.value)
+              window.location.assign(url.pathname + url.search)
+            }}
+          >
+            <option value="human">Humano articulado · padrão</option>
+            <option value="original">Original · referência/fallback</option>
+          </select>
+        </label>
+        <p role="status" aria-label="Visual do personagem">
+          {!snapshot
+            ? 'Carregando personagem…'
+            : snapshot.avatar.kind === 'human'
+              ? 'Humano articulado · tevy CC0'
+              : snapshot.avatar.fallback
+                ? 'Modelo humano indisponível · original como fallback'
+                : 'Personagem original · MIT'}
+        </p>
+        {snapshot?.avatar.fallback ? (
+          <button type="button" onClick={retry}>
+            Tentar modelo humano novamente
+          </button>
+        ) : null}
+        <p>
+          <a href="/models/human/LICENSE.txt">
+            Personagem, texturas e animações · autoria e licenças
+          </a>
+        </p>
+        <label>
           Ponto de observação
           <select
             aria-label="Ponto de observação"
@@ -163,6 +202,29 @@ export function GraphicsLab() {
         <details>
           <summary>Desempenho e diagnóstico</summary>
           <dl className="lab-diagnostics">
+            <dt>Blending idle / walk / run</dt>
+            <dd>
+              <output aria-label="Pesos de animação">
+                {snapshot
+                  ? `${snapshot.avatar.weights.idle.toFixed(3)} / ${snapshot.avatar.weights.walk.toFixed(3)} / ${snapshot.avatar.weights.run.toFixed(3)}`
+                  : '…'}
+              </output>
+            </dd>
+            <dt>Fase / velocidade de reprodução / direção visual</dt>
+            <dd>
+              <output aria-label="Fase de animação">
+                {snapshot?.avatar.phase.toFixed(3) ?? '…'}
+              </output>{' '}
+              /{' '}
+              <output aria-label="Reprodução de animação">
+                {snapshot?.avatar.playbackRate.toFixed(3) ?? '…'}
+              </output>
+              × /{' '}
+              <output aria-label="Direção visual do personagem">
+                {snapshot?.avatar.heading.toFixed(3) ?? '…'}
+              </output>{' '}
+              rad
+            </dd>
             <dt>FPS / frame médio / p95</dt>
             <dd>
               <output aria-label="FPS do Lab">
@@ -246,6 +308,10 @@ export function GraphicsLab() {
           DEM: Mapzen / USGS / provedores · fontes e licenças
         </a>
         <span> · Assets próprios MIT</span>
+        <span> · </span>
+        <a href="/models/human/LICENSE.txt">
+          Humano/texturas: tevy CC0 · corrida original MIT
+        </a>
       </footer>
     </section>
   )

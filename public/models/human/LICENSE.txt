@@ -1,0 +1,54 @@
+Trevvos human character - separate provenance and licenses
+
+1. Geometry and rig: Casual Walker v1, published by tevy, CC0 1.0 Universal.
+2. Embedded color, normal and roughness textures: tevy, CC0 1.0 Universal.
+3. Embedded idle and walk animation clips: tevy, CC0 1.0 Universal.
+   The unmodified source also includes look_around/wave; these are not game actions.
+4. Generated run clip, gait authoring and calibration: original work authored
+   by Codex for Trevvos contributors (2026), MIT license below. Not mocap.
+5. Original Trevvos Citizen fallback: separate MIT notice at /models/LICENSE.txt.
+
+Source and explicit CC0 declaration (commercial use, modification and redistribution):
+https://tevy.dev/models/casual-walker
+https://tevy.dev/docs
+https://creativecommons.org/publicdomain/zero/1.0/
+https://creativecommons.org/publicdomain/zero/1.0/legalcode.en
+Pinned source file, unchanged, 1,789,516 bytes:
+https://tevy.dev/models/casual-walker/v1/lod0.glb
+SHA-256: 60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7
+
+The publisher dedicates all its assets to CC0. The GLB copyright field also
+states CC0 1.0. No separate personal author name was supplied; tevy is credited
+as publisher/source. CC0 is not a proprietary game-asset license. No third-party
+game character, Mixamo content, paid pack or uncertain redistribution grant is used.
+The public source file is redistributed here under that explicit dedication.
+
+locomotion.json contains the original run clip and calibration for 1.75 m.
+Reproduce with: node scripts/avatar/prepare-run.mjs
+The file is not a representation that tevy supplied a run animation.
+Idle/walk source clips stay CC0 independently of our MIT run/adaptation code.
+
+Texture/geometry decoders are software, not character art:
+- Three.js/addons: MIT (existing dependency).
+- meshoptimizer / Arseny Kapoulkine: MIT, /vendor/MESHOPT-LICENSE.txt.
+- Basis Universal / Binomial: Apache-2.0, /vendor/basis/LICENSE.txt.
+Basis JS/WASM are copied unchanged from Three.js 0.187.0's bundled decoder;
+they are served locally, with one worker disposed after decoding. No CDN is needed.
+
+MIT License (original run/calibration/authoring only)
+Copyright (c) 2026 Trevvos GTA contributors
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

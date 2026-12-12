@@ -23,6 +23,90 @@ async function enter(page: Page) {
   await expect(page.getByLabel('FPS do Lab')).not.toHaveText('…')
 }
 
+test('humano articulado mistura idle/walk/run, acompanha velocidade e gira naturalmente', async ({
+  page
+}, testInfo) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await enter(page)
+  await expect(
+    page.getByLabel('Visual do personagem', { exact: true })
+  ).toContainText('Humano articulado')
+  const readWeights = async () =>
+    (await page.getByLabel('Pesos de animação').textContent())!
+      .split(' / ')
+      .map(Number)
+  await page.keyboard.down('d')
+  await page.waitForTimeout(700)
+  expect((await readWeights())[1]).toBeGreaterThan(0.9)
+  await page.screenshot({ path: testInfo.outputPath('human-walk.png') })
+  await page.keyboard.down('Shift')
+  await page.waitForTimeout(800)
+  expect((await readWeights())[2]).toBeGreaterThan(0.9)
+  expect(
+    Number(await page.getByLabel('Reprodução de animação').textContent())
+  ).toBeCloseTo(1, 2)
+  await page.screenshot({ path: testInfo.outputPath('human-run.png') })
+  await page.keyboard.up('d')
+  await page.keyboard.up('Shift')
+  await page.waitForTimeout(650)
+  expect((await readWeights())[0]).toBeGreaterThan(0.99)
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForTimeout(700)
+  await page.keyboard.up('ArrowLeft')
+  await page.keyboard.down('w')
+  await page.waitForTimeout(700)
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  const stopped = await position(page)
+  await page.waitForTimeout(400)
+  expect(await position(page)).toEqual(stopped)
+  await page.keyboard.up('w')
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await page.waitForTimeout(400)
+  await expect(page.locator('canvas')).toHaveCount(1)
+  expect(errors).toEqual([])
+})
+
+test('falhas do humano e das texturas usam original, recuperam e permitem comparação explícita', async ({
+  page
+}) => {
+  await page.route('**/models/human/casual-walker.glb', (route) =>
+    route.fulfill({ status: 503, body: 'unavailable' })
+  )
+  await enter(page)
+  await expect(
+    page.getByLabel('Visual do personagem', { exact: true })
+  ).toContainText('fallback')
+  await page.locator('.lab-settings>summary').click()
+  await page.unroute('**/models/human/casual-walker.glb')
+  await page.route('**/vendor/basis/basis_transcoder.wasm', (route) =>
+    route.fulfill({ status: 404, body: 'missing texture decoder' })
+  )
+  await page
+    .getByRole('button', { name: 'Tentar modelo humano novamente' })
+    .click()
+  await expect(
+    page.getByRole('status', { name: 'Estado do Graphics Lab' })
+  ).toContainText('Cenário pronto', { timeout: 30_000 })
+  await expect(
+    page.getByLabel('Visual do personagem', { exact: true })
+  ).toContainText('fallback')
+  await page.unroute('**/vendor/basis/basis_transcoder.wasm')
+  await page
+    .getByRole('button', { name: 'Tentar modelo humano novamente' })
+    .click()
+  await expect(
+    page.getByLabel('Visual do personagem', { exact: true })
+  ).toContainText('Humano articulado', { timeout: 30_000 })
+  await expect(page.locator('canvas')).toHaveCount(1)
+  await page.getByLabel('Personagem de comparação').selectOption('original')
+  await expect(page).toHaveURL(/avatar=original/)
+  await expect(
+    page.getByLabel('Visual do personagem', { exact: true })
+  ).toContainText('Personagem original', { timeout: 20_000 })
+  await expect(page.locator('canvas')).toHaveCount(1)
+})
+
 test('refinamento mantém poses comparativas reais, pontos acessíveis e um renderer', async ({
   page
 }, testInfo) => {
@@ -122,7 +206,7 @@ test('geografia real, câmera independente, walk/run, colisão mapeada e compara
     external: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('request', (request) => {
-    if (!request.url().startsWith('http://127.0.0.1:5182'))
+    if (new URL(request.url()).origin !== 'http://127.0.0.1:5182')
       external.push(request.url())
   })
   await enter(page)
@@ -249,12 +333,16 @@ test('falha de dados e GLB permite recuperação, sem duplicar instâncias', asy
     'Não foi possível preparar'
   )
   await page.unroute('**/data/graphics-lab/praca-xv.json')
+  await page.route('**/models/human/casual-walker.glb', (route) =>
+    route.fulfill({ status: 404, body: 'missing human' })
+  )
   await page.route('**/models/trevvos-citizen.glb', (route) =>
     route.fulfill({ status: 404, body: 'missing' })
   )
   await page.getByRole('button', { name: 'Recarregar Graphics Lab' }).click()
   await expect(page.getByRole('alert')).toBeVisible()
   await page.unroute('**/models/trevvos-citizen.glb')
+  await page.unroute('**/models/human/casual-walker.glb')
   await page.getByRole('button', { name: 'Recarregar Graphics Lab' }).click()
   await expect(
     page.getByRole('status', { name: 'Estado do Graphics Lab' })
