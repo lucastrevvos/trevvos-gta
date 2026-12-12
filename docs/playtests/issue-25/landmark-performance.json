@@ -1,0 +1,90 @@
+[
+  {
+    "id": "plaza",
+    "camera": {
+      "label": "Praça XV · início",
+      "x": 0,
+      "z": 0,
+      "yaw": 0,
+      "pitch": 0.35,
+      "distance": 5.6
+    },
+    "position": "0.00 / 0.22 / 0.00",
+    "metrics": {
+      "fps": 60,
+      "frameMs": 16.67,
+      "p95Ms": 16.8,
+      "calls": 282,
+      "triangles": 527689,
+      "loadMs": 2078,
+      "heap": "68000000",
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "id": "cathedral",
+    "camera": {
+      "label": "Catedral Metropolitana",
+      "x": -5,
+      "z": -65,
+      "yaw": -0.9,
+      "pitch": 0,
+      "distance": 10
+    },
+    "position": "-5.00 / 4.28 / -65.00",
+    "metrics": {
+      "fps": 60,
+      "frameMs": 16.67,
+      "p95Ms": 16.7,
+      "calls": 251,
+      "triangles": 461920,
+      "loadMs": 925,
+      "heap": "68000000",
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "id": "palace",
+    "camera": {
+      "label": "Palácio Cruz e Sousa",
+      "x": 5,
+      "z": -36,
+      "yaw": 0.99,
+      "pitch": 0.12,
+      "distance": 7
+    },
+    "position": "5.00 / 2.04 / -36.00",
+    "metrics": {
+      "fps": 60,
+      "frameMs": 16.67,
+      "p95Ms": 16.7,
+      "calls": 276,
+      "triangles": 539059,
+      "loadMs": 920,
+      "heap": "68000000",
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "id": "figueira",
+    "camera": {
+      "label": "Velha Figueira",
+      "x": 6,
+      "z": 23,
+      "yaw": 0.7,
+      "pitch": 0.14,
+      "distance": 7.5
+    },
+    "position": "6.00 / 0.07 / 23.00",
+    "metrics": {
+      "fps": 60,
+      "frameMs": 16.67,
+      "p95Ms": 16.7,
+      "calls": 348,
+      "triangles": 564813,
+      "loadMs": 905,
+      "heap": "68000000",
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  }
+]

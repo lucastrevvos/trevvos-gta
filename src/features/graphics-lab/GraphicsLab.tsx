@@ -8,6 +8,7 @@ import {
 import type { LabData } from './geography'
 import { LabHud } from './LabHud'
 import './graphicsLab.css'
+import { REFERENCE_VIEWS } from './referenceViews'
 
 export function GraphicsLab() {
   const container = useRef<HTMLDivElement>(null),
@@ -85,6 +86,24 @@ export function GraphicsLab() {
       <details className="lab-settings">
         <summary>Laboratório e fontes</summary>
         <label>
+          Ponto de observação
+          <select
+            aria-label="Ponto de observação"
+            defaultValue={
+              new URLSearchParams(window.location.search).get('view') ?? 'plaza'
+            }
+            onChange={(event) => {
+              window.location.assign(`/graphics-lab?view=${event.target.value}`)
+            }}
+          >
+            {Object.entries(REFERENCE_VIEWS).map(([id, view]) => (
+              <option value={id} key={id}>
+                {view.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
           Qualidade gráfica
           <select
             aria-label="Qualidade gráfica"
@@ -120,9 +139,15 @@ export function GraphicsLab() {
           dimensões de árvores/monumentos e calçadas.
         </p>
         <p>
+          <strong>Marcos refinados:</strong> Catedral, Palácio Cruz e Sousa e
+          Velha Figueira têm modelos originais orientados por referências reais.
+          Torres (~27 m), ornamentos, galhos, apoios e cercamento são
+          aproximações visuais. Footprints e âncoras OSM permanecem preservados.
+        </p>
+        <p>
           <strong>Artístico:</strong> fachadas, janelas, telhados, texturas e
-          mobiliário sem cadastro e iluminação solar fixa. Não é reconstrução
-          arquitetônica fiel nem clima real.
+          mobiliário sem cadastro, mosaico de pavimento e iluminação solar fixa.
+          Não é reconstrução arquitetônica fiel nem clima real.
         </p>
         <p>
           DEM público aproximado, sem precisão cadastral. Recorte temporário;

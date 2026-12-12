@@ -1,5 +1,6 @@
 import {
   BoxGeometry,
+  Color,
   BufferGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
@@ -30,6 +31,17 @@ import {
 import { createMaterials } from './materials'
 import { blocked, insideRing, type Collider } from './physics'
 import { playableBounds } from './player'
+import {
+  createFigueira,
+  decorateCathedral,
+  decoratePalace,
+  LANDMARK_IDS
+} from './landmarks'
+import {
+  createUrbanBench,
+  createUrbanLamp,
+  decorateStreetFacade
+} from './urbanDetails'
 
 export interface WorldPlace {
   id: string
@@ -119,6 +131,7 @@ export function createWorld(data: LabData) {
   const colliders: Collider[] = [],
     obstacles: Mesh[] = [],
     entityRoots = new Map<string, Group>(),
+    landmarkRoots = new Map<string, Group>(),
     places: WorldPlace[] = []
   const surfaces: { a: Point; b: Point; width: number; offset: number }[] = []
   const areas: { rings: Point[][]; offset: number }[] = []
@@ -217,6 +230,26 @@ export function createWorld(data: LabData) {
     }
     return geometry(vertices)
   }
+  function kerb(a: Point, b: Point, lateral: number, low: number) {
+    const length = Math.hypot(b.x - a.x, b.z - a.z),
+      steps = Math.ceil(length / 4)
+    const nx = -(b.z - a.z) / length,
+      nz = (b.x - a.x) / length,
+      vertices: number[] = []
+    for (let i = 0; i < steps; i++) {
+      const points = [i / steps, (i + 1) / steps].flatMap((t) =>
+        [low, 0.18].map((y) => {
+          const x = a.x + (b.x - a.x) * t + nx * lateral,
+            z = a.z + (b.z - a.z) * t + nz * lateral
+          return [x, data.ground(x, z) + y, z]
+        })
+      )
+      // Both sides have outward normals, without DoubleSide on every pavement.
+      for (const index of lateral > 0 ? [0, 2, 1, 1, 2, 3] : [0, 1, 2, 1, 3, 2])
+        vertices.push(...points[index])
+    }
+    return geometry(vertices)
+  }
   const terrain = new PlaneGeometry(
     bounds.maxX - bounds.minX,
     bounds.maxZ - bounds.minZ,
@@ -275,6 +308,10 @@ export function createWorld(data: LabData) {
         if (!foot)
           for (const side of [-1, 1]) {
             curbs.push(ribbon(a, b, 0.7, 0.18, side * (width / 2 + 0.7)))
+            curbs.push(
+              kerb(a, b, (side * width) / 2, 0.06),
+              kerb(a, b, side * (width / 2 + 1.4), 0)
+            )
             surfaces.push({
               a: {
                 x:
@@ -320,6 +357,13 @@ export function createWorld(data: LabData) {
       ) {
         const height = buildingHeight(tags),
           base = Math.min(...rings[0].map((p) => data.ground(p.x, p.z))) - 0.2
+        const cathedral = entity.id === LANDMARK_IDS.cathedral,
+          palace = entity.id === LANDMARK_IDS.palace
+        const wallHeight = cathedral
+          ? 12
+          : palace
+            ? height.meters * 0.86
+            : height.meters
         const anchor = new Group()
         anchor.name = entity.id
         anchor.position.set(center.x, base, center.z)
@@ -331,7 +375,7 @@ export function createWorld(data: LabData) {
         }
         const shape = shapeFromRings(rings, center)
         const walls = new ExtrudeGeometry(shape, {
-          depth: height.meters,
+          depth: wallHeight,
           bevelEnabled: false
         })
         walls.rotateX(-Math.PI / 2)
@@ -339,7 +383,14 @@ export function createWorld(data: LabData) {
           tags['building:colour'] === 'pink'
             ? 5
             : Number(entity.id.split('/')[1]) % materials.wall.length
-        const wall = new Mesh(walls, materials.wall[palette])
+        const wall = new Mesh(
+          walls,
+          cathedral
+            ? materials.church
+            : palace
+              ? materials.rose
+              : materials.wall[palette]
+        )
         wall.castShadow = wall.receiveShadow = true
         anchor.add(wall)
         obstacles.push(wall)
@@ -352,7 +403,7 @@ export function createWorld(data: LabData) {
         })
         roof.rotateX(-Math.PI / 2)
         const cap = new Mesh(roof, materials.roof)
-        cap.position.y = height.meters
+        cap.position.y = wallHeight
         cap.castShadow = true
         anchor.add(cap)
         root.add(anchor)
@@ -369,6 +420,40 @@ export function createWorld(data: LabData) {
           )
         )
         anchor.userData.levels = floors
+        if (cathedral || palace) {
+          const detail = cathedral
+            ? decorateCathedral(rings[0], center, materials)
+            : decoratePalace(rings[0], center, materials)
+          anchor.add(detail)
+          anchor.userData.detail = detail.userData.accuracy
+          if (cathedral)
+            anchor.userData.heightSource =
+              'nave 12 m / torres ~27 m: estimativa visual, sem levantamento'
+          landmarkRoots.set(entity.id, anchor)
+          // Keep camera occlusion consistent with the refined tower silhouettes.
+          detail.traverse((object) => {
+            if (object instanceof Mesh) obstacles.push(object)
+          })
+          places.push({
+            id: entity.id,
+            name: tags.name,
+            point: center,
+            kind: 'local OSM'
+          })
+          continue
+        }
+        if (Math.hypot(center.x, center.z) < 100 && height.meters <= 15) {
+          anchor.add(
+            decorateStreetFacade(
+              rings,
+              center,
+              height.meters,
+              floors,
+              Number(entity.id.split('/')[1]),
+              materials
+            )
+          )
+        }
         for (const ring of rings) {
           const sign =
             ring.reduce((v, a, i) => {
@@ -475,20 +560,54 @@ export function createWorld(data: LabData) {
         })
       if (tags.natural === 'tree') {
         const fig = entity.id === 'node/5711754286',
-          h = fig ? 9 : 5.5
+          h = 5 + (Number(entity.id.split('/')[1]) % 5) * 0.3
+        if (fig) {
+          const leaves: Object3D[] = [],
+            model = createFigueira(materials, leaves),
+            figueira = model.root
+          figueira.name = entity.id
+          figueira.position.set(point.x, y, point.z)
+          figueira.userData.geo = data.coordinates.toGeo({
+            x: point.x,
+            y,
+            z: point.z
+          })
+          root.add(figueira)
+          landmarkRoots.set(entity.id, figueira)
+          for (const leaf of leaves) {
+            leaf.position.add(new Vector3(point.x, y, point.z))
+            crowns.push(leaf)
+          }
+          colliders.push({
+            id: entity.id,
+            type: 'circle',
+            center: point,
+            radius: 3.65
+          })
+          model.supports.forEach((support, index) =>
+            colliders.push({
+              id: `art/figueira/support/${index}`,
+              type: 'circle',
+              center: { x: point.x + support.x, z: point.z + support.z },
+              radius: 0.075
+            })
+          )
+          continue
+        }
         const trunk = new Object3D()
         trunk.position.set(point.x, y + h * 0.38, point.z)
         trunk.scale.set(fig ? 1.1 : 0.18, h * 0.76, fig ? 1.1 : 0.18)
         trunks.push(trunk)
-        for (let i = 0; i < (fig ? 6 : 3); i++) {
+        for (let i = 0; i < 8; i++) {
           const crown = new Object3D(),
             angle = i * 2.4
           crown.position.set(
-            point.x + Math.sin(angle) * (fig ? 4 : 0.9),
-            y + h * 0.75 + Math.cos(angle) * 0.4,
-            point.z + Math.cos(angle) * (fig ? 4 : 0.9)
+            point.x + Math.sin(angle) * 1.3,
+            y + h * 0.8 + Math.cos(angle) * 0.6,
+            point.z + Math.cos(angle) * 1.3
           )
-          crown.scale.set(fig ? 5 : 2.2, fig ? 3 : 2.6, fig ? 5 : 2.2)
+          crown.scale.set(1.6, 1.4 + Math.sin(angle) * 0.3, 1.6)
+          crown.rotation.set(Math.sin(i) * 0.2, angle, Math.cos(i) * 0.2)
           crowns.push(crown)
         }
         colliders.push({
@@ -585,13 +704,9 @@ export function createWorld(data: LabData) {
       colliders.some((c) => blocked(point, c, 2))
     )
       continue
-    const bench = new Group()
+    const bench = createUrbanBench(materials)
     bench.position.set(point.x, data.ground(point.x, point.z) + 0.05, point.z)
     bench.rotation.y = Math.atan2(nx, nz)
-    addBox(bench, 0, 0.46, 0, 1.7, 0.12, 0.5, materials.wood)
-    addBox(bench, 0, 0.8, 0.25, 1.7, 0.6, 0.09, materials.wood)
-    for (const side of [-1, 1])
-      addBox(bench, side * 0.6, 0.23, 0, 0.09, 0.46, 0.4, materials.metal)
     root.add(bench)
     colliders.push({
       id: `art/bench/${artisticFurniture}`,
@@ -599,20 +714,18 @@ export function createWorld(data: LabData) {
       center: point,
       radius: 0.9
     })
-    const lamp = new Group()
+    const lamp = createUrbanLamp(materials)
     lamp.position.set(
       point.x + nx * 1.5,
       data.ground(point.x + nx * 1.5, point.z + nz * 1.5),
       point.z + nz * 1.5
     )
-    addBox(lamp, 0, 2.25, 0, 0.1, 4.5, 0.1, materials.metal)
-    addBox(lamp, 0, 4.5, 0, 0.45, 0.25, 0.45, materials.trim)
     root.add(lamp)
     colliders.push({
       id: `art/lamp/${artisticFurniture}`,
       type: 'circle',
       center: { x: lamp.position.x, z: lamp.position.z },
-      radius: 0.12
+      radius: 0.26
     })
     furniturePoints.push(point)
     artisticFurniture++
@@ -643,6 +756,15 @@ export function createWorld(data: LabData) {
     objects.forEach((object, i) => {
       object.updateMatrix()
       mesh.setMatrixAt(i, object.matrix)
+      if (material === materials.leaf)
+        mesh.setColorAt(
+          i,
+          new Color().setHSL(
+            0.23 + (i % 5) * 0.008,
+            0.23,
+            0.55 + (i % 7) * 0.025
+          )
+        )
     })
     mesh.castShadow = shadow
     mesh.receiveShadow = true
@@ -710,6 +832,7 @@ export function createWorld(data: LabData) {
     colliders,
     obstacles,
     entityRoots,
+    landmarkRoots,
     places,
     playable,
     replaceBuildingVisual(id: string, model: Object3D) {
@@ -770,7 +893,7 @@ export function createWorld(data: LabData) {
     materials,
     summary: {
       buildings: entityRoots.size,
-      trees: trunks.length,
+      trees: trunks.length + Number(landmarkRoots.has(LANDMARK_IDS.figueira)),
       windows: windows.length,
       places: places.length,
       artisticFurniture
