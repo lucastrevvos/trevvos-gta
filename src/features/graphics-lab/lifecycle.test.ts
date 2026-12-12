@@ -180,7 +180,7 @@ test('contexto perdido encerra loop/entrada, foco não reativa uma sessão em er
   expect(f.frames.size).toBe(0)
   dispose()
 })
-test('loop limita suspensão, pausa fora de foco e remove callbacks; falha não rearma RAF', () => {
+test('loop entrega tempo real ao controlador, pausa fora de foco e remove callbacks; falha não rearma RAF', () => {
   const f = framesFixture(),
     update = vi.fn(),
     render = vi.fn(),
@@ -188,7 +188,7 @@ test('loop limita suspensão, pausa fora de foco e remove callbacks; falha não 
   const loop = createGameLoop(update, render, vi.fn(), onError)
   f.tick(10)
   f.tick(10000)
-  expect(update).toHaveBeenLastCalledWith(0.05)
+  expect(update).toHaveBeenLastCalledWith(9.99)
   window.dispatchEvent(new Event('blur'))
   expect(f.frames.size).toBe(0)
   window.dispatchEvent(new Event('focus'))

@@ -52,6 +52,9 @@ export interface LabSnapshot {
     width: number
     height: number
     gpu: string
+    physicsMs: number
+    physicsP95Ms: number
+    physicsSteps: number
   }
 }
 export interface LabController {
@@ -102,6 +105,7 @@ export function mountGraphicsLab(
   }
   const sun = new DirectionalLight('#fff0d1', 3.4)
   let sunlight = true
+  const physicsTimes: number[] = []
   function resize() {
     if (!renderer || disposed || failed) return
     width = container.clientWidth || window.innerWidth
@@ -125,6 +129,7 @@ export function mountGraphicsLab(
       sun.shadow.map = null
     }
     loop?.resetMetrics()
+    physicsTimes.length = 0
     const size = next === 'high' ? 2048 : 1024
     if (sun.shadow.mapSize.x !== size) {
       sun.shadow.map?.dispose()
@@ -246,6 +251,7 @@ export function mountGraphicsLab(
       )
       function update(delta: number) {
         if (!world || !input) return
+        const physicsStart = performance.now()
         updatePlayer(
           player,
           input.read(),
@@ -253,8 +259,11 @@ export function mountGraphicsLab(
           delta,
           world.colliders,
           world.playable,
-          world.surface
+          world.surface,
+          world.slope
         )
+        physicsTimes.push(performance.now() - physicsStart)
+        if (physicsTimes.length > 120) physicsTimes.shift()
         visual?.update(player, delta)
         follow(player, orbit, delta)
         sun.position.set(player.x - 70, player.y + 110, player.z + 50)
@@ -311,7 +320,18 @@ export function mountGraphicsLab(
               loadMs,
               width: renderer.domElement.width,
               height: renderer.domElement.height,
-              gpu
+              gpu,
+              physicsMs:
+                physicsTimes.reduce((sum, ms) => sum + ms, 0) /
+                (physicsTimes.length || 1),
+              physicsP95Ms:
+                physicsTimes.slice().sort((a, b) => a - b)[
+                  Math.min(
+                    physicsTimes.length - 1,
+                    Math.floor(physicsTimes.length * 0.95)
+                  )
+                ] ?? 0,
+              physicsSteps: player.physicsSteps
             }
           })
         },

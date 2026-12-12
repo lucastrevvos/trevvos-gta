@@ -1,6 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { REFERENCE_VIEWS } from '../src/features/graphics-lab/referenceViews'
+import {
+  createLabData,
+  localPoints,
+  parseElevation,
+  parseGeography
+} from '../src/features/graphics-lab/geography'
+import { blocked } from '../src/features/graphics-lab/physics'
 
 // Default headless Chromium selects SwiftShader on this Windows host. Record
 // real integrated GPU separately; no browser flags are imposed on application users.
@@ -14,14 +21,117 @@ test.use({
   video: { mode: 'on', size: { width: 960, height: 600 } }
 })
 
-async function enter(page: Page) {
-  await page.goto('/graphics-lab')
+async function enter(page: Page, path = '/graphics-lab') {
+  await page.goto(path)
   await expect(
     page.getByRole('status', { name: 'Estado do Graphics Lab' })
   ).toContainText('Cenário pronto', { timeout: 30_000 })
   await page.getByRole('button', { name: 'Explorar cenário' }).click()
   await expect(page.getByLabel('FPS do Lab')).not.toHaveText('…')
 }
+
+test('física: aceleração, frenagem, reversão e contato real alimentam animação e HUD', async ({
+  page
+}, testInfo) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await enter(page)
+  const read = async (label: string) =>
+    Number(await page.getByLabel(label).textContent())
+  await page.keyboard.down('d')
+  await expect
+    .poll(() => read('Velocidade efetiva no Lab'))
+    .toBeGreaterThan(1.4)
+  await page.keyboard.down('Shift')
+  await expect
+    .poll(() => read('Velocidade efetiva no Lab'))
+    .toBeGreaterThan(4.3)
+  const running = await read('Distância percorrida no Lab')
+  await page.keyboard.up('d')
+  await page.keyboard.up('Shift')
+  await expect.poll(() => read('Velocidade efetiva no Lab')).toBe(0)
+  const braking = await read('Distância percorrida no Lab')
+  expect(braking).toBeGreaterThan(running + 0.2)
+  await page.screenshot({ path: testInfo.outputPath('braking-contact.png') })
+  await page.waitForTimeout(500)
+  expect(await read('Distância percorrida no Lab')).toBe(braking)
+  await expect(page.getByLabel('Contato com o solo')).toHaveText('Apoiado')
+  const before = await position(page)
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForTimeout(1200)
+  await page.keyboard.up('ArrowLeft')
+  await expect.poll(() => read('Velocidade efetiva no Lab')).toBe(0)
+  expect((await position(page))[0]).toBeLessThan(before[0] - 1)
+  expect(await read('CPU física média')).toBeGreaterThanOrEqual(0)
+  expect(errors).toEqual([])
+})
+
+test('física: a 10 Hz o corpo percorre metros, colide e limpa impulso no blur', async ({
+  page
+}, testInfo) => {
+  // Synthetic presentation cadence only; this is a tunnelling/clock regression,
+  // not a mobile GPU benchmark. Keep cancellation semantics for route cleanup.
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window)
+    const cancel = window.cancelAnimationFrame.bind(window)
+    let serial = 0
+    const pending = new Map<number, number>()
+    window.requestAnimationFrame = (callback) => {
+      const id = ++serial,
+        start = performance.now()
+      const tick = (now: number) => {
+        if (!pending.has(id)) return
+        if (now - start < 98) pending.set(id, raf(tick))
+        else {
+          pending.delete(id)
+          callback(now)
+        }
+      }
+      pending.set(id, raf(tick))
+      return id
+    }
+    window.cancelAnimationFrame = (id) => {
+      const native = pending.get(id)
+      if (native !== undefined) cancel(native)
+      pending.delete(id)
+    }
+  })
+  await enter(page, '/graphics-lab?view=figueira')
+  const start = await position(page)
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('w')
+  await page.waitForTimeout(1600)
+  const moved = await position(page)
+  expect(moved[2]).toBeLessThan(start[2] - 3)
+  expect(
+    Number(await page.getByLabel('Subpassos físicos').textContent())
+  ).toBeGreaterThanOrEqual(10)
+  await expect(
+    page.getByRole('status', { name: 'Estado da exploração' })
+  ).toContainText('Velha Figueira', { timeout: 15000 })
+  await outsideBuildings(page)
+  await page.waitForTimeout(700)
+  // An oblique facade allows tangent motion; collision must prevent penetration,
+  // not incorrectly freeze the player's world Z coordinate.
+  await outsideBuildings(page)
+  await page.screenshot({ path: testInfo.outputPath('collision-10hz.png') })
+  await page.keyboard.up('w')
+  await page.keyboard.down('s')
+  await page.waitForTimeout(500)
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  const paused = await position(page)
+  await page.waitForTimeout(600)
+  expect(await position(page)).toEqual(paused)
+  await page.keyboard.up('s')
+  await page.keyboard.up('Shift')
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect
+    .poll(async () =>
+      Number(await page.getByLabel('Velocidade efetiva no Lab').textContent())
+    )
+    .toBe(0)
+  await expect(page.locator('canvas')).toHaveCount(1)
+})
 
 test('humano articulado mistura idle/walk/run, acompanha velocidade e gira naturalmente', async ({
   page
@@ -49,8 +159,10 @@ test('humano articulado mistura idle/walk/run, acompanha velocidade e gira natur
   await page.screenshot({ path: testInfo.outputPath('human-run.png') })
   await page.keyboard.up('d')
   await page.keyboard.up('Shift')
-  await page.waitForTimeout(650)
-  expect((await readWeights())[0]).toBeGreaterThan(0.99)
+  // Braking precedes the blend to idle; wait for observable settlement.
+  await expect
+    .poll(async () => (await readWeights())[0], { timeout: 2500 })
+    .toBeGreaterThan(0.99)
   await page.keyboard.down('ArrowLeft')
   await page.waitForTimeout(700)
   await page.keyboard.up('ArrowLeft')
@@ -184,6 +296,36 @@ async function position(page: Page) {
     .split(' / ')
     .map(Number)
 }
+async function outsideBuildings(page: Page) {
+  const data = createLabData(
+    parseGeography(
+      JSON.parse(
+        await readFile('public/data/graphics-lab/praca-xv.json', 'utf8')
+      )
+    ),
+    parseElevation(
+      JSON.parse(
+        await readFile('public/data/graphics-lab/terrain.json', 'utf8')
+      )
+    )
+  )
+  const [x, , z] = await position(page)
+  for (const feature of data.geography.features) {
+    if (
+      feature.geometry.type !== 'Polygon' ||
+      !(feature.tags.building || feature.tags['building:part'])
+    )
+      continue
+    const rings = feature.geometry.coordinates.map((ring) =>
+      localPoints(data, ring)
+    )
+    // Diagnostics round X/Z to 1 cm; allow only that observation error.
+    expect(
+      blocked({ x, z }, { id: feature.id, type: 'polygon', rings }, 0.31),
+      feature.id
+    ).toBe(false)
+  }
+}
 async function metrics(page: Page) {
   const read = async (name: string) =>
     Number(await page.getByLabel(name).textContent())
@@ -195,7 +337,10 @@ async function metrics(page: Page) {
     triangles: await read('Triângulos do Lab'),
     loadMs: await read('Carga inicial do Lab'),
     heap: await page.getByLabel('Heap do Lab').textContent(),
-    gpu: await page.getByLabel('GPU do Lab').textContent()
+    gpu: await page.getByLabel('GPU do Lab').textContent(),
+    physicsMs: await read('CPU física média'),
+    physicsP95Ms: await read('CPU física p95'),
+    physicsSteps: await read('Subpassos físicos')
   }
 }
 
@@ -221,13 +366,24 @@ test('geografia real, câmera independente, walk/run, colisão mapeada e compara
   await expect(
     page.getByRole('status', { name: 'Animação no Lab' })
   ).toContainText('Correndo')
+  await outsideBuildings(page)
+  await page.keyboard.up('w')
+  await page.keyboard.up('Shift')
+  // The new slide can route around the first corner on the old plaza path.
+  // Use the published Figueira observation point for a reproducible collision.
+  await page.goto('/graphics-lab?view=figueira')
+  await expect(
+    page.getByRole('status', { name: 'Estado do Graphics Lab' })
+  ).toContainText('Cenário pronto')
+  await page.getByRole('button', { name: 'Explorar cenário' }).click()
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('w')
   await expect(
     page.getByRole('status', { name: 'Estado da exploração' })
-  ).toContainText('Victor Meirelles', { timeout: 12_000 })
-  const hit = await position(page)
+  ).toContainText('Velha Figueira', { timeout: 12_000 })
+  await outsideBuildings(page)
   await page.waitForTimeout(500)
-  const stopped = await position(page)
-  expect(stopped[2]).toBeCloseTo(hit[2], 1)
+  await outsideBuildings(page)
   await page.screenshot({ path: testInfo.outputPath('lab-collision.png') })
   await page.keyboard.up('w')
   await page.keyboard.up('Shift')

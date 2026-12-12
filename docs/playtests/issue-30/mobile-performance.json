@@ -1,0 +1,14 @@
+{
+  "viewport": "390x844",
+  "fps": 54.5,
+  "frameMs": 18.34,
+  "p95Ms": 16.7,
+  "calls": 73,
+  "triangles": 422410,
+  "loadMs": 1136,
+  "heap": "109000000",
+  "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "physicsMs": 0.446,
+  "physicsP95Ms": 0.8,
+  "physicsSteps": 2
+}
