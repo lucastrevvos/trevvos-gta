@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
+import { REFERENCE_VIEWS } from '../src/features/graphics-lab/referenceViews'
 
 // Default headless Chromium selects SwiftShader on this Windows host. Record
 // real integrated GPU separately; no browser flags are imposed on application users.
@@ -21,6 +22,77 @@ async function enter(page: Page) {
   await page.getByRole('button', { name: 'Explorar cenário' }).click()
   await expect(page.getByLabel('FPS do Lab')).not.toHaveText('…')
 }
+
+test('refinamento mantém poses comparativas reais, pontos acessíveis e um renderer', async ({
+  page
+}, testInfo) => {
+  const before = JSON.parse(
+    await readFile('docs/playtests/issue-25/before-views.json', 'utf8')
+  ) as { views: { view: string; position: string; camera: unknown }[] }
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  const report = []
+  for (const [id, camera] of Object.entries(REFERENCE_VIEWS)) {
+    await page.goto(`/graphics-lab?view=${id}`)
+    await expect(
+      page.getByRole('status', { name: 'Estado do Graphics Lab' })
+    ).toContainText('Cenário pronto', { timeout: 30_000 })
+    await page.getByRole('button', { name: 'Explorar cenário' }).click()
+    await page.waitForTimeout(1800)
+    const current = await page
+      .getByLabel('Posição local do jogador')
+      .textContent()
+    const baseline = before.views.find((row) => row.view === id)
+    expect(current).toBe(baseline?.position)
+    expect(camera).toEqual(baseline?.camera)
+    await expect(page.locator('canvas')).toHaveCount(1)
+    await page.screenshot({ path: testInfo.outputPath(`refined-${id}.png`) })
+    report.push({ id, camera, position: current, metrics: await metrics(page) })
+  }
+  await page.locator('.lab-settings>summary').click()
+  await page.getByLabel('Ponto de observação').selectOption('palace')
+  await expect(page).toHaveURL(/view=palace/)
+  await expect(
+    page.getByRole('status', { name: 'Estado do Graphics Lab' })
+  ).toContainText('Cenário pronto')
+  expect(errors).toEqual([])
+  await writeFile(
+    testInfo.outputPath('landmark-views.json'),
+    JSON.stringify(report, null, 2)
+  )
+})
+
+test('cercamento e apoios refinados bloqueiam corrida sem perder órbita e caminhada', async ({
+  page
+}, testInfo) => {
+  await page.goto('/graphics-lab?view=figueira')
+  await expect(
+    page.getByRole('status', { name: 'Estado do Graphics Lab' })
+  ).toContainText('Cenário pronto')
+  await page.getByRole('button', { name: 'Explorar cenário' }).click()
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('w')
+  await expect(
+    page.getByRole('status', { name: 'Estado da exploração' })
+  ).toContainText('Obstáculo', { timeout: 12_000 })
+  await page.keyboard.up('Shift')
+  await page.keyboard.up('w')
+  await page.screenshot({ path: testInfo.outputPath('figueira-collision.png') })
+  const hit = await position(page)
+  await page.keyboard.down('d')
+  await page.waitForTimeout(700)
+  await page.keyboard.up('d')
+  const moved = await position(page)
+  expect(Math.hypot(moved[0] - hit[0], moved[2] - hit[2])).toBeGreaterThan(0.2)
+  await page.mouse.move(850, 400)
+  await page.mouse.down()
+  await page.mouse.move(700, 410, { steps: 20 })
+  await page.mouse.up()
+  await expect(page.locator('canvas')).toHaveCount(1)
+  await expect(
+    page.getByRole('img', { name: 'Minimapa geográfico do Lab' })
+  ).toBeVisible()
+})
 async function position(page: Page) {
   return (
     (await page.getByLabel('Posição local do jogador').textContent()) ?? ''

@@ -1,13 +1,25 @@
 import {
   DataTexture,
+  DoubleSide,
   LinearFilter,
   LinearMipmapLinearFilter,
   MeshStandardMaterial,
   RepeatWrapping,
   SRGBColorSpace
 } from 'three'
-function texture(kind: 'asphalt' | 'concrete' | 'stone' | 'glass' | 'grass') {
-  const size = 128,
+function texture(
+  kind:
+    | 'asphalt'
+    | 'concrete'
+    | 'stone'
+    | 'glass'
+    | 'grass'
+    | 'plaster'
+    | 'bark'
+    | 'tile'
+    | 'foliage'
+) {
+  const size = 256,
     pixels = new Uint8Array(size * size * 4)
   let seed = 72139
   for (let y = 0; y < size; y++)
@@ -16,7 +28,7 @@ function texture(kind: 'asphalt' | 'concrete' | 'stone' | 'glass' | 'grass') {
       const noise = (seed >>> 24) / 255
       const line =
         kind === 'stone'
-          ? x % 32 === 0 || y % 16 === 0
+          ? x % 8 === 0 || y % 8 === 0
           : kind === 'concrete'
             ? x % 64 === 0 || y % 64 === 0
             : false
@@ -28,14 +40,40 @@ function texture(kind: 'asphalt' | 'concrete' | 'stone' | 'glass' | 'grass') {
             : kind === 'glass'
               ? 180
               : 218
+      // Original Portuguese-paving study: individual setts and sinuous dark bands.
+      const wave = Math.sin((x / size) * Math.PI * 2) * 38
+      const mosaic = (y + wave + size) % 128 < 28
       const value = Math.max(
         0,
         Math.min(
           255,
-          base + noise * (kind === 'asphalt' ? 50 : 25) - (line ? 55 : 0)
+          (kind === 'stone'
+            ? mosaic
+              ? 95
+              : 205
+            : kind === 'tile'
+              ? 165 + Math.sin((x / 8) * Math.PI) * 30
+              : base) +
+            noise * (kind === 'asphalt' ? 45 : 17) -
+            (line ? 23 : 0) -
+            (kind === 'bark'
+              ? Math.pow(Math.sin(x * 0.65 + Math.sin(y * 0.03)), 8) * 30
+              : 0)
         )
       )
-      pixels.set([value, value, value, 255], (y * size + x) * 4)
+      const angle =
+        Math.sin(Math.floor(x / 16) * 4 + Math.floor(y / 16) * 7) * 1.5
+      const lx =
+        ((x % 16) - 8) * Math.cos(angle) + ((y % 16) - 8) * Math.sin(angle)
+      const ly =
+        -((x % 16) - 8) * Math.sin(angle) + ((y % 16) - 8) * Math.cos(angle)
+      const alpha =
+        kind === 'foliage'
+          ? (lx / 7) ** 2 + (ly / 3.6) ** 2 < 1
+            ? 255
+            : 0
+          : 255
+      pixels.set([value, value, value, alpha], (y * size + x) * 4)
     }
   const map = new DataTexture(pixels, size, size)
   map.wrapS = map.wrapT = RepeatWrapping
@@ -52,7 +90,11 @@ export function createMaterials() {
     concrete = texture('concrete'),
     stone = texture('stone'),
     glass = texture('glass'),
-    grass = texture('grass')
+    grass = texture('grass'),
+    plaster = texture('plaster'),
+    bark = texture('bark'),
+    tile = texture('tile'),
+    foliage = texture('foliage')
   return {
     ground: new MeshStandardMaterial({
       color: '#b7b1a1',
@@ -67,7 +109,7 @@ export function createMaterials() {
       roughness: 0.88
     }),
     paving: new MeshStandardMaterial({
-      color: '#d1c7ac',
+      color: '#e8e3d3',
       map: stone,
       bumpMap: stone,
       bumpScale: 0.025,
@@ -94,24 +136,47 @@ export function createMaterials() {
       '#d8a7a1'
     ].map(
       (color) =>
-        new MeshStandardMaterial({ color, map: concrete, roughness: 0.82 })
+        new MeshStandardMaterial({ color, map: plaster, roughness: 0.82 })
     ),
     roof: new MeshStandardMaterial({
       color: '#a06b4c',
-      map: stone,
+      map: tile,
       roughness: 0.86
     }),
     glass: new MeshStandardMaterial({
-      color: '#54777e',
+      color: '#354d52',
       map: glass,
       metalness: 0.38,
       roughness: 0.22
     }),
     trim: new MeshStandardMaterial({ color: '#e4dbc6', roughness: 0.7 }),
-    trunk: new MeshStandardMaterial({ color: '#665344', roughness: 0.98 }),
+    church: new MeshStandardMaterial({
+      color: '#e6c368',
+      map: plaster,
+      roughness: 0.86
+    }),
+    rose: new MeshStandardMaterial({
+      color: '#d88e8f',
+      map: plaster,
+      roughness: 0.86
+    }),
+    door: new MeshStandardMaterial({
+      color: '#3c2b25',
+      map: bark,
+      roughness: 0.68
+    }),
+    trunk: new MeshStandardMaterial({
+      color: '#756855',
+      map: bark,
+      bumpMap: bark,
+      bumpScale: 0.05,
+      roughness: 0.98
+    }),
     leaf: new MeshStandardMaterial({
-      color: '#537347',
-      map: grass,
+      color: '#7a985e',
+      map: foliage,
+      alphaTest: 0.4,
+      side: DoubleSide,
       roughness: 0.93
     }),
     metal: new MeshStandardMaterial({
@@ -119,7 +184,11 @@ export function createMaterials() {
       metalness: 0.65,
       roughness: 0.42
     }),
-    wood: new MeshStandardMaterial({ color: '#946d47', roughness: 0.85 }),
+    wood: new MeshStandardMaterial({
+      color: '#876444',
+      map: bark,
+      roughness: 0.85
+    }),
     monument: new MeshStandardMaterial({
       color: '#8d9990',
       metalness: 0.16,

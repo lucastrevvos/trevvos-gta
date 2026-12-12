@@ -11,8 +11,18 @@ explícito do mantenedor.
   afazeres foi abandonado; não executar a antiga #7 nem inferir aprovação do backlog
   antigo. Preserve issues até reorganização explícita.
 - `/` preserva a prova de conceito MapLibre homologada (#1–#6). `/graphics-lab`
-  é o experimento independente Three.js da #23. Não fazer migração irreversível
-  nem remover a referência sem nova decisão do Product Owner.
+  usa Three.js independente, direção principal aprovada pelo PO no Playtest #006
+  (14/14, nota gráfica 7/10). Preserve a referência MapLibre; essa aprovação não
+  autoriza removê-la nem expandir o recorte geográfico.
+- Refinamento urbano preserva IDs/footprints/âncoras e separa alturas tagueadas
+  de estimativas visuais. Fotografias de referência não viram assets/texturas sem
+  licença. Geometria e texturas originais têm procedência/aviso próprio.
+- Compare visuais com `scripts/capture-praca-xv.mjs` e os presets versionados em
+  `referenceViews.ts`: posição, câmera, viewport/DPR, sol e perfil iguais. Grave
+  manifests e mantenha a versão anterior disponível durante a comparação.
+- Detalhes estáticos são agrupados por material; não trocar geografia por caixas
+  ou multiplicar meshes por ornamento. Colisores devem acompanhar novos obstáculos
+  baixos (raízes/cercamento/apoios), sem ampliar arbitrariamente footprints.
 - `features/graphics-lab/`: geografia/validação, coordenadas métricas bidirecionais,
   geração do mundo, assets/materiais, física, input/player, câmera, loop e HUD.
   Mantenha responsabilidades separadas e não construa engine/streaming antecipado.

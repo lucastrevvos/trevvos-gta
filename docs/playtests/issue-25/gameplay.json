@@ -1,0 +1,43 @@
+{
+  "browser": "160.0.8195.19",
+  "environment": "Vite development, StrictMode, AMD D3D11, viewport1280x800 DPR1, video960x600 VP9",
+  "events": [
+    {
+      "seconds": 3.441,
+      "event": "Observation preset figueira"
+    },
+    {
+      "seconds": 4.354,
+      "event": "Walk"
+    },
+    {
+      "seconds": 5.263,
+      "event": "Run"
+    },
+    {
+      "seconds": 8.697,
+      "event": "Collision"
+    },
+    {
+      "seconds": 9.553,
+      "event": "Strafe"
+    },
+    {
+      "seconds": 10.306,
+      "event": "Orbit"
+    },
+    {
+      "seconds": 14.013,
+      "event": "Observation preset cathedral"
+    },
+    {
+      "seconds": 18.912,
+      "event": "Observation preset palace"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "canvasCount": 1,
+  "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "note": "Real application capture. Transitions between landmarks use named observation presets, not continuous travel."
+}

@@ -30,6 +30,13 @@ The original Trevvos Citizen GLB has its own MIT notice in /models/LICENSE.txt.
 Three.js, including its Sky addon, is an independent MIT dependency. No GTA or
 other proprietary game assets, photography or third-party texture packs are used.
 
+Issue #25 adds original procedural Cathedral/Palace/Figueira models, urban
+details and generated plaster/bark/tile/foliage/mosaic textures under the same
+MIT asset license below. Visual references are listed in repository document
+docs/graphics-lab/refinement-25.md. Reference photographs were observed only:
+they are not bundled, traced into textures or redistributed by this project.
+Historical sculptures, coats of arms and exact paving designs are not reproduced.
+
 MIT License (original procedural assets/generator only)
 Copyright (c) 2026 Trevvos GTA contributors
 Permission is hereby granted, free of charge, to any person obtaining a copy

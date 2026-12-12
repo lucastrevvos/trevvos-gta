@@ -1,6 +1,10 @@
 # Graphics Lab — decisões de arquitetura
 
-Status: experimento da #23, não aprovação de migração definitiva. O produto passa
+Registro da arquitetura na #23. Atualização: o PO aprovou Three.js como direção
+principal no Playtest #006; a #25 refina a aparência sem remover MapLibre ou
+expandir a região. Ver [decisões do refinamento](refinement-25.md).
+
+Status histórico da #23: experimento, não aprovação de migração definitiva. O produto passa
 a ser um jogo geográfico; o antigo gerenciador de afazeres foi abandonado. A #7
 antiga e o restante do backlog não foram alterados nesta entrega.
 

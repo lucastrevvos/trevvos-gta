@@ -8,7 +8,14 @@ A [issue #23](https://github.com/lucastrevvos/trevvos-gta/issues/23) acrescenta 
 **Graphics Lab**: um recorte real da Praça XV e arredores renderizado diretamente
 em Three.js, com câmera independente, caminhada/corrida e colisões básicas.
 A prova de conceito MapLibre das issues #1–#6 permanece disponível e homologada.
-Este experimento não aprova uma migração irreversível ou a arquitetura final.
+O Playtest #006 homologou a base (14/14, nota gráfica 7/10) e aprovou Three.js
+como renderizador principal para evolução do produto. A referência MapLibre é preservada.
+
+A [issue #25](https://github.com/lucastrevvos/trevvos-gta/issues/25) refina Catedral,
+Palácio Cruz e Sousa, Velha Figueira e detalhes do entorno no mesmo recorte.
+Os modelos são originais, orientados por fotografias reais; não são levantamento
+arquitetônico. Veja [fontes e decisões](docs/graphics-lab/refinement-25.md) e
+[comparações, medições e homologação](docs/playtests/issue-25.md).
 
 ## Graphics Lab
 
@@ -21,6 +28,8 @@ Na página principal, **Abrir Graphics Lab** oferece o mesmo acesso. O link
 - Colisões usam footprints e obstáculos; o solo vem do DEM e pavimentação aproximada.
 - **Laboratório e fontes** permite escolher qualidade, estudar iluminação e consultar
   FPS, frame time, draw calls, triângulos, carga, memória disponível e coordenadas.
+- **Ponto de observação** oferece vistas fixas dos três marcos para inspeção e
+  comparação reproduzível; a caminhada normal continua disponível em cada ponto.
 - O minimapa mostra vias/pontos OSM sem outro renderer. A borda é temporária e
   identificada como recorte de teste, sem virar regra definitiva do produto.
 

@@ -29,6 +29,7 @@ import {
 import { attachLabInput, type Orbit } from './input'
 import { createThirdPersonCamera } from './camera'
 import { createGameLoop, type FrameMetrics } from './gameLoop'
+import { referenceView } from './referenceViews'
 
 export type GraphicsProfile = 'balanced' | 'low' | 'high'
 export interface LabSnapshot {
@@ -85,7 +86,14 @@ export function mountGraphicsLab(
     height = 1,
     gpu = 'indisponível'
   let failed = false
-  const orbit: Orbit = { yaw: 0, pitch: 0.35, distance: 5.6 }
+  const view = referenceView(
+    new URLSearchParams(window.location.search).get('view')
+  )
+  const orbit: Orbit = {
+    yaw: view.yaw,
+    pitch: view.pitch,
+    distance: view.distance
+  }
   const sun = new DirectionalLight('#fff0d1', 3.4)
   let sunlight = true
   function resize() {
@@ -213,6 +221,12 @@ export function mountGraphicsLab(
       })
       const animate = createCharacterAnimation(model),
         player = createPlayer(world.surface)
+      Object.assign(player, {
+        x: view.x,
+        z: view.z,
+        y: world.surface(view.x, view.z) + 0.03,
+        heading: -view.yaw
+      })
       const follow = createThirdPersonCamera(
         camera,
         world.obstacles,
