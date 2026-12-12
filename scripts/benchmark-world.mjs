@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 const [origin = 'http://127.0.0.1:5176', label = 'before', mode = 'on'] =
   process.argv.slice(2)
-const output = 'docs/playtests/issue-32'
+const output = process.env.TREVVOS_BENCH_OUTPUT ?? 'docs/playtests/issue-32'
 const sourceRoot = process.env.TREVVOS_BENCH_ROOT ?? process.cwd()
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
@@ -146,7 +146,7 @@ const samples = []
 try {
   for (const scenario of cases) {
     await page.goto(
-      `${origin}/graphics-lab?view=${scenario.view}&optimization=${mode}`
+      `${origin}/graphics-lab?view=${scenario.view}&optimization=${mode}&streaming=off`
     )
     await expect(
       page.getByRole('status', { name: 'Estado do Graphics Lab' })
@@ -155,7 +155,7 @@ try {
     await page
       .getByLabel('Qualidade gráfica')
       .selectOption(
-        scenario.profile === 'ambient-only' ? 'low' : scenario.profile
+        process.env.TREVVOS_BENCH_PROFILE ?? (scenario.profile === 'ambient-only' ? 'low' : scenario.profile)
       )
     if (scenario.profile === 'ambient-only')
       await page
