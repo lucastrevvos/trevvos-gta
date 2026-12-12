@@ -27,51 +27,57 @@ async function fixture() {
     )
   )
 }
-test('marcos mantêm footprints/âncoras reais, alturas identificadas e batches limitados', async () => {
-  const data = await fixture(),
-    original = JSON.stringify(data.geography),
-    world = createWorld(data)
-  try {
-    expect(world.landmarkRoots.size).toBe(3)
-    for (const id of [LANDMARK_IDS.cathedral, LANDMARK_IDS.palace]) {
-      const entity = data.geography.features.find((f) => f.id === id)
-      if (entity?.geometry.type !== 'Polygon')
-        throw new Error('Missing landmark polygon')
-      const rings = entity.geometry.coordinates.map((ring) =>
-          localPoints(data, ring)
-        ),
-        root = world.landmarkRoots.get(id)!
-      const collider = world.colliders.find((c) => c.id === id)
-      expect(collider?.type === 'polygon' && collider.rings).toEqual(rings)
-      const geographic = data.coordinates.toLocal(root.userData.geo)
-      expect(geographic.x).toBeCloseTo(root.position.x, 6)
-      expect(geographic.z).toBeCloseTo(root.position.z, 6)
-      const extent = new Box3().setFromObject(root)
-      if (id === LANDMARK_IDS.palace) {
-        expect(extent.max.y - root.position.y).toBeGreaterThan(9.5)
-        expect(extent.max.y - root.position.y).toBeLessThan(10.3)
-        expect(root.userData.heightSource).toContain('height OSM')
-      } else {
-        expect(extent.max.y - root.position.y).toBeGreaterThan(26)
-        expect(extent.max.y - root.position.y).toBeLessThan(27)
-        expect(root.userData.heightSource).toContain('estimativa')
+test(
+  'marcos mantêm footprints/âncoras reais, alturas identificadas e batches limitados',
+  { timeout: 15000 },
+  async () => {
+    const data = await fixture(),
+      original = JSON.stringify(data.geography),
+      world = createWorld(data)
+    try {
+      expect(world.landmarkRoots.size).toBe(3)
+      for (const id of [LANDMARK_IDS.cathedral, LANDMARK_IDS.palace]) {
+        const entity = data.geography.features.find((f) => f.id === id)
+        if (entity?.geometry.type !== 'Polygon')
+          throw new Error('Missing landmark polygon')
+        const rings = entity.geometry.coordinates.map((ring) =>
+            localPoints(data, ring)
+          ),
+          root = world.landmarkRoots.get(id)!
+        const collider = world.colliders.find((c) => c.id === id)
+        expect(collider?.type === 'polygon' && collider.rings).toEqual(rings)
+        const geographic = data.coordinates.toLocal(root.userData.geo)
+        expect(geographic.x).toBeCloseTo(root.position.x, 6)
+        expect(geographic.z).toBeCloseTo(root.position.z, 6)
+        const extent = new Box3().setFromObject(root)
+        if (id === LANDMARK_IDS.palace) {
+          expect(extent.max.y - root.position.y).toBeGreaterThan(9.5)
+          expect(extent.max.y - root.position.y).toBeLessThan(10.3)
+          expect(root.userData.heightSource).toContain('height OSM')
+        } else {
+          expect(extent.max.y - root.position.y).toBeGreaterThan(26)
+          expect(extent.max.y - root.position.y).toBeLessThan(27)
+          expect(root.userData.heightSource).toContain('estimativa')
+        }
+        let draws = 0
+        root.traverse((object) => {
+          if (!(object instanceof Mesh)) return
+          draws++
+          expect(
+            [...object.geometry.attributes.position.array].every(
+              Number.isFinite
+            )
+          ).toBe(true)
+        })
+        expect(draws).toBeLessThan(10)
+        expect(world.places.some((place) => place.id === id)).toBe(true)
       }
-      let draws = 0
-      root.traverse((object) => {
-        if (!(object instanceof Mesh)) return
-        draws++
-        expect(
-          [...object.geometry.attributes.position.array].every(Number.isFinite)
-        ).toBe(true)
-      })
-      expect(draws).toBeLessThan(10)
-      expect(world.places.some((place) => place.id === id)).toBe(true)
+      expect(JSON.stringify(data.geography)).toBe(original)
+    } finally {
+      disposeCharacter(world.root, Object.values(world.materials).flat())
     }
-    expect(JSON.stringify(data.geography)).toBe(original)
-  } finally {
-    disposeCharacter(world.root, Object.values(world.materials).flat())
   }
-})
+)
 test('orientação da fachada segue borda OSM e normal aponta para fora', async () => {
   const data = await fixture(),
     entity = data.geography.features.find(

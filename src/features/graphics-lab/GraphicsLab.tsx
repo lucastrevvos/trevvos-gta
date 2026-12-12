@@ -86,6 +86,30 @@ export function GraphicsLab() {
       <details className="lab-settings">
         <summary>Laboratório e fontes</summary>
         <label>
+          Modo de comparação gráfica
+          <select
+            aria-label="Modo de comparação gráfica"
+            defaultValue={
+              new URLSearchParams(window.location.search).get(
+                'optimization'
+              ) === 'off'
+                ? 'off'
+                : 'on'
+            }
+            onChange={(event) => {
+              const url = new URL(window.location.href)
+              url.searchParams.set('optimization', event.target.value)
+              window.location.assign(url.pathname + url.search)
+            }}
+          >
+            <option value="on">Otimizado · LOD e consultas locais</option>
+            <option value="off">
+              Referência · detalhes completos e consulta exaustiva
+            </option>
+          </select>
+        </label>
+        <p>Trocar a referência reinicia a exploração no ponto escolhido.</p>
+        <label>
           Personagem de comparação
           <select
             aria-label="Personagem de comparação"
@@ -132,7 +156,9 @@ export function GraphicsLab() {
               new URLSearchParams(window.location.search).get('view') ?? 'plaza'
             }
             onChange={(event) => {
-              window.location.assign(`/graphics-lab?view=${event.target.value}`)
+              const url = new URL(window.location.href)
+              url.searchParams.set('view', event.target.value)
+              window.location.assign(url.pathname + url.search)
             }}
           >
             {Object.entries(REFERENCE_VIEWS).map(([id, view]) => (
@@ -262,6 +288,34 @@ export function GraphicsLab() {
               ms /{' '}
               <output aria-label="Subpassos físicos">
                 {metrics?.physicsSteps ?? 0}
+              </output>
+            </dd>
+            <dt>Candidatos de colisão / superfície por frame físico</dt>
+            <dd>
+              <output aria-label="Colisores consultados">
+                {metrics?.collisionCandidates ?? 0}
+              </output>{' '}
+              /{' '}
+              <output aria-label="Superfícies consultadas">
+                {metrics?.surfaceCandidates ?? 0}
+              </output>
+            </dd>
+            <dt>LOD distante / transição / grupos</dt>
+            <dd>
+              <output aria-label="Estado da otimização">
+                {snapshot?.optimization.enabled ? 'Otimizado' : 'Referência'}
+              </output>{' '}
+              /{' '}
+              <output aria-label="Grupos em LOD distante">
+                {snapshot?.optimization.far ?? 0}
+              </output>{' '}
+              /{' '}
+              <output aria-label="Transições LOD">
+                {snapshot?.optimization.transitions ?? 0}
+              </output>{' '}
+              /{' '}
+              <output aria-label="Grupos LOD">
+                {snapshot?.optimization.lodNodes ?? 0}
               </output>
             </dd>
             <dt>Contato / inclinação DEM / velocidade vertical</dt>

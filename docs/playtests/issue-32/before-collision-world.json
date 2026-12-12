@@ -1,0 +1,123 @@
+{
+  "commit": "ed788635800d446d780d7e93c9ea6c718dfa63a5",
+  "sourceHashes": {
+    "world.ts": "8f0abf719219d5a329a212ada48ae17b5675e700ee4a7a592d803edbe4938a75",
+    "physics.ts": "f7fa1c890940bbe07b8e99749e9f50b229c3b54aba3bab64529b2759414a7ef6",
+    "player.ts": "0ec33f27e7dadc78a1a0d65a1b487dda387a6dfb130945c97ea9a4a13288d982",
+    "session.ts": "55fc5024cf48c7c6acae23e9188db9b14a27558531a2d05c95e230271f3d851c"
+  },
+  "sourceDirty": false,
+  "browser": "160.0.8195.19",
+  "origin": "http://127.0.0.1:5176",
+  "mode": "on",
+  "method": "Vite observational route instrumentation, no app files changed; fixed 60Hz simulation 120 warm-up + 180 measured ticks, native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.",
+  "errors": [],
+  "assets": {
+    "public/models/human/casual-walker.glb": {
+      "bytes": 1789516,
+      "sha256": "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7"
+    },
+    "public/models/human/locomotion.json": {
+      "bytes": 79076,
+      "sha256": "75e3de8b6d1c56a850600c67da9ef178a5ca509f9c6e3b1fbd0918d1ef22e487"
+    },
+    "public/data/graphics-lab/praca-xv.json": {
+      "bytes": 197029,
+      "sha256": "013dbea33a7918928c2f1b7993d068c54415a8fbf9abe5069905d74391bb7396"
+    },
+    "public/data/graphics-lab/terrain.json": {
+      "bytes": 2350,
+      "sha256": "4f3e1984ed6242aed3429a8c00e4f0c131a9baf90879abe18d533451ff1079fd"
+    }
+  },
+  "samples": [
+    {
+      "view": "figueira",
+      "profile": "balanced",
+      "walk": true,
+      "collision": true,
+      "measurement": {
+        "fps": "59.5",
+        "frameMs": "16.80",
+        "p95Ms": "16.80",
+        "physicsMs": "0.411",
+        "physicsP95Ms": "0.600",
+        "loadMs": "2594",
+        "heap": "97400000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": -12.403855643369011,
+          "y": -0.2151116698227,
+          "z": 6.716738990445438,
+          "distance": 26.066455726806463
+        },
+        "camera": {
+          "position": [
+            -7.086713646924975,
+            1.971063640060247,
+            13.02945251346053
+          ],
+          "quaternion": [
+            -0.06198308855238326,
+            0.3421512390093915,
+            0.022625646277514014,
+            0.9373252938592719
+          ]
+        },
+        "calls": 298,
+        "triangles": 593687,
+        "geometries": 295,
+        "textures": 15,
+        "candidatesPerFrame": 844.8895833333333,
+        "surfaceCandidatesPerFrame": 8370,
+        "cpuRender": {
+          "samples": 481,
+          "meanMs": 5.4245322250650725,
+          "p95Ms": 7.600000023841858
+        },
+        "gpuTime": {
+          "samples": 480,
+          "meanMs": 5.82910658333333,
+          "p95Ms": 8.01068
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "Mesh",
+            "triangles": 45520
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Mesh",
+            "triangles": 14736
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Mesh",
+            "triangles": 9090
+          }
+        ],
+        "optimization": null
+      }
+    }
+  ]
+}

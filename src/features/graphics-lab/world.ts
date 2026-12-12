@@ -29,7 +29,13 @@ import {
   type Point
 } from './geography'
 import { createMaterials } from './materials'
-import { blocked, insideRing, type Collider } from './physics'
+import { blocked, colliderBounds, insideRing, type Collider } from './physics'
+import { StaticSpatialIndex } from './spatialIndex'
+import {
+  WorldLod,
+  partitionInstances,
+  partitionPavement
+} from './worldRendering'
 import { playableBounds } from './player'
 import {
   createFigueira,
@@ -125,9 +131,10 @@ function clipSegment(a: Point, b: Point, bounds: Bounds) {
   ]
 }
 
-export function createWorld(data: LabData) {
+export function createWorld(data: LabData, optimized = true) {
   const root = new Group(),
     materials = createMaterials()
+  const lod = new WorldLod()
   const colliders: Collider[] = [],
     obstacles: Mesh[] = [],
     entityRoots = new Map<string, Group>(),
@@ -443,16 +450,16 @@ export function createWorld(data: LabData) {
           continue
         }
         if (Math.hypot(center.x, center.z) < 100 && height.meters <= 15) {
-          anchor.add(
-            decorateStreetFacade(
-              rings,
-              center,
-              height.meters,
-              floors,
-              Number(entity.id.split('/')[1]),
-              materials
-            )
+          const detail = decorateStreetFacade(
+            rings,
+            center,
+            height.meters,
+            floors,
+            Number(entity.id.split('/')[1]),
+            materials
           )
+          anchor.add(detail)
+          if (optimized) lod.add(detail, null, 0.35, 8, 100)
         }
         for (const ring of rings) {
           const sign =
@@ -575,6 +582,7 @@ export function createWorld(data: LabData) {
           root.add(figueira)
           landmarkRoots.set(entity.id, figueira)
           for (const leaf of leaves) {
+            leaf.userData.landmark = true
             leaf.position.add(new Vector3(point.x, y, point.z))
             crowns.push(leaf)
           }
@@ -731,6 +739,10 @@ export function createWorld(data: LabData) {
     artisticFurniture++
   }
   function batch(parts: BufferGeometry[], material: typeof materials.ground) {
+    if (optimized) {
+      partitionPavement(parts, material, root)
+      return
+    }
     if (!parts.length) return
     const merged = mergeGeometries(parts)
     const mesh = new Mesh(merged, material)
@@ -746,8 +758,30 @@ export function createWorld(data: LabData) {
     objects: Object3D[],
     base: BufferGeometry,
     material: typeof materials.ground,
-    shadow: boolean
+    shadow: boolean,
+    low: BufferGeometry | null = null
   ) {
+    if (optimized)
+      return partitionInstances(
+        objects,
+        base,
+        low,
+        material,
+        root,
+        lod,
+        shadow,
+        (mesh, local, original) => {
+          if (material === materials.leaf)
+            mesh.setColorAt(
+              local,
+              new Color().setHSL(
+                0.23 + (original % 5) * 0.008,
+                0.23,
+                0.55 + (original % 7) * 0.025
+              )
+            )
+        }
+      )
     if (!objects.length) {
       base.dispose()
       return
@@ -770,7 +804,13 @@ export function createWorld(data: LabData) {
     mesh.receiveShadow = true
     mesh.computeBoundingSphere()
     root.add(mesh)
-    return mesh
+    return {
+      setMatrixAt: (index: number, matrix: typeof mesh.matrix) =>
+        mesh.setMatrixAt(index, matrix),
+      markUpdated: () => {
+        mesh.instanceMatrix.needsUpdate = true
+      }
+    }
   }
   const frames: Object3D[] = [],
     glass: Object3D[] = []
@@ -792,16 +832,24 @@ export function createWorld(data: LabData) {
     frames,
     new BoxGeometry(1.15, 1.65, 0.12),
     materials.trim,
-    false
+    false,
+    optimized ? new PlaneGeometry(1.15, 1.65) : null
   )
   const windowGlass = instances(
     glass,
     new BoxGeometry(0.9, 1.4, 0.08),
     materials.glass,
-    false
+    false,
+    optimized ? new PlaneGeometry(0.9, 1.4) : null
   )
   instances(trunks, new CylinderGeometry(1, 1, 1, 7), materials.trunk, true)
-  instances(crowns, new IcosahedronGeometry(1, 1), materials.leaf, true)
+  instances(
+    crowns,
+    new IcosahedronGeometry(1, 1),
+    materials.leaf,
+    true,
+    optimized ? new IcosahedronGeometry(1, 0) : null
+  )
   const edgePoints = [
     { x: playable.minX, z: playable.minZ },
     { x: playable.maxX, z: playable.minZ },
@@ -827,14 +875,48 @@ export function createWorld(data: LabData) {
   // Ensure materials with no mapped instances still participate in deterministic disposal.
   root.userData.materials = materials
   root.updateMatrixWorld(true)
+  const collisionIndex = new StaticSpatialIndex(colliders, colliderBounds)
+  const areaIndex = new StaticSpatialIndex(areas, (area) =>
+    polygonBounds(area.rings[0])
+  )
+  const surfaceIndex = new StaticSpatialIndex(surfaces, ({ a, b, width }) => ({
+    minX: Math.min(a.x, b.x) - width / 2,
+    maxX: Math.max(a.x, b.x) + width / 2,
+    minZ: Math.min(a.z, b.z) - width / 2,
+    maxZ: Math.max(a.z, b.z) + width / 2
+  }))
+  const exhaustiveStats = {
+    collisions: 0,
+    surfaces: 0,
+    collisionQueries: 0,
+    surfaceQueries: 0
+  }
   return {
     root,
     colliders,
+    collisionSource: optimized
+      ? collisionIndex
+      : {
+          query: () => {
+            exhaustiveStats.collisions += colliders.length
+            exhaustiveStats.collisionQueries++
+            return colliders
+          }
+        },
     obstacles,
     entityRoots,
     landmarkRoots,
     places,
     playable,
+    updateVisuals: (
+      camera: import('three').PerspectiveCamera,
+      height: number,
+      profile: 'balanced' | 'low' | 'high',
+      delta: number
+    ) => {
+      if (optimized) lod.update(camera, height, profile, delta)
+    },
+    optimizationStats: () => ({ enabled: optimized, ...lod.stats() }),
     // DEM gradient excludes the separate, artistic paving offsets (9–18 cm).
     // Neither the DEM nor its vertical exaggeration is changed by locomotion.
     slope(x: number, z: number) {
@@ -846,6 +928,7 @@ export function createWorld(data: LabData) {
     replaceBuildingVisual(id: string, model: Object3D) {
       const anchor = entityRoots.get(id)
       if (!anchor) return false
+      lod.release(anchor)
       anchor.traverse((object) => {
         if (object instanceof Mesh) {
           object.geometry.dispose()
@@ -870,20 +953,28 @@ export function createWorld(data: LabData) {
           windowGlass?.setMatrixAt(index, hidden.matrix)
         }
       })
-      if (windowFrames) windowFrames.instanceMatrix.needsUpdate = true
-      if (windowGlass) windowGlass.instanceMatrix.needsUpdate = true
+      windowFrames?.markUpdated()
+      windowGlass?.markUpdated()
       anchor.updateMatrixWorld(true)
       return true
     },
     surface(x: number, z: number) {
       let offset = 0
-      for (const area of areas)
+      const box = { minX: x, maxX: x, minZ: z, maxZ: z }
+      const areaCandidates = optimized ? areaIndex.query(box) : areas
+      const surfaceCandidates = optimized ? surfaceIndex.query(box) : surfaces
+      if (!optimized) {
+        exhaustiveStats.surfaces +=
+          areaCandidates.length + surfaceCandidates.length
+        exhaustiveStats.surfaceQueries += 2
+      }
+      for (const area of areaCandidates)
         if (
           insideRing({ x, z }, area.rings[0]) &&
           !area.rings.slice(1).some((ring) => insideRing({ x, z }, ring))
         )
           offset = Math.max(offset, area.offset)
-      for (const { a, b, width, offset: height } of surfaces) {
+      for (const { a, b, width, offset: height } of surfaceCandidates) {
         const dx = b.x - a.x,
           dz = b.z - a.z,
           t = Math.max(
@@ -898,7 +989,21 @@ export function createWorld(data: LabData) {
       }
       return data.ground(x, z) + offset
     },
-    materials,
+    queryStats() {
+      if (!optimized) return { ...exhaustiveStats }
+      return {
+        collisions: collisionIndex.stats.candidates,
+        surfaces: areaIndex.stats.candidates + surfaceIndex.stats.candidates,
+        collisionQueries: collisionIndex.stats.queries,
+        surfaceQueries: areaIndex.stats.queries + surfaceIndex.stats.queries
+      }
+    },
+    materials: {
+      ...materials,
+      get lodMaterials() {
+        return [...lod.materials]
+      }
+    },
     summary: {
       buildings: entityRoots.size,
       trees: trunks.length + Number(landmarkRoots.has(LANDMARK_IDS.figueira)),

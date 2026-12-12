@@ -1,0 +1,724 @@
+{
+  "commit": "ed788635800d446d780d7e93c9ea6c718dfa63a5",
+  "browser": "160.0.8195.19",
+  "origin": "http://127.0.0.1:5176",
+  "mode": "on",
+  "method": "Vite observational route instrumentation, no app files changed; fixed 60Hz simulation 120 warm-up + 180 measured ticks, native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.",
+  "errors": [],
+  "assets": {
+    "public/models/human/casual-walker.glb": {
+      "bytes": 1789516,
+      "sha256": "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7"
+    },
+    "public/models/human/locomotion.json": {
+      "bytes": 79076,
+      "sha256": "75e3de8b6d1c56a850600c67da9ef178a5ca509f9c6e3b1fbd0918d1ef22e487"
+    },
+    "public/data/graphics-lab/praca-xv.json": {
+      "bytes": 197029,
+      "sha256": "013dbea33a7918928c2f1b7993d068c54415a8fbf9abe5069905d74391bb7396"
+    },
+    "public/data/graphics-lab/terrain.json": {
+      "bytes": 2350,
+      "sha256": "4f3e1984ed6242aed3429a8c00e4f0c131a9baf90879abe18d533451ff1079fd"
+    }
+  },
+  "samples": [
+    {
+      "view": "plaza",
+      "profile": "balanced",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.277",
+        "physicsP95Ms": "0.400",
+        "loadMs": "2669",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 0,
+          "y": 0.21790697673246207,
+          "z": 0,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            0,
+            3.2881346984829896,
+            5.260487191945321
+          ],
+          "quaternion": [
+            -0.17410813759359597,
+            0,
+            0,
+            0.9847265389049333
+          ]
+        },
+        "calls": 250,
+        "triangles": 582851,
+        "geometries": 213,
+        "textures": 15,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 8370,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 3.1633333332008786,
+          "p95Ms": 4.800000011920929
+        },
+        "gpuTime": {
+          "samples": 180,
+          "meanMs": 11.015990166666668,
+          "p95Ms": 21.82069
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "Mesh",
+            "triangles": 45520
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Mesh",
+            "triangles": 14736
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Mesh",
+            "triangles": 9090
+          }
+        ],
+        "optimization": null
+      }
+    },
+    {
+      "view": "cathedral",
+      "profile": "balanced",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.267",
+        "physicsP95Ms": "0.400",
+        "loadMs": "1290",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": -5,
+          "y": 4.282937269962174,
+          "z": -65,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            -12.833269096274833,
+            5.432937269962174,
+            -58.78390031729336
+          ],
+          "quaternion": [
+            0,
+            -0.4349655341112303,
+            0,
+            0.900447102352677
+          ]
+        },
+        "calls": 219,
+        "triangles": 517082,
+        "geometries": 194,
+        "textures": 15,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 8370,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 2.7488888887895477,
+          "p95Ms": 3.9000000059604645
+        },
+        "gpuTime": {
+          "samples": 180,
+          "meanMs": 9.087978333333334,
+          "p95Ms": 22.46304
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "Mesh",
+            "triangles": 45520
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Mesh",
+            "triangles": 14736
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Mesh",
+            "triangles": 9090
+          }
+        ],
+        "optimization": null
+      }
+    },
+    {
+      "view": "palace",
+      "profile": "balanced",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.246",
+        "physicsP95Ms": "0.400",
+        "loadMs": "1332",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 5,
+          "y": 2.0354632451048666,
+          "z": -36,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            10.810096679469435,
+            4.023448696127302,
+            -32.18679177606402
+          ],
+          "quaternion": [
+            -0.05276644941832662,
+            0.4741768507849746,
+            0.028484801014752533,
+            0.8783852412845841
+          ]
+        },
+        "calls": 244,
+        "triangles": 594221,
+        "geometries": 223,
+        "textures": 15,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 8370,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 3.093888890743256,
+          "p95Ms": 4.4000000059604645
+        },
+        "gpuTime": {
+          "samples": 182,
+          "meanMs": 9.746700164835165,
+          "p95Ms": 20.99037
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "Mesh",
+            "triangles": 45520
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Mesh",
+            "triangles": 14736
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Mesh",
+            "triangles": 9090
+          }
+        ],
+        "optimization": null
+      }
+    },
+    {
+      "view": "figueira",
+      "profile": "balanced",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.70",
+        "physicsMs": "0.329",
+        "physicsP95Ms": "0.500",
+        "loadMs": "1183",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 6,
+          "y": 0.07334365249647135,
+          "z": 23,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            10.784359942094035,
+            2.269917012328245,
+            28.680192263205218
+          ],
+          "quaternion": [
+            -0.06570240224772822,
+            0.3420580508118419,
+            0.02398324899923133,
+            0.9370721893115396
+          ]
+        },
+        "calls": 316,
+        "triangles": 619975,
+        "geometries": 294,
+        "textures": 15,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 8370,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 5.062222222321563,
+          "p95Ms": 7.4000000059604645
+        },
+        "gpuTime": {
+          "samples": 182,
+          "meanMs": 12.02144642857143,
+          "p95Ms": 20.38034
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "Mesh",
+            "triangles": 45520
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Mesh",
+            "triangles": 14736
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Mesh",
+            "triangles": 9090
+          }
+        ],
+        "optimization": null
+      }
+    },
+    {
+      "view": "plaza",
+      "profile": "low",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.242",
+        "physicsP95Ms": "0.400",
+        "loadMs": "1247",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 0,
+          "y": 0.21790697673246207,
+          "z": 0,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            0,
+            3.2881346984829896,
+            5.260487191945321
+          ],
+          "quaternion": [
+            -0.17410813759359597,
+            0,
+            0,
+            0.9847265389049333
+          ]
+        },
+        "calls": 155,
+        "triangles": 429086,
+        "geometries": 213,
+        "textures": 13,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 8370,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 2.151666666732894,
+          "p95Ms": 3
+        },
+        "gpuTime": {
+          "samples": 181,
+          "meanMs": 9.575865635359118,
+          "p95Ms": 22.54712
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "Mesh",
+            "triangles": 45520
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Mesh",
+            "triangles": 14736
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Mesh",
+            "triangles": 9090
+          }
+        ],
+        "optimization": null
+      }
+    },
+    {
+      "view": "plaza",
+      "profile": "high",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.70",
+        "physicsMs": "0.293",
+        "physicsP95Ms": "0.500",
+        "loadMs": "1141",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 0,
+          "y": 0.21790697673246207,
+          "z": 0,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            0,
+            3.2881346984829896,
+            5.260487191945321
+          ],
+          "quaternion": [
+            -0.17410813759359597,
+            0,
+            0,
+            0.9847265389049333
+          ]
+        },
+        "calls": 250,
+        "triangles": 582851,
+        "geometries": 213,
+        "textures": 15,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 8370,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 3.5161111109786565,
+          "p95Ms": 5.199999988079071
+        },
+        "gpuTime": {
+          "samples": 181,
+          "meanMs": 10.63064524861878,
+          "p95Ms": 20.63244
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "Mesh",
+            "triangles": 45520
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Mesh",
+            "triangles": 14736
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Mesh",
+            "triangles": 9090
+          }
+        ],
+        "optimization": null
+      }
+    },
+    {
+      "view": "plaza",
+      "profile": "ambient-only",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.70",
+        "physicsMs": "0.260",
+        "physicsP95Ms": "0.400",
+        "loadMs": "1230",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 0,
+          "y": 0.21790697673246207,
+          "z": 0,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            0,
+            3.2881346984829896,
+            5.260487191945321
+          ],
+          "quaternion": [
+            -0.17410813759359597,
+            0,
+            0,
+            0.9847265389049333
+          ]
+        },
+        "calls": 155,
+        "triangles": 429086,
+        "geometries": 213,
+        "textures": 13,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 8370,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 2.039444444411331,
+          "p95Ms": 2.9000000059604645
+        },
+        "gpuTime": {
+          "samples": 180,
+          "meanMs": 8.894704166666665,
+          "p95Ms": 21.95148
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "Mesh",
+            "triangles": 45520
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Mesh",
+            "triangles": 14736
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Mesh",
+            "triangles": 9090
+          }
+        ],
+        "optimization": null
+      }
+    },
+    {
+      "view": "plaza",
+      "profile": "balanced",
+      "walk": true,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.345",
+        "physicsP95Ms": "0.500",
+        "loadMs": "1161",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 4.31621064520007,
+          "y": 0.3241970030417203,
+          "z": 0,
+          "distance": 4.318861308932985
+        },
+        "camera": {
+          "position": [
+            4.040685726927705,
+            3.3847671395792007,
+            5.260487191945321
+          ],
+          "quaternion": [
+            -0.17364005071691377,
+            -0.012891819000917942,
+            -0.0022732666707810842,
+            0.9847221770877908
+          ]
+        },
+        "calls": 251,
+        "triangles": 589615,
+        "geometries": 229,
+        "textures": 15,
+        "candidatesPerFrame": 614,
+        "surfaceCandidatesPerFrame": 8370,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 3.7177777792016666,
+          "p95Ms": 5.100000023841858
+        },
+        "gpuTime": {
+          "samples": 180,
+          "meanMs": 9.207820999999997,
+          "p95Ms": 17.01526
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "Mesh",
+            "triangles": 120000
+          },
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "Mesh",
+            "triangles": 45520
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Mesh",
+            "triangles": 14736
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Mesh",
+            "triangles": 9090
+          }
+        ],
+        "optimization": null
+      }
+    }
+  ]
+}

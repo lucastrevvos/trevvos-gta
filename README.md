@@ -34,6 +34,14 @@ Esc/perda de foco interrompem imediatamente. Velocidades máximas continuam em
 1,5/4,5 m/s. Veja [parâmetros e decisão cinemática versus Rapier](docs/graphics-lab/locomotion-30.md)
 e [roteiro, vídeo real e desempenho](docs/playtests/issue-30.md).
 
+A [issue #32](https://github.com/lucastrevvos/trevvos-gta/issues/32) indexa consultas
+físicas/superfícies e particiona batches visuais, com LOD distante e transições.
+Os três marcos mantêm seus modelos completos; colisores não dependem do LOD.
+Em **Modo de comparação gráfica**, é possível usar a referência com detalhes
+completos e consulta exaustiva. A troca reinicia a exploração no preset.
+Veja [decisões e proposta de regiões](docs/graphics-lab/optimization-32.md) e
+[baseline, comparação, custos e vídeo](docs/playtests/issue-32.md).
+
 Depois de `npm ci` e `npm run dev`, abra <http://127.0.0.1:5173/graphics-lab>.
 Na página principal, **Abrir Graphics Lab** oferece o mesmo acesso. O link
 **Comparar com MapLibre** retorna à prova de conceito em `/`.

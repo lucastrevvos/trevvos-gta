@@ -3,6 +3,24 @@ import type { Bounds, Point } from './geography'
 export type Collider =
   | { id: string; type: 'polygon'; rings: Point[][]; bounds?: Bounds }
   | { id: string; type: 'circle'; center: Point; radius: number }
+export type ColliderSource =
+  Collider[] | { query: (bounds: Bounds) => Collider[] }
+export function colliderBounds(collider: Collider): Bounds {
+  if (collider.type === 'circle')
+    return {
+      minX: collider.center.x - collider.radius,
+      maxX: collider.center.x + collider.radius,
+      minZ: collider.center.z - collider.radius,
+      maxZ: collider.center.z + collider.radius
+    }
+  const points = collider.rings.flat()
+  return {
+    minX: Math.min(...points.map((p) => p.x)),
+    maxX: Math.max(...points.map((p) => p.x)),
+    minZ: Math.min(...points.map((p) => p.z)),
+    maxZ: Math.max(...points.map((p) => p.z))
+  }
+}
 export const PLAYER_RADIUS = 0.32
 export function insideRing(point: Point, ring: Point[]) {
   let inside = false
@@ -61,7 +79,7 @@ export function moveWithCollisions(
   start: Point,
   dx: number,
   dz: number,
-  colliders: Collider[],
+  colliders: ColliderSource,
   bounds: Bounds
 ) {
   const point = { x: start.x, z: start.z }
@@ -80,7 +98,18 @@ export function moveWithCollisions(
     function consider(hit: SweepHit | null) {
       if (hit && (!first || hit.time < first.time)) first = hit
     }
-    for (const collider of colliders) {
+    // A slide can leave the initial sweep AABB. Query the entire remaining
+    // segment again on every contact, expanded by the body's radius + epsilon.
+    const radius = PLAYER_RADIUS + 1e-6
+    const candidates = Array.isArray(colliders)
+      ? colliders
+      : colliders.query({
+          minX: Math.min(point.x, point.x + remaining.x) - radius,
+          maxX: Math.max(point.x, point.x + remaining.x) + radius,
+          minZ: Math.min(point.z, point.z + remaining.z) - radius,
+          maxZ: Math.max(point.z, point.z + remaining.z) + radius
+        })
+    for (const collider of candidates) {
       if (collider.type === 'circle') {
         consider(
           sweepCircle(
