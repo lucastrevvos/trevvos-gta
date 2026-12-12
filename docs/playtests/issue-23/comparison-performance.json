@@ -1,0 +1,15 @@
+{
+  "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": "1280x800 DPR1, no CPU throttle",
+  "maplibre": {
+    "samples": 144,
+    "medianMs": 16.699999999999818,
+    "p95Ms": 16.800000000000182
+  },
+  "three": {
+    "samples": 145,
+    "medianMs": 16.699999999999818,
+    "p95Ms": 16.799999999999727
+  },
+  "note": "Page rAF responsiveness during camera-relative walking. Different scene content/camera/shadow workload; not an apples-to-apples GPU throughput comparison."
+}

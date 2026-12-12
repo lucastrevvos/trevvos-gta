@@ -1,0 +1,227 @@
+import { useEffect, useRef, useState } from 'react'
+import {
+  mountGraphicsLab,
+  type GraphicsProfile,
+  type LabController,
+  type LabSnapshot
+} from './session'
+import type { LabData } from './geography'
+import { LabHud } from './LabHud'
+import './graphicsLab.css'
+
+export function GraphicsLab() {
+  const container = useRef<HTMLDivElement>(null),
+    controller = useRef<LabController | null>(null)
+  const [attempt, setAttempt] = useState(0),
+    [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [data, setData] = useState<LabData | null>(null),
+    [snapshot, setSnapshot] = useState<LabSnapshot | null>(null)
+  const [profile, setProfile] = useState<GraphicsProfile>('balanced')
+  const [sunlight, setSunlight] = useState(true)
+  useEffect(() => {
+    if (!container.current) return
+    return mountGraphicsLab(container.current, {
+      status: setStatus,
+      data: setData,
+      snapshot: setSnapshot,
+      controller: (value) => {
+        controller.current = value
+      }
+    })
+  }, [attempt])
+  function retry() {
+    setStatus('loading')
+    setSnapshot(null)
+    setData(null)
+    setProfile('balanced')
+    setSunlight(true)
+    setAttempt((previous) => previous + 1)
+  }
+  const metrics = snapshot?.metrics
+  return (
+    <section
+      className="graphics-lab"
+      aria-label="Graphics Lab em Florianópolis"
+    >
+      <div className="lab-canvas" ref={container} />
+      <header className="lab-header">
+        <p className="lab-eyebrow">Trevvos / Graphics & Gameplay</p>
+        <h1>Praça XV</h1>
+        <p>Florianópolis · Graphics Lab experimental</p>
+      </header>
+      <nav className="lab-navigation" aria-label="Comparar experiências">
+        <a href="/">Comparar com MapLibre</a>
+        <button
+          type="button"
+          onClick={() => controller.current?.focus()}
+          disabled={status !== 'ready'}
+        >
+          Explorar cenário
+        </button>
+      </nav>
+      <p
+        className="lab-status"
+        role="status"
+        aria-label="Estado do Graphics Lab"
+      >
+        {status === 'loading'
+          ? 'Preparando geografia e materiais…'
+          : status === 'ready'
+            ? 'Cenário pronto · geografia real, detalhes procedurais'
+            : 'Graphics Lab indisponível'}
+      </p>
+      {status === 'error' ? (
+        <div className="lab-error" role="alert">
+          <p>
+            Não foi possível preparar o cenário. Verifique suporte a WebGL e os
+            arquivos locais.
+          </p>
+          <button type="button" onClick={retry}>
+            Recarregar Graphics Lab
+          </button>
+          <a href="/">Abrir prova de conceito</a>
+        </div>
+      ) : null}
+      <details className="lab-settings">
+        <summary>Laboratório e fontes</summary>
+        <label>
+          Qualidade gráfica
+          <select
+            aria-label="Qualidade gráfica"
+            value={profile}
+            onChange={(event) => {
+              const value = event.target.value as GraphicsProfile
+              setProfile(value)
+              controller.current?.profile(value)
+            }}
+          >
+            <option value="low">Leve · sem sombras</option>
+            <option value="balanced">Equilibrado · sombras 1024</option>
+            <option value="high">Alto · sombras 2048</option>
+          </select>
+        </label>
+        <label className="lab-light-toggle">
+          <input
+            type="checkbox"
+            checked={sunlight}
+            onChange={(event) => {
+              setSunlight(event.target.checked)
+              controller.current?.lighting(event.target.checked)
+            }}
+          />{' '}
+          Luz solar de estudo
+        </label>
+        <p>
+          <strong>Real:</strong> traçados, footprints, árvores e pontos
+          presentes no extrato OSM. Coordenadas locais em metros, norte = −Z.
+        </p>
+        <p>
+          <strong>Estimado:</strong> alturas ausentes, larguras sem medição,
+          dimensões de árvores/monumentos e calçadas.
+        </p>
+        <p>
+          <strong>Artístico:</strong> fachadas, janelas, telhados, texturas e
+          mobiliário sem cadastro e iluminação solar fixa. Não é reconstrução
+          arquitetônica fiel nem clima real.
+        </p>
+        <p>
+          DEM público aproximado, sem precisão cadastral. Recorte temporário;
+          sem cidade inteira, missões, veículos ou multiplayer.
+        </p>
+        <p>
+          {data?.geography.features.length ?? 0} feições geográficas · snapshot{' '}
+          {data?.geography.capturedAt.slice(0, 10) ?? '…'}
+        </p>
+        <a href="/data/graphics-lab/LICENSE.txt">
+          Fontes, atribuição e licenças dos dados
+        </a>
+        <details>
+          <summary>Desempenho e diagnóstico</summary>
+          <dl className="lab-diagnostics">
+            <dt>FPS / frame médio / p95</dt>
+            <dd>
+              <output aria-label="FPS do Lab">
+                {metrics?.fps.toFixed(1) ?? '…'}
+              </output>{' '}
+              /{' '}
+              <output aria-label="Frame time do Lab">
+                {metrics?.frameMs.toFixed(2) ?? '…'}
+              </output>{' '}
+              /{' '}
+              <output aria-label="P95 do Lab">
+                {metrics?.p95Ms.toFixed(2) ?? '…'}
+              </output>{' '}
+              ms
+            </dd>
+            <dt>Draw calls / triângulos (inclui sombras)</dt>
+            <dd>
+              <output aria-label="Draw calls do Lab">
+                {metrics?.calls ?? 0}
+              </output>{' '}
+              /{' '}
+              <output aria-label="Triângulos do Lab">
+                {metrics?.triangles ?? 0}
+              </output>
+            </dd>
+            <dt>Geometrias / texturas</dt>
+            <dd>
+              {metrics?.geometries ?? 0} / {metrics?.textures ?? 0}
+            </dd>
+            <dt>CPU em render() / carga inicial</dt>
+            <dd>
+              {metrics?.cpuRenderMs.toFixed(2) ?? '…'} ms /{' '}
+              <output aria-label="Carga inicial do Lab">
+                {metrics?.loadMs.toFixed(0) ?? '…'}
+              </output>{' '}
+              ms
+            </dd>
+            <dt>Heap JS aproximado</dt>
+            <dd>
+              <output aria-label="Heap do Lab">
+                {metrics?.heapBytes ?? 'não disponível'}
+              </output>{' '}
+              bytes
+            </dd>
+            <dt>Resolução física / GPU reportada</dt>
+            <dd>
+              {metrics?.width ?? 0} × {metrics?.height ?? 0}
+              <br />
+              <output aria-label="GPU do Lab">{metrics?.gpu ?? '…'}</output>
+            </dd>
+            <dt>Posição local X / Y / Z (m)</dt>
+            <dd>
+              <output aria-label="Posição local do jogador">
+                {snapshot
+                  ? `${snapshot.player.x.toFixed(2)} / ${snapshot.player.y.toFixed(2)} / ${snapshot.player.z.toFixed(2)}`
+                  : '0 / 0 / 0'}
+              </output>
+            </dd>
+            <dt>Latitude / longitude / altitude DEM</dt>
+            <dd>
+              <output aria-label="Posição geográfica do jogador">
+                {snapshot
+                  ? `${snapshot.geo.latitude.toFixed(7)} / ${snapshot.geo.longitude.toFixed(7)} / ${snapshot.geo.altitude.toFixed(2)}`
+                  : '…'}
+              </output>
+            </dd>
+          </dl>
+          <p>
+            Meta inicial: 60 FPS no desktop, sem garantia. FPS é intervalo entre
+            frames; CPU render não mede tempo de GPU. Heap depende do navegador.
+          </p>
+        </details>
+      </details>
+      <LabHud data={data} snapshot={snapshot} />
+      <footer className="lab-attribution">
+        <a href="https://www.openstreetmap.org/copyright">
+          © OpenStreetMap contributors · ODbL
+        </a>
+        <span> · </span>
+        <a href="/data/graphics-lab/LICENSE.txt">
+          DEM: Mapzen / USGS / provedores · fontes e licenças
+        </a>
+        <span> · Assets próprios MIT</span>
+      </footer>
+    </section>
+  )
+}

@@ -1,0 +1,322 @@
+import {
+  ACESFilmicToneMapping,
+  Color,
+  DirectionalLight,
+  FogExp2,
+  HemisphereLight,
+  Mesh,
+  PCFSoftShadowMap,
+  PerspectiveCamera,
+  Scene,
+  SRGBColorSpace,
+  Vector3,
+  WebGLRenderer,
+  type Object3D
+} from 'three'
+import { LAB_AVATAR, loadLabAvatar } from './assets'
+import { Sky } from 'three/addons/objects/Sky.js'
+import { normalizeCharacter, disposeCharacter } from '../../shared/avatarAsset'
+import { createCharacterAnimation } from '../../shared/avatarAnimation'
+import { loadLabData, type LabData } from './geography'
+import { createWorld, type LabWorld } from './world'
+import {
+  createPlayer,
+  nearestEntity,
+  stopPlayer,
+  updatePlayer,
+  type PlayerState
+} from './player'
+import { attachLabInput, type Orbit } from './input'
+import { createThirdPersonCamera } from './camera'
+import { createGameLoop, type FrameMetrics } from './gameLoop'
+
+export type GraphicsProfile = 'balanced' | 'low' | 'high'
+export interface LabSnapshot {
+  player: PlayerState
+  geo: { longitude: number; latitude: number; altitude: number }
+  nearest: string | null
+  collisionName: string | null
+  metrics: FrameMetrics & {
+    calls: number
+    triangles: number
+    geometries: number
+    textures: number
+    heapBytes: number | null
+    loadMs: number
+    width: number
+    height: number
+    gpu: string
+  }
+}
+export interface LabController {
+  focus: () => void
+  profile: (value: GraphicsProfile) => void
+  lighting: (enabled: boolean) => void
+}
+export interface LabCallbacks {
+  status: (value: 'loading' | 'ready' | 'error') => void
+  snapshot: (value: LabSnapshot) => void
+  data: (data: LabData) => void
+  controller: (value: LabController | null) => void
+}
+interface Dependencies {
+  data: (signal: AbortSignal) => Promise<LabData>
+  avatar: (signal: AbortSignal) => Promise<Object3D>
+  renderer: () => WebGLRenderer
+}
+export function mountGraphicsLab(
+  container: HTMLDivElement,
+  callbacks: LabCallbacks,
+  dependencies?: Partial<Dependencies>
+) {
+  const abort = new AbortController(),
+    scene = new Scene(),
+    camera = new PerspectiveCamera(58, 1, 0.1, 700)
+  const started = performance.now()
+  let disposed = false,
+    renderer: WebGLRenderer | undefined,
+    world: LabWorld | undefined,
+    loop: ReturnType<typeof createGameLoop> | undefined
+  let input: ReturnType<typeof attachLabInput> | undefined,
+    observer: ResizeObserver | undefined
+  let profile: GraphicsProfile = 'balanced',
+    loadMs = 0,
+    width = 1,
+    height = 1,
+    gpu = 'indisponível'
+  let failed = false
+  const orbit: Orbit = { yaw: 0, pitch: 0.35, distance: 5.6 }
+  const sun = new DirectionalLight('#fff0d1', 3.4)
+  let sunlight = true
+  function resize() {
+    if (!renderer || disposed || failed) return
+    width = container.clientWidth || window.innerWidth
+    height = container.clientHeight || window.innerHeight
+    renderer.setPixelRatio(
+      Math.min(
+        window.devicePixelRatio || 1,
+        profile === 'low' ? 1 : profile === 'high' ? 2 : 1.5
+      )
+    )
+    renderer.setSize(width, height)
+    camera.aspect = width / height
+    camera.updateProjectionMatrix()
+  }
+  function setProfile(next: GraphicsProfile) {
+    if (!renderer || disposed) return
+    profile = next
+    renderer.shadowMap.enabled = next !== 'low' && sunlight
+    if (next === 'low') {
+      sun.shadow.map?.dispose()
+      sun.shadow.map = null
+    }
+    loop?.resetMetrics()
+    const size = next === 'high' ? 2048 : 1024
+    if (sun.shadow.mapSize.x !== size) {
+      sun.shadow.map?.dispose()
+      sun.shadow.map = null
+      sun.shadow.mapSize.set(size, size)
+    }
+    scene.traverse((object) => {
+      if (object instanceof Mesh)
+        for (const material of Array.isArray(object.material)
+          ? object.material
+          : [object.material])
+          material.needsUpdate = true
+    })
+    resize()
+  }
+  function fail() {
+    if (disposed || failed) return
+    failed = true
+    loop?.dispose()
+    input?.dispose()
+    observer?.disconnect()
+    callbacks.status('error')
+  }
+  function setLighting(enabled: boolean) {
+    sunlight = enabled
+    sun.visible = enabled
+    setProfile(profile)
+  }
+  function lost(event: Event) {
+    event.preventDefault()
+    fail()
+  }
+  async function start() {
+    callbacks.status('loading')
+    let avatar: Object3D | undefined
+    try {
+      const data = await (dependencies?.data ?? loadLabData)(abort.signal)
+      if (disposed) return
+      callbacks.data(data)
+      renderer = (
+        dependencies?.renderer ??
+        (() =>
+          new WebGLRenderer({
+            antialias: true,
+            powerPreference: 'high-performance'
+          }))
+      )()
+      renderer.outputColorSpace = SRGBColorSpace
+      renderer.toneMapping = ACESFilmicToneMapping
+      renderer.toneMappingExposure = 1.02
+      renderer.shadowMap.type = PCFSoftShadowMap
+      renderer.info.autoReset = false
+      const context = renderer.getContext(),
+        extension = context.getExtension('WEBGL_debug_renderer_info')
+      gpu = extension
+        ? String(context.getParameter(extension.UNMASKED_RENDERER_WEBGL))
+        : String(context.getParameter(context.RENDERER))
+      renderer.domElement.tabIndex = 0
+      renderer.domElement.setAttribute(
+        'aria-label',
+        'Cenário Graphics Lab em Florianópolis'
+      )
+      renderer.domElement.addEventListener('webglcontextlost', lost)
+      container.append(renderer.domElement)
+      scene.background = new Color('#b7d0dc')
+      scene.fog = new FogExp2('#b7d0dc', 0.0017)
+      scene.add(new HemisphereLight('#d6eaf6', '#9e916f', 2.2))
+      sun.position.set(-70, 110, 50)
+      sun.castShadow = true
+      sun.shadow.mapSize.set(1024, 1024)
+      Object.assign(sun.shadow.camera, {
+        left: -45,
+        right: 45,
+        top: 45,
+        bottom: -45,
+        near: 1,
+        far: 240
+      })
+      sun.shadow.camera.updateProjectionMatrix()
+      sun.shadow.bias = -0.00015
+      sun.shadow.normalBias = 0.035
+      scene.add(sun, sun.target)
+      const sky = new Sky()
+      sky.scale.setScalar(10000)
+      sky.material.uniforms.sunPosition.value.copy(new Vector3(-70, 110, 50))
+      sky.material.uniforms.turbidity.value = 5
+      sky.material.uniforms.rayleigh.value = 1.5
+      scene.add(sky)
+      world = createWorld(data)
+      scene.add(world.root)
+      avatar = await (dependencies?.avatar ?? loadLabAvatar)(abort.signal)
+      if (disposed || failed) {
+        disposeCharacter(avatar)
+        return
+      }
+      const model = normalizeCharacter(avatar, LAB_AVATAR.heightMeters)
+      scene.add(model)
+      model.traverse((object) => {
+        if (object instanceof Mesh) object.castShadow = true
+      })
+      const animate = createCharacterAnimation(model),
+        player = createPlayer(world.surface)
+      const follow = createThirdPersonCamera(
+        camera,
+        world.obstacles,
+        world.surface
+      )
+      input = attachLabInput(renderer.domElement, orbit, () =>
+        stopPlayer(player)
+      )
+      function update(delta: number) {
+        if (!world || !input) return
+        updatePlayer(
+          player,
+          input.read(),
+          orbit.yaw,
+          delta,
+          world.colliders,
+          world.playable,
+          world.surface
+        )
+        model.position.set(player.x, player.y, player.z)
+        model.rotation.y = Math.PI - player.heading
+        animate({
+          animation: player.animation,
+          distanceMeters: player.distance
+        })
+        follow(player, orbit, delta)
+        sun.position.set(player.x - 70, player.y + 110, player.z + 50)
+        sun.target.position.set(player.x, player.y, player.z)
+      }
+      resize()
+      observer = new ResizeObserver(resize)
+      observer.observe(container)
+      setProfile('balanced')
+      update(1 / 60)
+      renderer.info.reset()
+      renderer.render(scene, camera)
+      if (disposed || failed) return
+      loadMs = performance.now() - started
+      callbacks.controller({
+        focus: () => renderer?.domElement.focus({ preventScroll: true }),
+        profile: setProfile,
+        lighting: setLighting
+      })
+      callbacks.status('ready')
+      loop = createGameLoop(
+        update,
+        () => {
+          if (renderer) {
+            renderer.info.reset()
+            renderer.render(scene, camera)
+          }
+        },
+        (metrics) => {
+          if (disposed || !renderer || !world) return
+          const performanceMemory = performance as Performance & {
+            memory?: { usedJSHeapSize: number }
+          }
+          const entity = nearestEntity(player, world.places)
+          callbacks.snapshot({
+            player: { ...player },
+            geo: data.coordinates.toGeo(player),
+            nearest: entity?.name ?? null,
+            collisionName: player.collision
+              ? player.collision.startsWith('art/')
+                ? 'mobiliário de composição'
+                : (data.geography.features.find(
+                    (f) => f.id === player.collision
+                  )?.tags.name ?? 'obstáculo OSM sem nome')
+              : null,
+            metrics: {
+              ...metrics,
+              calls: renderer.info.render.calls,
+              triangles: renderer.info.render.triangles,
+              geometries: renderer.info.memory.geometries,
+              textures: renderer.info.memory.textures,
+              heapBytes: performanceMemory.memory?.usedJSHeapSize ?? null,
+              loadMs,
+              width: renderer.domElement.width,
+              height: renderer.domElement.height,
+              gpu
+            }
+          })
+        },
+        fail
+      )
+    } catch {
+      if (avatar && !avatar.parent) disposeCharacter(avatar)
+      if (!abort.signal.aborted) fail()
+    }
+  }
+  void start()
+  return () => {
+    if (disposed) return
+    disposed = true
+    abort.abort()
+    loop?.dispose()
+    input?.dispose()
+    observer?.disconnect()
+    callbacks.controller(null)
+    renderer?.domElement.removeEventListener('webglcontextlost', lost)
+    disposeCharacter(scene, world ? Object.values(world.materials).flat() : [])
+    renderer?.dispose()
+    renderer?.forceContextLoss()
+    renderer?.domElement.remove()
+    container.replaceChildren()
+  }
+}

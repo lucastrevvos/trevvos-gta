@@ -5,6 +5,44 @@ critérios de aceite antes de editar. Entregue somente o escopo autorizado; não
 avance para outra issue, não faça merge e não contrate serviços pagos sem pedido
 explícito do mantenedor.
 
+## Direção do produto e Graphics Lab
+
+- O produto é um jogo geográfico de exploração urbana. O antigo gerenciador de
+  afazeres foi abandonado; não executar a antiga #7 nem inferir aprovação do backlog
+  antigo. Preserve issues até reorganização explícita.
+- `/` preserva a prova de conceito MapLibre homologada (#1–#6). `/graphics-lab`
+  é o experimento independente Three.js da #23. Não fazer migração irreversível
+  nem remover a referência sem nova decisão do Product Owner.
+- `features/graphics-lab/`: geografia/validação, coordenadas métricas bidirecionais,
+  geração do mundo, assets/materiais, física, input/player, câmera, loop e HUD.
+  Mantenha responsabilidades separadas e não construa engine/streaming antecipado.
+- Toda rua/footprint/ponto deve conservar origem geográfica e ID. Não invente
+  cidade genérica. Diferencie na interface/documentação dados reais, estimativas e
+  aparência artística. Assets substituíveis preservam âncora, unidades e orientação.
+- Dados em `public/data/graphics-lab/` são snapshot delimitado, com proveniência,
+  licença, bbox e hashes. Não publicar metadados de contribuidores/contatos nem
+  incorporar dados cuja licença comercial/armazenamento/redistribuição não foi
+  estabelecida. Acesso público não equivale automaticamente a licença aberta.
+- Preserve ODbL/atribuição da base OSM e direitos dos provedores DEM separadamente
+  dos assets originais MIT. Atualização geográfica é explícita pelo importador;
+  nenhum download em massa/runtime é necessário para o Lab.
+- Conversão usa origem local WGS84 aproximada, X leste/Y cima/−Z norte. Documente
+  limites de extensão e referência vertical; não prometa precisão cadastral.
+- Recursos compartilhados do avatar ficam em `src/shared/`, apenas por reuso real.
+  Teste que a prova MapLibre continua funcionando ao alterar esses recursos.
+- Cada sessão Lab possui seu contexto. Libere aborts, RAF/input/listeners,
+  ResizeObserver, geometrias, instâncias, linhas, materiais e texturas. Perda de
+  contexto/falha não pode rearmar loop com foco. Respostas tardias são descartadas.
+  `forceContextLoss` só pode atingir o contexto próprio do Lab, nunca o MapLibre.
+- Benchmarks devem registrar hardware, backend efetivo (GPU vs SwiftShader),
+  resolução/DPR, perfis, carga, frame time/FPS, calls/triângulos e memória mensurável.
+  CPU render não é tempo de GPU; heap não é VRAM. Não transformar 60 FPS em garantia.
+- Playwright do Lab usa D3D11 em Windows para medir GPU real, sem impor flags ao
+  aplicativo. `TREVVOS_SOFTWARE=1` mantém backend padrão para investigação de fallback.
+  Rode também a regressão MapLibre; screenshots/vídeos devem ser da aplicação real.
+- Não antecipar missões, economia, KM One, veículos controláveis, multiplayer,
+  Instagram, clima real, backend ou cidade inteira nesta fase.
+
 ## Desenvolvimento
 
 - Use Node.js 24 (mínimo 24.15.0), npm 11 e o `package-lock.json` versionado.

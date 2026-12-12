@@ -21,6 +21,8 @@
 .map-kicker span { margin-inline: 0.5rem; color: #6b8c94; }
 .map-heading h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3.4rem); line-height: 1.1; letter-spacing: -0.04em; }
 .map-subtitle { margin-top: 0.7rem; font-size: 0.85rem; color: #c4cfdb; }
+.graphics-lab-entry { pointer-events: auto; display: inline-block; font-size: .7rem; color: #b4dfcc; text-underline-offset: .2em; }
+.character-control-active .graphics-lab-entry { display: none; }
 
 .map-feedback {
   position: absolute;
