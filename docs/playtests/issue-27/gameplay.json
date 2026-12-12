@@ -1,0 +1,73 @@
+{
+  "browser": "160.0.8195.19",
+  "backend": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": "1280x800 DPR1",
+  "video": "960x600 VP9 25fps",
+  "strictMode": true,
+  "events": [
+    {
+      "seconds": 1.401,
+      "event": "idle / close inspection",
+      "weights": "1.000 / 0.000 / 0.000",
+      "speed": "0.0 m/s",
+      "sourceSeconds": 13.901
+    },
+    {
+      "seconds": 2.883,
+      "event": "walk",
+      "weights": "0.000 / 1.000 / 0.000",
+      "speed": "1.5 m/s",
+      "sourceSeconds": 15.383
+    },
+    {
+      "seconds": 5.388,
+      "event": "run",
+      "weights": "0.000 / 0.000 / 1.000",
+      "speed": "4.5 m/s",
+      "sourceSeconds": 17.888
+    },
+    {
+      "seconds": 7.303,
+      "event": "idle after run",
+      "weights": "1.000 / 0.000 / 0.000",
+      "speed": "0.0 m/s",
+      "sourceSeconds": 19.803
+    },
+    {
+      "seconds": 8.472,
+      "event": "reverse direction",
+      "weights": "0.000 / 1.000 / 0.000",
+      "speed": "1.5 m/s",
+      "sourceSeconds": 20.972
+    },
+    {
+      "seconds": 9.29,
+      "event": "turn and walk",
+      "weights": "0.000 / 1.000 / 0.000",
+      "speed": "1.5 m/s",
+      "sourceSeconds": 21.79
+    },
+    {
+      "seconds": 12.165,
+      "event": "orbit / idle",
+      "weights": "1.000 / 0.000 / 0.000",
+      "speed": "0.0 m/s",
+      "sourceSeconds": 24.665
+    }
+  ],
+  "portraits": [
+    {
+      "variant": "original",
+      "position": "-27.5975000 / -48.5497500 / 13.71",
+      "camera": "same plaza origin; yaw+3.14rad by628px drag, pitch0.35, distance2.5m after wheel clamp"
+    },
+    {
+      "variant": "human",
+      "position": "-27.5975000 / -48.5497500 / 13.71",
+      "camera": "same plaza origin; yaw+3.14rad by628px drag, pitch0.35, distance2.5m after wheel clamp"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "trimStartSeconds": 12.5
+}

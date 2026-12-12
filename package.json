@@ -18,7 +18,8 @@
     "test:e2e": "playwright test",
     "asset:character": "node scripts/generate-character.mjs",
     "asset:character:check": "node scripts/generate-character.mjs --check",
-    "check": "npm run lint && npm run typecheck && npm test && npm run asset:character:check && npm run build"
+    "asset:human:check": "node scripts/avatar/prepare-run.mjs --check",
+    "check": "npm run lint && npm run typecheck && npm test && npm run asset:character:check && npm run asset:human:check && npm run build"
   },
   "dependencies": {
     "maplibre-gl": "^6.22.0",

@@ -40,6 +40,16 @@ explícito do mantenedor.
   limites de extensão e referência vertical; não prometa precisão cadastral.
 - Recursos compartilhados do avatar ficam em `src/shared/`, apenas por reuso real.
   Teste que a prova MapLibre continua funcionando ao alterar esses recursos.
+- O humano do Lab é tevy Casual Walker v1 CC0 (modelo/texturas/idle/walk); corrida
+  original MIT e calibração são reproduzidas por `scripts/avatar/prepare-run.mjs`.
+  Preserve SHA/proveniência/licenças separados. Uso em renders não garante direito
+  de publicar arquivos-fonte de outros modelos. Não presumir CC0 de packs por fama.
+- `characterVisual.ts` só consome movimento: não possui simulação/input/colisões.
+  Mixer/stride/direção visual não podem duplicar root motion. Mantenha o original
+  como comparação/fallback e MapLibre independente. Não antecipar customizador/veículos.
+- Ao alterar rig/clipes, rode `asset:human:check`, teste apoio dos pés em plano,
+  blending, giro/blur/abort, fallback e descarte de Skeleton/bone texture. Decoders
+  em `public/vendor/` são upstream sem edição, com avisos de licença.
 - Cada sessão Lab possui seu contexto. Libere aborts, RAF/input/listeners,
   ResizeObserver, geometrias, instâncias, linhas, materiais e texturas. Perda de
   contexto/falha não pode rearmar loop com foco. Respostas tardias são descartadas.

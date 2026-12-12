@@ -19,6 +19,13 @@ arquitetônico. Veja [fontes e decisões](docs/graphics-lab/refinement-25.md) e
 
 ## Graphics Lab
 
+A [issue #27](https://github.com/lucastrevvos/trevvos-gta/issues/27) acrescenta
+um humano articulado com moletom/jeans/tênis, skinning e AnimationMixer. Modelo,
+texturas e idle/walk são tevy CC0; a corrida é original MIT e reproduzível.
+O GLB original continua disponível como fallback e na prova MapLibre.
+Veja [fontes e arquitetura](docs/graphics-lab/character-27.md) e
+[comparações, vídeo e benchmarks](docs/playtests/issue-27.md).
+
 Depois de `npm ci` e `npm run dev`, abra <http://127.0.0.1:5173/graphics-lab>.
 Na página principal, **Abrir Graphics Lab** oferece o mesmo acesso. O link
 **Comparar com MapLibre** retorna à prova de conceito em `/`.
@@ -30,6 +37,8 @@ Na página principal, **Abrir Graphics Lab** oferece o mesmo acesso. O link
   FPS, frame time, draw calls, triângulos, carga, memória disponível e coordenadas.
 - **Ponto de observação** oferece vistas fixas dos três marcos para inspeção e
   comparação reproduzível; a caminhada normal continua disponível em cada ponto.
+- **Personagem de comparação** alterna humano/original e reinicia a sessão.
+  Falha do humano/texturas ativa o original com aviso e opção de tentar novamente.
 - O minimapa mostra vias/pontos OSM sem outro renderer. A borda é temporária e
   identificada como recorte de teste, sem virar regra definitiva do produto.
 

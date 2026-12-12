@@ -5,10 +5,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { REFERENCE_VIEWS } from '../src/features/graphics-lab/referenceViews.ts'
 
-const [url = 'http://127.0.0.1:5173', label = 'after'] = process.argv.slice(2)
+const [
+  url = 'http://127.0.0.1:5173',
+  label = 'after',
+  output = 'docs/playtests/issue-25'
+] = process.argv.slice(2)
 if (!['before', 'after'].includes(label))
   throw new Error('Label must be before/after')
-const output = 'docs/playtests/issue-25'
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
   args:
@@ -24,7 +27,8 @@ try {
     views = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('request', (request) => {
-    if (!request.url().startsWith(url)) external.push(request.url())
+    if (new URL(request.url()).origin !== new URL(url).origin)
+      external.push(request.url())
   })
   for (const [view, camera] of Object.entries(REFERENCE_VIEWS)) {
     await page.goto(`${url}/graphics-lab?view=${view}`)
