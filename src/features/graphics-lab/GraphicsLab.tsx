@@ -47,7 +47,7 @@ export function GraphicsLab() {
       <div className="lab-canvas" ref={container} />
       <header className="lab-header">
         <p className="lab-eyebrow">Trevvos / Graphics & Gameplay</p>
-        <h1>Praça XV</h1>
+        <h1>Centro Histórico</h1>
         <p>Florianópolis · Graphics Lab experimental</p>
       </header>
       <nav className="lab-navigation" aria-label="Comparar experiências">
@@ -74,8 +74,8 @@ export function GraphicsLab() {
       {status === 'error' ? (
         <div className="lab-error" role="alert">
           <p>
-            Não foi possível preparar o cenário. Verifique suporte a WebGL e os
-            arquivos locais.
+            Não foi possível preparar o cenário. Verifique suporte a WebGL e
+            os arquivos locais.
           </p>
           <button type="button" onClick={retry}>
             Recarregar Graphics Lab
@@ -85,6 +85,54 @@ export function GraphicsLab() {
       ) : null}
       <details className="lab-settings">
         <summary>Laboratório e fontes</summary>
+        <p>
+          Praça XV → Largo da Alfândega → Mercado Público. Regiões locais de
+          256 m; entorno experimental limitado.
+        </p>
+        {snapshot?.streaming ? (
+          <div role="status" aria-label="Streaming geográfico">
+            <p>
+              <output aria-label="Regiões residentes">
+                {snapshot.streaming.resident}
+              </output>{' '}
+              / {snapshot.streaming.maxResident} regiões residentes ·{' '}
+              <output aria-label="Regiões pendentes">
+                {snapshot.streaming.pending}
+              </output>{' '}
+              pendentes ·{' '}
+              <output aria-label="Regiões descarregadas">
+                {snapshot.streaming.unloaded}
+              </output>{' '}
+              descarregadas
+            </p>
+            <p>
+              Recursos estimados:{' '}
+              {(snapshot.streaming.bytes / 1048576).toFixed(1)} MiB (buffers
+              + dados; não é VRAM). Pico: {snapshot.streaming.peak} regiões.
+            </p>
+            <p>
+              {snapshot.streaming.states
+                .map((s) => `${s.id} ${s.state} ${s.ms.toFixed(0)}ms`)
+                .join(' · ')}
+            </p>
+            {snapshot.streaming.failed ? (
+              <>
+                <p>
+                  Uma região falhou; sua fronteira permanece bloqueada com
+                  segurança.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => controller.current?.retryRegions?.()}
+                >
+                  Tentar regiões novamente
+                </button>
+              </>
+            ) : null}
+          </div>
+        ) : (
+          <p>Referência estática da Praça XV, sem streaming.</p>
+        )}
         <label>
           Modo de comparação gráfica
           <select
@@ -153,7 +201,8 @@ export function GraphicsLab() {
           <select
             aria-label="Ponto de observação"
             defaultValue={
-              new URLSearchParams(window.location.search).get('view') ?? 'plaza'
+              new URLSearchParams(window.location.search).get('view') ??
+              'plaza'
             }
             onChange={(event) => {
               const url = new URL(window.location.href)
@@ -197,30 +246,32 @@ export function GraphicsLab() {
         </label>
         <p>
           <strong>Real:</strong> traçados, footprints, árvores e pontos
-          presentes no extrato OSM. Coordenadas locais em metros, norte = −Z.
+          presentes no extrato OSM. Coordenadas locais em metros, norte =
+          −Z.
         </p>
         <p>
           <strong>Estimado:</strong> alturas ausentes, larguras sem medição,
           dimensões de árvores/monumentos e calçadas.
         </p>
         <p>
-          <strong>Marcos refinados:</strong> Catedral, Palácio Cruz e Sousa e
-          Velha Figueira têm modelos originais orientados por referências reais.
-          Torres (~27 m), ornamentos, galhos, apoios e cercamento são
-          aproximações visuais. Footprints e âncoras OSM permanecem preservados.
+          <strong>Marcos refinados:</strong> Catedral, Palácio Cruz e Sousa
+          e Velha Figueira têm modelos originais orientados por referências
+          reais. Torres (~27 m), ornamentos, galhos, apoios e cercamento são
+          aproximações visuais. Footprints e âncoras OSM permanecem
+          preservados.
         </p>
         <p>
-          <strong>Artístico:</strong> fachadas, janelas, telhados, texturas e
-          mobiliário sem cadastro, mosaico de pavimento e iluminação solar fixa.
-          Não é reconstrução arquitetônica fiel nem clima real.
+          <strong>Artístico:</strong> fachadas, janelas, telhados, texturas
+          e mobiliário sem cadastro, mosaico de pavimento e iluminação solar
+          fixa. Não é reconstrução arquitetônica fiel nem clima real.
         </p>
         <p>
-          DEM público aproximado, sem precisão cadastral. Recorte temporário;
-          sem cidade inteira, missões, veículos ou multiplayer.
+          DEM público aproximado, sem precisão cadastral. Recorte
+          temporário; sem cidade inteira, missões, veículos ou multiplayer.
         </p>
         <p>
-          {data?.geography.features.length ?? 0} feições geográficas · snapshot{' '}
-          {data?.geography.capturedAt.slice(0, 10) ?? '…'}
+          {data?.geography.features.length ?? 0} feições geográficas ·
+          snapshot {data?.geography.capturedAt.slice(0, 10) ?? '…'}
         </p>
         <a href="/data/graphics-lab/LICENSE.txt">
           Fontes, atribuição e licenças dos dados
@@ -303,7 +354,9 @@ export function GraphicsLab() {
             <dt>LOD distante / transição / grupos</dt>
             <dd>
               <output aria-label="Estado da otimização">
-                {snapshot?.optimization.enabled ? 'Otimizado' : 'Referência'}
+                {snapshot?.optimization.enabled
+                  ? 'Otimizado'
+                  : 'Referência'}
               </output>{' '}
               /{' '}
               <output aria-label="Grupos em LOD distante">
@@ -391,8 +444,9 @@ export function GraphicsLab() {
             </dd>
           </dl>
           <p>
-            Meta inicial: 60 FPS no desktop, sem garantia. FPS é intervalo entre
-            frames; CPU render não mede tempo de GPU. Heap depende do navegador.
+            Meta inicial: 60 FPS no desktop, sem garantia. FPS é intervalo
+            entre frames; CPU render não mede tempo de GPU. Heap depende do
+            navegador.
           </p>
         </details>
       </details>

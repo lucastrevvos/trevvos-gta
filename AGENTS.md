@@ -13,7 +13,8 @@ explícito do mantenedor.
 - `/` preserva a prova de conceito MapLibre homologada (#1–#6). `/graphics-lab`
   usa Three.js independente, direção principal aprovada pelo PO no Playtest #006
   (14/14, nota gráfica 7/10). Preserve a referência MapLibre; essa aprovação não
-  autoriza removê-la nem expandir o recorte geográfico.
+  autoriza removê-la. A #34 autoriza somente o corredor delimitado Praça XV–Largo
+  da Alfândega–Mercado Público; não expandir a cidade por iniciativa própria.
 - Refinamento urbano preserva IDs/footprints/âncoras e separa alturas tagueadas
   de estimativas visuais. Fotografias de referência não viram assets/texturas sem
   licença. Geometria e texturas originais têm procedência/aviso próprio.
@@ -25,7 +26,9 @@ explícito do mantenedor.
   baixos (raízes/cercamento/apoios), sem ampliar arbitrariamente footprints.
 - `features/graphics-lab/`: geografia/validação, coordenadas métricas bidirecionais,
   geração do mundo, assets/materiais, física, input/player, câmera, loop e HUD.
-  Mantenha responsabilidades separadas e não construa engine/streaming antecipado.
+  Mantenha responsabilidades separadas. O streaming delimitado da #34 usa
+  `regionData`, `streaming`, `streamedWorld` e `regionResources`; não antecipar
+  uma engine genérica, backend ou streaming da cidade inteira.
 - Toda rua/footprint/ponto deve conservar origem geográfica e ID. Não invente
   cidade genérica. Diferencie na interface/documentação dados reais, estimativas e
   aparência artística. Assets substituíveis preservam âncora, unidades e orientação.
@@ -74,7 +77,33 @@ explícito do mantenedor.
   e presets/replay fixos. Registre CPU de submissão, GPU disponível/disjoint,
   candidatos, memória, carga e custos de draw calls, além de triângulos/FPS. Não
   rode captura, testes pesados e benchmark ao mesmo tempo. Veja o plano de regiões
-  em `docs/graphics-lab/optimization-32.md`; streaming não foi implementado.
+  em `docs/graphics-lab/optimization-32.md` e a implementação G6 em
+  `docs/graphics-lab/streaming-34.md`.
+- Regiões G6 têm 256 m, células visuais de 64 m e índices de 16 m. O catálogo
+  contém apenas metadados; não importar o source completo nem todas as regiões
+  no runtime. Fetch é assíncrono (2), construção incremental serializada (1),
+  residência máxima 6 e buffers/dados retidos estimados até 64 MiB.
+- Ative/desative leases regionais apenas em `commit()` antes da atualização física.
+  Nunca retire suporte do jogador. Regiões indisponíveis geram colisores de guarda
+  conservadores em todos os sweeps/slides; retry não teleporta nem altera o DEM.
+- Footprints completos/IDs canônicos entram nos halos físicos; colisores duplicados
+  por referência são deduplicados por ID. Só a região do centro da entidade desenha
+  prédios/árvores; pisos/ruas são recortados geometricamente na grade. Não derivar
+  física de LOD nem deslocar objetos para caberem em uma região.
+- A origem geográfica original é preservada. A projeção afim foi comparada com
+  ECEF/ENU no recorte; o catálogo rejeita expansão além de 1.500 m por eixo.
+  Reprojetar/revalidar antes de ir além. Grade DEM de 4 m é reamostragem de uma
+  fonte grosseira, não uma alegação de precisão de 4 m. Preserve amostras/halos.
+- Paleta/texturas são emprestadas às regiões; libere só buffers, instâncias e
+  materiais privados ao descarregar. O pool libera mapas ao encerrar a sessão.
+  Aborts/respostas tardias não podem reativar leases. Teste repetição/falha/retry,
+  fronteiras, integridade e descarte; não alegar ausência universal de leaks.
+- `python scripts/geography/prepare_regions.py --check` reproduz os arquivos
+  regionais a partir do source sanitizado versionado. Aquisição é explícita/offline,
+  não publicar XML com metadados de contribuidores nem pedir OSM em gameplay.
+- Percursos de homologação devem usar teclado/mouse e retornar sem reload/preset/
+  teleporte. Registre long tasks/carga de regiões além de médias/p95: streaming
+  ainda pode causar hitches de compilação inicial; não esconder esses eventos.
 - Ao alterar rig/clipes, rode `asset:human:check`, teste apoio dos pés em plano,
   blending, giro/blur/abort, fallback e descarte de Skeleton/bone texture. Decoders
   em `public/vendor/` são upstream sem edição, com avisos de licença.

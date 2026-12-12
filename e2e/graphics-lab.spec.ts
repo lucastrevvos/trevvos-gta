@@ -330,7 +330,9 @@ test('refinamento mantém poses comparativas reais, pontos acessíveis e um rend
   page.on('pageerror', (error) => errors.push(error.message))
   const report = []
   for (const [id, camera] of Object.entries(REFERENCE_VIEWS)) {
-    await page.goto(`/graphics-lab?view=${id}`)
+    // Exact historical capture comparisons use the preserved original dataset.
+    // The default streamed terrain uses the canonical 4m regional DEM lattice.
+    await page.goto(`/graphics-lab?view=${id}&streaming=off`)
     await expect(
       page.getByRole('status', { name: 'Estado do Graphics Lab' })
     ).toContainText('Cenário pronto', { timeout: 30_000 })
@@ -582,14 +584,14 @@ test('benchmark desktop comparável: sombras/perfis, FPS, geometrias e memória'
 test('falha de dados e GLB permite recuperação, sem duplicar instâncias', async ({
   page
 }) => {
-  await page.route('**/data/graphics-lab/praca-xv.json', (route) =>
+  await page.route('**/data/graphics-lab/regions/catalog.json', (route) =>
     route.fulfill({ status: 503, body: 'unavailable' })
   )
   await page.goto('/graphics-lab')
   await expect(page.getByRole('alert')).toContainText(
     'Não foi possível preparar'
   )
-  await page.unroute('**/data/graphics-lab/praca-xv.json')
+  await page.unroute('**/data/graphics-lab/regions/catalog.json')
   await page.route('**/models/human/casual-walker.glb', (route) =>
     route.fulfill({ status: 404, body: 'missing human' })
   )

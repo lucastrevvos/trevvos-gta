@@ -12,7 +12,9 @@ const sourceRoot = process.env.TREVVOS_BENCH_ROOT ?? process.cwd()
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
   args:
-    process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu'] : []
+    process.platform === 'win32'
+      ? ['--use-angle=d3d11', '--enable-gpu']
+      : []
 })
 const page = await browser.newPage({
   viewport: { width: 1280, height: 800 },
@@ -80,8 +82,20 @@ await page.addInitScript(() => {
 await page.route('**/src/features/graphics-lab/*.ts*', async (route) => {
   const response = await route.fetch()
   let body = await response.text()
+  if (
+    process.env.TREVVOS_BENCH_SNAP === '1' &&
+    route.request().url().includes('/worldRendering.ts')
+  )
+    body = body.replace(
+      /const alpha = -Math\.expm1\([^\n]+/,
+      'const alpha = 1;'
+    )
   if (route.request().url().includes('/session.ts')) {
     body = body
+      .replace(
+        /scene\.add\(world\.root\);?/,
+        (match) => `${match};globalThis.__labProbe.world = world;`
+      )
       .replace(
         /renderer\.outputColorSpace\s*=\s*SRGBColorSpace;?/,
         (match) => `${match};globalThis.__probeRenderer(renderer);`
@@ -146,7 +160,7 @@ const samples = []
 try {
   for (const scenario of cases) {
     await page.goto(
-      `${origin}/graphics-lab?view=${scenario.view}&optimization=${mode}&streaming=off`
+      `${origin}/graphics-lab?view=${scenario.view}&optimization=${mode}&streaming=${process.env.TREVVOS_BENCH_STREAMING ?? 'off'}`
     )
     await expect(
       page.getByRole('status', { name: 'Estado do Graphics Lab' })
@@ -155,7 +169,8 @@ try {
     await page
       .getByLabel('Qualidade gráfica')
       .selectOption(
-        process.env.TREVVOS_BENCH_PROFILE ?? (scenario.profile === 'ambient-only' ? 'low' : scenario.profile)
+        process.env.TREVVOS_BENCH_PROFILE ??
+          (scenario.profile === 'ambient-only' ? 'low' : scenario.profile)
       )
     if (scenario.profile === 'ambient-only')
       await page
@@ -187,9 +202,11 @@ try {
     }
     await frames(120)
     if (scenario.collision) await page.keyboard.down('Shift')
-    if (scenario.walk) await page.keyboard.down(scenario.collision ? 'w' : 'd')
+    if (scenario.walk)
+      await page.keyboard.down(scenario.collision ? 'w' : 'd')
     await frames(scenario.collision ? 480 : 180, true)
-    if (scenario.walk) await page.keyboard.up(scenario.collision ? 'w' : 'd')
+    if (scenario.walk)
+      await page.keyboard.up(scenario.collision ? 'w' : 'd')
     if (scenario.collision) await page.keyboard.up('Shift')
     const measurement = await page.evaluate(() => {
       const p = globalThis.__labProbe
@@ -205,7 +222,8 @@ try {
         }
       }
       const value = (name) =>
-        globalThis.document.querySelector(`[aria-label="${name}"]`)?.textContent
+        globalThis.document.querySelector(`[aria-label="${name}"]`)
+          ?.textContent
       const groups = p.world.root.children
         .map((object) => {
           let triangles = 0
@@ -251,7 +269,8 @@ try {
         gpuUnsupported: !p.gpuSupported,
         disjointSamples: p.disjoint,
         largestGroups: groups.slice(0, 8),
-        optimization: p.world.optimizationStats?.() ?? null
+        optimization: p.world.optimizationStats?.() ?? null,
+        streaming: p.world.streaming?.snapshot() ?? null
       }
     })
     const id = `${scenario.view}-${scenario.profile}${scenario.walk ? '-walk' : ''}${scenario.collision ? '-collision' : ''}`
@@ -294,9 +313,13 @@ try {
     `${output}/${label}-world.json`,
     JSON.stringify(
       {
-        commit: execFileSync('git', ['-C', sourceRoot, 'rev-parse', 'HEAD'], {
-          encoding: 'utf8'
-        }).trim(),
+        commit: execFileSync(
+          'git',
+          ['-C', sourceRoot, 'rev-parse', 'HEAD'],
+          {
+            encoding: 'utf8'
+          }
+        ).trim(),
         sourceHashes,
         sourceDirty: Boolean(
           execFileSync(
@@ -308,6 +331,7 @@ try {
         browser: browser.version(),
         origin,
         mode,
+        fadeAblation: process.env.TREVVOS_BENCH_SNAP === '1',
         method:
           'Vite observational route instrumentation, no app files changed; fixed 60Hz simulation 120 warm-up + 180 measured ticks, native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.',
         errors,

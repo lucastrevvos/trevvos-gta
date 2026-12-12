@@ -34,9 +34,13 @@ import { attachLabInput, type Orbit } from './input'
 import { createThirdPersonCamera } from './camera'
 import { createGameLoop, type FrameMetrics } from './gameLoop'
 import { referenceView } from './referenceViews'
+import { catalogData, loadCatalog } from './regionData'
+import { createStreamingWorld } from './streamedWorld'
+import type { StreamingSnapshot } from './streaming'
 
 export type GraphicsProfile = 'balanced' | 'low' | 'high'
 export interface LabSnapshot {
+  streaming?: StreamingSnapshot
   optimization: {
     enabled: boolean
     lodNodes: number
@@ -66,6 +70,7 @@ export interface LabSnapshot {
   }
 }
 export interface LabController {
+  retryRegions?: () => void
   focus: () => void
   profile: (value: GraphicsProfile) => void
   lighting: (enabled: boolean) => void
@@ -78,7 +83,10 @@ export interface LabCallbacks {
 }
 interface Dependencies {
   data: (signal: AbortSignal) => Promise<LabData>
-  avatar: (signal: AbortSignal, renderer: WebGLRenderer) => Promise<Object3D>
+  avatar: (
+    signal: AbortSignal,
+    renderer: WebGLRenderer
+  ) => Promise<Object3D>
   renderer: () => WebGLRenderer
 }
 export function mountGraphicsLab(
@@ -158,6 +166,8 @@ export function mountGraphicsLab(
   function fail() {
     if (disposed || failed) return
     failed = true
+    world?.streaming?.dispose()
+    abort.abort()
     loop?.dispose()
     input?.dispose()
     observer?.disconnect()
@@ -176,7 +186,14 @@ export function mountGraphicsLab(
     callbacks.status('loading')
     let avatar: Object3D | undefined
     try {
-      const data = await (dependencies?.data ?? loadLabData)(abort.signal)
+      const regional =
+        !dependencies?.data &&
+        new URLSearchParams(window.location.search).get('streaming') !==
+          'off'
+      const catalog = regional ? await loadCatalog(abort.signal) : undefined
+      const data = catalog
+        ? catalogData(catalog)
+        : await (dependencies?.data ?? loadLabData)(abort.signal)
       if (disposed) return
       callbacks.data(data)
       renderer = (
@@ -224,15 +241,29 @@ export function mountGraphicsLab(
       scene.add(sun, sun.target)
       const sky = new Sky()
       sky.scale.setScalar(10000)
-      sky.material.uniforms.sunPosition.value.copy(new Vector3(-70, 110, 50))
+      sky.material.uniforms.sunPosition.value.copy(
+        new Vector3(-70, 110, 50)
+      )
       sky.material.uniforms.turbidity.value = 5
       sky.material.uniforms.rayleigh.value = 1.5
       scene.add(sky)
-      world = createWorld(
-        data,
-        new URLSearchParams(window.location.search).get('optimization') !==
-          'off'
-      )
+      if (catalog)
+        world = await createStreamingWorld(
+          catalog,
+          abort.signal,
+          view,
+          callbacks.data,
+          new URLSearchParams(window.location.search).get(
+            'optimization'
+          ) !== 'off'
+        )
+      else
+        world = createWorld(
+          data,
+          new URLSearchParams(window.location.search).get(
+            'optimization'
+          ) !== 'off'
+        )
       scene.add(world.root)
       avatar = await (dependencies?.avatar ?? loadLabAvatar)(
         abort.signal,
@@ -265,6 +296,11 @@ export function mountGraphicsLab(
       )
       function update(delta: number) {
         if (!world || !input) return
+        world.streaming?.update(player, {
+          x: player.velocityX,
+          z: player.velocityZ
+        })
+        world.streaming?.commit()
         const physicsStart = performance.now()
         const queriesBefore = world.queryStats()
         updatePlayer(
@@ -279,7 +315,8 @@ export function mountGraphicsLab(
         )
         physicsTimes.push(performance.now() - physicsStart)
         const queriesAfter = world.queryStats()
-        collisionCandidates = queriesAfter.collisions - queriesBefore.collisions
+        collisionCandidates =
+          queriesAfter.collisions - queriesBefore.collisions
         surfaceCandidates = queriesAfter.surfaces - queriesBefore.surfaces
         if (physicsTimes.length > 120) physicsTimes.shift()
         visual?.update(player, delta)
@@ -298,6 +335,7 @@ export function mountGraphicsLab(
       if (disposed || failed) return
       loadMs = performance.now() - started
       callbacks.controller({
+        retryRegions: () => world?.streaming?.retry(),
         focus: () => renderer?.domElement.focus({ preventScroll: true }),
         profile: setProfile,
         lighting: setLighting
@@ -318,6 +356,7 @@ export function mountGraphicsLab(
           }
           const entity = nearestEntity(player, world.places)
           callbacks.snapshot({
+            streaming: world.streaming?.snapshot(),
             optimization: world.optimizationStats(),
             avatar: visual!.snapshot(),
             player: { ...player },
@@ -326,9 +365,15 @@ export function mountGraphicsLab(
             collisionName: player.collision
               ? player.collision.startsWith('art/')
                 ? 'mobiliário de composição'
-                : (data.geography.features.find(
-                    (f) => f.id === player.collision
-                  )?.tags.name ?? 'obstáculo OSM sem nome')
+                : player.collision.startsWith('stream/')
+                  ? 'região ainda indisponível — aguarde ou tente novamente'
+                  : (world.places.find(
+                      (place) => place.id === player.collision
+                    )?.name ??
+                    data.geography.features.find(
+                      (f) => f.id === player.collision
+                    )?.tags.name ??
+                    'obstáculo OSM sem nome')
               : null,
             metrics: {
               ...metrics,
@@ -374,8 +419,12 @@ export function mountGraphicsLab(
     visual?.dispose()
     observer?.disconnect()
     callbacks.controller(null)
+    world?.streaming?.dispose()
     renderer?.domElement.removeEventListener('webglcontextlost', lost)
-    disposeCharacter(scene, world ? Object.values(world.materials).flat() : [])
+    disposeCharacter(
+      scene,
+      world && !world.streaming ? Object.values(world.materials).flat() : []
+    )
     renderer?.dispose()
     renderer?.forceContextLoss()
     renderer?.domElement.remove()
