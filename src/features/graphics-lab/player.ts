@@ -1,5 +1,5 @@
 import type { Bounds, Point } from './geography'
-import { moveWithCollisions, slide, type Collider } from './physics'
+import { moveWithCollisions, slide, type ColliderSource } from './physics'
 
 export interface PlayerState {
   x: number
@@ -68,7 +68,7 @@ export function updatePlayer(
   input: PlayerInput,
   yaw: number,
   dt: number,
-  colliders: Collider[],
+  colliders: ColliderSource,
   bounds: Bounds,
   ground: (x: number, z: number) => number,
   gradient: (x: number, z: number) => Point = (x, z) =>

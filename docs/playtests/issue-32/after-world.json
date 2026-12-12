@@ -1,0 +1,866 @@
+{
+  "commit": "163b6165e0cf57eb23769723514722f40ba6f3a8",
+  "sourceHashes": {
+    "world.ts": "c52d18e0dcd5e41c8e9ff70b723aec952f818229ecb0a6cd6c86e6e788d79ec5",
+    "physics.ts": "ce875bab6c72de301f983b20b217989081904c37378d9a0437ad9e38cdaf6186",
+    "player.ts": "a56601631ae0ae49e8bc7fb66775f627765ef0631a4e2895a80b88fe1210571a",
+    "session.ts": "75797541ad6db2bfdb286c89d495c8405011fb133df5a351302b5b8b24218068",
+    "worldRendering.ts": "14dd2ffeed8a251b403ea7f973e0b57107671deb03d05108a60e3c1dd89c3ae8",
+    "spatialIndex.ts": "392acc41908c8d524d86c15950ba1b7fb6155c40ab6285c30fcd99a4f236958b"
+  },
+  "sourceDirty": true,
+  "browser": "160.0.8195.19",
+  "origin": "http://127.0.0.1:5173",
+  "mode": "on",
+  "method": "Vite observational route instrumentation, no app files changed; fixed 60Hz simulation 120 warm-up + 180 measured ticks, native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.",
+  "errors": [],
+  "assets": {
+    "public/models/human/casual-walker.glb": {
+      "bytes": 1789516,
+      "sha256": "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7"
+    },
+    "public/models/human/locomotion.json": {
+      "bytes": 79076,
+      "sha256": "75e3de8b6d1c56a850600c67da9ef178a5ca509f9c6e3b1fbd0918d1ef22e487"
+    },
+    "public/data/graphics-lab/praca-xv.json": {
+      "bytes": 197029,
+      "sha256": "013dbea33a7918928c2f1b7993d068c54415a8fbf9abe5069905d74391bb7396"
+    },
+    "public/data/graphics-lab/terrain.json": {
+      "bytes": 2350,
+      "sha256": "4f3e1984ed6242aed3429a8c00e4f0c131a9baf90879abe18d533451ff1079fd"
+    }
+  },
+  "samples": [
+    {
+      "view": "plaza",
+      "profile": "balanced",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.046",
+        "physicsP95Ms": "0.100",
+        "loadMs": "2772",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 0,
+          "y": 0.21790697673246207,
+          "z": 0,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            0,
+            3.2881346984829896,
+            5.260487191945321
+          ],
+          "quaternion": [
+            -0.17410813759359597,
+            0,
+            0,
+            0.9847265389049333
+          ]
+        },
+        "calls": 342,
+        "triangles": 292259,
+        "geometries": 274,
+        "textures": 15,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 14,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 3.2849999999006587,
+          "p95Ms": 4.5
+        },
+        "gpuTime": {
+          "samples": 180,
+          "meanMs": 8.222176500000005,
+          "p95Ms": 17.97363
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14076
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14040
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10740
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10668
+          },
+          {
+            "name": "way/138150580",
+            "triangles": 9088
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 135,
+          "far": 62,
+          "transitions": 0
+        }
+      }
+    },
+    {
+      "view": "cathedral",
+      "profile": "balanced",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.70",
+        "physicsMs": "0.048",
+        "physicsP95Ms": "0.100",
+        "loadMs": "1238",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": -5,
+          "y": 4.282937269962174,
+          "z": -65,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            -12.833269096274833,
+            5.432937269962174,
+            -58.78390031729336
+          ],
+          "quaternion": [
+            0,
+            -0.4349655341112303,
+            0,
+            0.900447102352677
+          ]
+        },
+        "calls": 293,
+        "triangles": 194562,
+        "geometries": 248,
+        "textures": 15,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 20,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 2.866111111475362,
+          "p95Ms": 3.9000000059604645
+        },
+        "gpuTime": {
+          "samples": 180,
+          "meanMs": 7.5183178888888875,
+          "p95Ms": 21.66868
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14076
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14040
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10740
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10668
+          },
+          {
+            "name": "way/138150580",
+            "triangles": 9088
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 135,
+          "far": 72,
+          "transitions": 0
+        }
+      }
+    },
+    {
+      "view": "palace",
+      "profile": "balanced",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.70",
+        "physicsMs": "0.038",
+        "physicsP95Ms": "0.100",
+        "loadMs": "1130",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 5,
+          "y": 2.0354632451048666,
+          "z": -36,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            10.810096679469435,
+            4.023448696127302,
+            -32.18679177606402
+          ],
+          "quaternion": [
+            -0.05276644941832662,
+            0.4741768507849746,
+            0.028484801014752533,
+            0.8783852412845841
+          ]
+        },
+        "calls": 312,
+        "triangles": 309281,
+        "geometries": 258,
+        "textures": 15,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 14,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 3.1688888889220026,
+          "p95Ms": 4.399999976158142
+        },
+        "gpuTime": {
+          "samples": 178,
+          "meanMs": 8.26699780898876,
+          "p95Ms": 21.11439
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14076
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14040
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10740
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10668
+          },
+          {
+            "name": "way/138150580",
+            "triangles": 9088
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 135,
+          "far": 69,
+          "transitions": 0
+        }
+      }
+    },
+    {
+      "view": "figueira",
+      "profile": "balanced",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.66",
+        "p95Ms": "16.70",
+        "physicsMs": "0.048",
+        "physicsP95Ms": "0.100",
+        "loadMs": "1311",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 6,
+          "y": 0.07334365249647135,
+          "z": 23,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            10.784359942094035,
+            2.269917012328245,
+            28.680192263205218
+          ],
+          "quaternion": [
+            -0.06570240224772822,
+            0.3420580508118419,
+            0.02398324899923133,
+            0.9370721893115396
+          ]
+        },
+        "calls": 403,
+        "triangles": 328954,
+        "geometries": 343,
+        "textures": 15,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 16,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 3.849999999668863,
+          "p95Ms": 5.699999988079071
+        },
+        "gpuTime": {
+          "samples": 181,
+          "meanMs": 8.905044088397789,
+          "p95Ms": 16.93979
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14076
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14040
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10740
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10668
+          },
+          {
+            "name": "way/138150580",
+            "triangles": 9088
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 135,
+          "far": 67,
+          "transitions": 0
+        }
+      }
+    },
+    {
+      "view": "plaza",
+      "profile": "low",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.035",
+        "physicsP95Ms": "0.100",
+        "loadMs": "1203",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 0,
+          "y": 0.21790697673246207,
+          "z": 0,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            0,
+            3.2881346984829896,
+            5.260487191945321
+          ],
+          "quaternion": [
+            -0.17410813759359597,
+            0,
+            0,
+            0.9847265389049333
+          ]
+        },
+        "calls": 242,
+        "triangles": 161490,
+        "geometries": 274,
+        "textures": 13,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 14,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 2.2772222232487467,
+          "p95Ms": 3.199999988079071
+        },
+        "gpuTime": {
+          "samples": 181,
+          "meanMs": 8.369748232044202,
+          "p95Ms": 20.80798
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14076
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14040
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10740
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10668
+          },
+          {
+            "name": "way/138150580",
+            "triangles": 9088
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 135,
+          "far": 81,
+          "transitions": 0
+        }
+      }
+    },
+    {
+      "view": "plaza",
+      "profile": "high",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.041",
+        "physicsP95Ms": "0.100",
+        "loadMs": "1168",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 0,
+          "y": 0.21790697673246207,
+          "z": 0,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            0,
+            3.2881346984829896,
+            5.260487191945321
+          ],
+          "quaternion": [
+            -0.17410813759359597,
+            0,
+            0,
+            0.9847265389049333
+          ]
+        },
+        "calls": 342,
+        "triangles": 292259,
+        "geometries": 274,
+        "textures": 15,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 14,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 3.3255555538667574,
+          "p95Ms": 4.5999999940395355
+        },
+        "gpuTime": {
+          "samples": 179,
+          "meanMs": 8.300240335195536,
+          "p95Ms": 19.71622
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14076
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14040
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10740
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10668
+          },
+          {
+            "name": "way/138150580",
+            "triangles": 9088
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 135,
+          "far": 62,
+          "transitions": 0
+        }
+      }
+    },
+    {
+      "view": "plaza",
+      "profile": "ambient-only",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.70",
+        "physicsMs": "0.037",
+        "physicsP95Ms": "0.100",
+        "loadMs": "1141",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 0,
+          "y": 0.21790697673246207,
+          "z": 0,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            0,
+            3.2881346984829896,
+            5.260487191945321
+          ],
+          "quaternion": [
+            -0.17410813759359597,
+            0,
+            0,
+            0.9847265389049333
+          ]
+        },
+        "calls": 242,
+        "triangles": 161490,
+        "geometries": 274,
+        "textures": 13,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 14,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 2.343333333565129,
+          "p95Ms": 3.0999999940395355
+        },
+        "gpuTime": {
+          "samples": 181,
+          "meanMs": 8.08361491712707,
+          "p95Ms": 18.63441
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14076
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14040
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10740
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10668
+          },
+          {
+            "name": "way/138150580",
+            "triangles": 9088
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 135,
+          "far": 81,
+          "transitions": 0
+        }
+      }
+    },
+    {
+      "view": "plaza",
+      "profile": "balanced",
+      "walk": true,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.067",
+        "physicsP95Ms": "0.100",
+        "loadMs": "1156",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 4.31621064520007,
+          "y": 0.3241970030417203,
+          "z": 0,
+          "distance": 4.318861308932985
+        },
+        "camera": {
+          "position": [
+            4.040685726927705,
+            3.3847671395792007,
+            5.260487191945321
+          ],
+          "quaternion": [
+            -0.17364005071691377,
+            -0.012891819000917942,
+            -0.0022732666707810842,
+            0.9847221770877908
+          ]
+        },
+        "calls": 344,
+        "triangles": 299490,
+        "geometries": 292,
+        "textures": 15,
+        "candidatesPerFrame": 0,
+        "surfaceCandidatesPerFrame": 14.438888888888888,
+        "cpuRender": {
+          "samples": 180,
+          "meanMs": 3.4811111125681133,
+          "p95Ms": 4.799999982118607
+        },
+        "gpuTime": {
+          "samples": 180,
+          "meanMs": 7.2509630000000005,
+          "p95Ms": 16.63598
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14076
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14040
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10740
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10668
+          },
+          {
+            "name": "way/138150580",
+            "triangles": 9088
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 135,
+          "far": 63,
+          "transitions": 0
+        }
+      }
+    },
+    {
+      "view": "figueira",
+      "profile": "balanced",
+      "walk": true,
+      "collision": true,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.70",
+        "physicsMs": "0.062",
+        "physicsP95Ms": "0.100",
+        "loadMs": "1185",
+        "heap": "139000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": -12.403855643369011,
+          "y": -0.2151116698227,
+          "z": 6.716738990445438,
+          "distance": 26.066455726806463
+        },
+        "camera": {
+          "position": [
+            -7.086713646924975,
+            1.971063640060247,
+            13.02945251346053
+          ],
+          "quaternion": [
+            -0.06198308855238326,
+            0.3421512390093915,
+            0.022625646277514014,
+            0.9373252938592719
+          ]
+        },
+        "calls": 380,
+        "triangles": 302971,
+        "geometries": 344,
+        "textures": 15,
+        "candidatesPerFrame": 1.6708333333333334,
+        "surfaceCandidatesPerFrame": 8.89375,
+        "cpuRender": {
+          "samples": 480,
+          "meanMs": 3.75,
+          "p95Ms": 5.5
+        },
+        "gpuTime": {
+          "samples": 481,
+          "meanMs": 8.48032696465697,
+          "p95Ms": 16.59505
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "way/150819853",
+            "triangles": 57087
+          },
+          {
+            "name": "way/307009939",
+            "triangles": 20320
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14076
+          },
+          {
+            "name": "Instâncias / célula -3,-3,false",
+            "triangles": 14040
+          },
+          {
+            "name": "way/694823365",
+            "triangles": 12376
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10740
+          },
+          {
+            "name": "Instâncias / célula -3,-2,false",
+            "triangles": 10668
+          },
+          {
+            "name": "way/138150580",
+            "triangles": 9088
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 135,
+          "far": 67,
+          "transitions": 2
+        }
+      }
+    }
+  ]
+}

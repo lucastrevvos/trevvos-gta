@@ -37,6 +37,12 @@ import { referenceView } from './referenceViews'
 
 export type GraphicsProfile = 'balanced' | 'low' | 'high'
 export interface LabSnapshot {
+  optimization: {
+    enabled: boolean
+    lodNodes: number
+    far: number
+    transitions: number
+  }
   avatar: VisualDiagnostics
   player: PlayerState
   geo: { longitude: number; latitude: number; altitude: number }
@@ -55,6 +61,8 @@ export interface LabSnapshot {
     physicsMs: number
     physicsP95Ms: number
     physicsSteps: number
+    collisionCandidates: number
+    surfaceCandidates: number
   }
 }
 export interface LabController {
@@ -106,6 +114,8 @@ export function mountGraphicsLab(
   const sun = new DirectionalLight('#fff0d1', 3.4)
   let sunlight = true
   const physicsTimes: number[] = []
+  let collisionCandidates = 0,
+    surfaceCandidates = 0
   function resize() {
     if (!renderer || disposed || failed) return
     width = container.clientWidth || window.innerWidth
@@ -218,7 +228,11 @@ export function mountGraphicsLab(
       sky.material.uniforms.turbidity.value = 5
       sky.material.uniforms.rayleigh.value = 1.5
       scene.add(sky)
-      world = createWorld(data)
+      world = createWorld(
+        data,
+        new URLSearchParams(window.location.search).get('optimization') !==
+          'off'
+      )
       scene.add(world.root)
       avatar = await (dependencies?.avatar ?? loadLabAvatar)(
         abort.signal,
@@ -252,20 +266,25 @@ export function mountGraphicsLab(
       function update(delta: number) {
         if (!world || !input) return
         const physicsStart = performance.now()
+        const queriesBefore = world.queryStats()
         updatePlayer(
           player,
           input.read(),
           orbit.yaw,
           delta,
-          world.colliders,
+          world.collisionSource,
           world.playable,
           world.surface,
           world.slope
         )
         physicsTimes.push(performance.now() - physicsStart)
+        const queriesAfter = world.queryStats()
+        collisionCandidates = queriesAfter.collisions - queriesBefore.collisions
+        surfaceCandidates = queriesAfter.surfaces - queriesBefore.surfaces
         if (physicsTimes.length > 120) physicsTimes.shift()
         visual?.update(player, delta)
         follow(player, orbit, delta)
+        world.updateVisuals(camera, height, profile, delta)
         sun.position.set(player.x - 70, player.y + 110, player.z + 50)
         sun.target.position.set(player.x, player.y, player.z)
       }
@@ -299,6 +318,7 @@ export function mountGraphicsLab(
           }
           const entity = nearestEntity(player, world.places)
           callbacks.snapshot({
+            optimization: world.optimizationStats(),
             avatar: visual!.snapshot(),
             player: { ...player },
             geo: data.coordinates.toGeo(player),
@@ -331,7 +351,9 @@ export function mountGraphicsLab(
                     Math.floor(physicsTimes.length * 0.95)
                   )
                 ] ?? 0,
-              physicsSteps: player.physicsSteps
+              physicsSteps: player.physicsSteps,
+              collisionCandidates,
+              surfaceCandidates
             }
           })
         },

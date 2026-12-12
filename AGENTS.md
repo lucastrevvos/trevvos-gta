@@ -60,6 +60,21 @@ explícito do mantenedor.
   hardware/backend/perfil e resolução. Snapshots React continuam limitados a 4 Hz.
   Rosto e clipes da #27 têm ressalvas do Playtest #008, registradas na #29; não
   apresentar a dívida artística como resolvida por melhorias físicas.
+- Índices estáticos devem preservar a ordem exaustiva, fronteiras inclusivas e
+  entradas originais, deduplicando só referências da mesma entrada entre células.
+  Reconsulte o volume varrido expandido pelo raio em cada slide; valide com TDD,
+  consultas aleatórias e estado completo no snapshot real. Nunca usar LOD visual
+  como geometria física nem modificar DEM para simplificar consultas.
+- Partições visuais usam bounds dos vértices/instâncias reais. Não desative um
+  caster só por estar fora da câmera principal. Preserve os três marcos e cores/
+  matrizes originais. Transições têm histerese e máscara estável no mundo, incluindo
+  profundidade; materiais de fade são privados, e níveis estáveis reutilizam fontes.
+  Materiais privados/depth invisíveis também entram no descarte do mundo.
+- Compare com o baseline homologado antes de otimizar, usando `benchmark-world.mjs`
+  e presets/replay fixos. Registre CPU de submissão, GPU disponível/disjoint,
+  candidatos, memória, carga e custos de draw calls, além de triângulos/FPS. Não
+  rode captura, testes pesados e benchmark ao mesmo tempo. Veja o plano de regiões
+  em `docs/graphics-lab/optimization-32.md`; streaming não foi implementado.
 - Ao alterar rig/clipes, rode `asset:human:check`, teste apoio dos pés em plano,
   blending, giro/blur/abort, fallback e descarte de Skeleton/bone texture. Decoders
   em `public/vendor/` são upstream sem edição, com avisos de licença.

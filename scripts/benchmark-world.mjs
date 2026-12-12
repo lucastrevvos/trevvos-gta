@@ -4,28 +4,56 @@ import { chromium, expect } from '@playwright/test'
 import { mkdir, writeFile, readFile, stat } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-const [origin = 'http://127.0.0.1:5176', label = 'before', mode = 'on'] = process.argv.slice(2)
+import { resolve } from 'node:path'
+const [origin = 'http://127.0.0.1:5176', label = 'before', mode = 'on'] =
+  process.argv.slice(2)
 const output = 'docs/playtests/issue-32'
+const sourceRoot = process.env.TREVVOS_BENCH_ROOT ?? process.cwd()
 await mkdir(output, { recursive: true })
-const browser = await chromium.launch({ args: process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu'] : [] })
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 })
+const browser = await chromium.launch({
+  args:
+    process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu'] : []
+})
+const page = await browser.newPage({
+  viewport: { width: 1280, height: 800 },
+  deviceScaleFactor: 1
+})
 const errors = []
-page.on('pageerror', e => errors.push(e.message))
+page.on('pageerror', (e) => errors.push(e.message))
+page.on('console', (message) => {
+  if (message.type() === 'error') errors.push(message.text())
+})
 await page.addInitScript(() => {
-  const p = globalThis.__labProbe = { controlled: false, stepping: false, candidates: 0, surfaces: 0, cpu: [], gpu: [], disjoint: 0 }
-  globalThis.__labCount = list => { p.surfaces += list.length; return list }
-  globalThis.__probeRenderer = renderer => {
+  const p = (globalThis.__labProbe = {
+    controlled: false,
+    stepping: false,
+    candidates: 0,
+    surfaces: 0,
+    cpu: [],
+    gpu: [],
+    disjoint: 0
+  })
+  globalThis.__labCount = (list) => {
+    p.surfaces += list.length
+    return list
+  }
+  globalThis.__probeRenderer = (renderer) => {
     p.renderer = renderer
-    const gl = renderer.getContext(), ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
+    const gl = renderer.getContext(),
+      ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
     p.gpuSupported = Boolean(ext)
-    const pending = [], render = renderer.render.bind(renderer)
+    const pending = [],
+      render = renderer.render.bind(renderer)
     renderer.render = (scene, camera) => {
       p.camera = camera
       if (ext && gl.getParameter(ext.GPU_DISJOINT_EXT)) {
         p.disjoint++
         for (const q of pending.splice(0)) gl.deleteQuery(q)
       }
-      while (pending.length && gl.getQueryParameter(pending[0], gl.QUERY_RESULT_AVAILABLE)) {
+      while (
+        pending.length &&
+        gl.getQueryParameter(pending[0], gl.QUERY_RESULT_AVAILABLE)
+      ) {
         const q = pending.shift()
         p.gpu.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6)
         gl.deleteQuery(q)
@@ -35,77 +63,261 @@ await page.addInitScript(() => {
       const start = performance.now()
       render(scene, camera)
       p.cpu.push(performance.now() - start)
-      if (query) { gl.endQuery(ext.TIME_ELAPSED_EXT); pending.push(query) }
+      if (query) {
+        gl.endQuery(ext.TIME_ELAPSED_EXT)
+        pending.push(query)
+      }
     }
-    renderer.domElement.addEventListener('webglcontextlost', () => { for (const q of pending.splice(0)) gl.deleteQuery(q) }, { once: true })
+    renderer.domElement.addEventListener(
+      'webglcontextlost',
+      () => {
+        for (const q of pending.splice(0)) gl.deleteQuery(q)
+      },
+      { once: true }
+    )
   }
 })
-await page.route('**/src/features/graphics-lab/*.ts*', async route => {
+await page.route('**/src/features/graphics-lab/*.ts*', async (route) => {
   const response = await route.fetch()
   let body = await response.text()
   if (route.request().url().includes('/session.ts')) {
-    body = body.replace(/renderer\.outputColorSpace\s*=\s*SRGBColorSpace;?/, match => `${match};globalThis.__probeRenderer(renderer);`)
-      .replace(/world = createWorld\(data\);?/, match => `${match};globalThis.__labProbe.world = world;`)
-      .replace(/const player = createPlayer\(world.surface\);?/, match => `${match};globalThis.__labProbe.player = player;`)
-      .replace(/function update\(delta\) \{/, match => `${match}if(globalThis.__labProbe.controlled&&!globalThis.__labProbe.stepping)return;`)
-      .replace('observer = new ResizeObserver(resize)', 'globalThis.__labProbe.step = (dt) => {globalThis.__labProbe.stepping=true;try{update(dt)}finally{globalThis.__labProbe.stepping=false}};observer = new ResizeObserver(resize)')
-      .replace(/callbacks.status\(["']ready["']\)/, "globalThis.__labProbe.controlled=true;callbacks.status('ready')")
+    body = body
+      .replace(
+        /renderer\.outputColorSpace\s*=\s*SRGBColorSpace;?/,
+        (match) => `${match};globalThis.__probeRenderer(renderer);`
+      )
+      .replace(
+        /world = createWorld\([^\n]+\);?/,
+        (match) => `${match};globalThis.__labProbe.world = world;`
+      )
+      .replace(
+        /const player = createPlayer\(world.surface\);?/,
+        (match) => `${match};globalThis.__labProbe.player = player;`
+      )
+      .replace(
+        /function update\(delta\) \{/,
+        (match) =>
+          `${match}if(globalThis.__labProbe.controlled&&!globalThis.__labProbe.stepping)return;`
+      )
+      .replace(
+        'observer = new ResizeObserver(resize)',
+        'globalThis.__labProbe.step = (dt) => {globalThis.__labProbe.stepping=true;try{update(dt)}finally{globalThis.__labProbe.stepping=false}};observer = new ResizeObserver(resize)'
+      )
+      .replace(
+        /callbacks.status\(["']ready["']\)/,
+        "globalThis.__labProbe.controlled=true;callbacks.status('ready')"
+      )
   }
-  if (route.request().url().includes('/physics.ts')) body = body.replace(/for \(const collider of (colliders|candidates)\) \{/g, match => `${match}globalThis.__labProbe.candidates++;`)
-  if (route.request().url().includes('/world.ts')) body = body.replace(/of (areas|surfaces|areaCandidates|surfaceCandidates)\)/g, 'of globalThis.__labCount($1))')
+  if (route.request().url().includes('/physics.ts'))
+    body = body.replace(
+      /for \(const collider of (colliders|candidates)\) \{/g,
+      (match) => `${match}globalThis.__labProbe.candidates++;`
+    )
+  if (route.request().url().includes('/world.ts'))
+    body = body.replace(
+      /of (areas|surfaces|areaCandidates|surfaceCandidates)\)/g,
+      'of globalThis.__labCount($1))'
+    )
   await route.fulfill({ response, body })
 })
 const cases = [
-  ...['plaza', 'cathedral', 'palace', 'figueira'].map(view => ({ view, profile: 'balanced', walk: false })),
-  ...['low', 'high', 'ambient-only'].map(profile => ({ view: 'plaza', profile, walk: false })),
-  { view: 'plaza', profile: 'balanced', walk: true }
-]
+  ...['plaza', 'cathedral', 'palace', 'figueira'].map((view) => ({
+    view,
+    profile: 'balanced',
+    walk: false
+  })),
+  ...['low', 'high', 'ambient-only'].map((profile) => ({
+    view: 'plaza',
+    profile,
+    walk: false
+  })),
+  { view: 'plaza', profile: 'balanced', walk: true },
+  { view: 'figueira', profile: 'balanced', walk: true, collision: true }
+].filter((scenario) =>
+  process.env.TREVVOS_BENCH_ONLY === 'collision'
+    ? scenario.collision
+    : process.env.TREVVOS_BENCH_ONLY === 'plaza'
+      ? scenario.view === 'plaza' &&
+        scenario.profile === 'balanced' &&
+        !scenario.walk
+      : true
+)
 const samples = []
 try {
   for (const scenario of cases) {
-    await page.goto(`${origin}/graphics-lab?view=${scenario.view}&optimization=${mode}`)
-    await expect(page.getByRole('status', { name: 'Estado do Graphics Lab' })).toContainText('Cenário pronto', { timeout: 30000 })
+    await page.goto(
+      `${origin}/graphics-lab?view=${scenario.view}&optimization=${mode}`
+    )
+    await expect(
+      page.getByRole('status', { name: 'Estado do Graphics Lab' })
+    ).toContainText('Cenário pronto', { timeout: 30000 })
     await page.locator('.lab-settings>summary').click()
-    await page.getByLabel('Qualidade gráfica').selectOption(scenario.profile === 'ambient-only' ? 'low' : scenario.profile)
-    if (scenario.profile === 'ambient-only') await page.getByRole('checkbox', { name: 'Luz solar de estudo' }).uncheck()
+    await page
+      .getByLabel('Qualidade gráfica')
+      .selectOption(
+        scenario.profile === 'ambient-only' ? 'low' : scenario.profile
+      )
+    if (scenario.profile === 'ambient-only')
+      await page
+        .getByRole('checkbox', { name: 'Luz solar de estudo' })
+        .uncheck()
     await page.locator('.lab-settings>summary').click()
     await page.getByRole('button', { name: 'Explorar cenário' }).click()
     async function frames(count, reset = false) {
-      await page.evaluate(async ({ count, reset }) => {
-        const p = globalThis.__labProbe
-        if (!p.step || !p.renderer || !p.controlled) throw new Error('Vite probe anchors did not match')
-        if (reset) { p.cpu = []; p.gpu = []; p.candidates = 0; p.surfaces = 0; p.disjoint = 0 }
-        for (let i = 0; i < count; i++) {
-          await new Promise(requestAnimationFrame)
-          p.step(1 / 60)
-        }
-      }, { count, reset })
+      await page.evaluate(
+        async ({ count, reset }) => {
+          const p = globalThis.__labProbe
+          if (!p.step || !p.renderer || !p.controlled)
+            throw new Error('Vite probe anchors did not match')
+          if (reset) {
+            p.measuredFrames = count
+            p.cpu = []
+            p.gpu = []
+            p.candidates = 0
+            p.surfaces = 0
+            p.disjoint = 0
+          }
+          for (let i = 0; i < count; i++) {
+            await new Promise(globalThis.requestAnimationFrame)
+            p.step(1 / 60)
+          }
+        },
+        { count, reset }
+      )
     }
     await frames(120)
-    if (scenario.walk) await page.keyboard.down('d')
-    await frames(180, true)
-    if (scenario.walk) await page.keyboard.up('d')
+    if (scenario.collision) await page.keyboard.down('Shift')
+    if (scenario.walk) await page.keyboard.down(scenario.collision ? 'w' : 'd')
+    await frames(scenario.collision ? 480 : 180, true)
+    if (scenario.walk) await page.keyboard.up(scenario.collision ? 'w' : 'd')
+    if (scenario.collision) await page.keyboard.up('Shift')
     const measurement = await page.evaluate(() => {
       const p = globalThis.__labProbe
-      const stats = values => {
-        const sorted = values.slice().sort((a,b) => a-b)
-        return { samples: sorted.length, meanMs: values.reduce((a,b)=>a+b,0)/(values.length||1), p95Ms: sorted[Math.min(sorted.length-1,Math.floor(sorted.length*.95))] ?? null }
+      const stats = (values) => {
+        const sorted = values.slice().sort((a, b) => a - b)
+        return {
+          samples: sorted.length,
+          meanMs: values.reduce((a, b) => a + b, 0) / (values.length || 1),
+          p95Ms:
+            sorted[
+              Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))
+            ] ?? null
+        }
       }
-      const value = name => globalThis.document.querySelector(`[aria-label="${name}"]`)?.textContent
-      const groups = p.world.root.children.map(object => {
-        let triangles = 0
-        object.traverse(child => { if (child.geometry) triangles += ((child.geometry.index?.count ?? child.geometry.attributes.position?.count ?? 0)/3)*(child.isInstancedMesh ? child.count : 1) })
-        return { name: object.name || object.type, triangles }
-      }).sort((a,b)=>b.triangles-a.triangles)
-      return { fps: value('FPS do Lab'), frameMs: value('Frame time do Lab'), p95Ms: value('P95 do Lab'), physicsMs: value('CPU física média'), physicsP95Ms: value('CPU física p95'), loadMs: value('Carga inicial do Lab'), heap: value('Heap do Lab'), gpu: value('GPU do Lab'), position: { x: p.player.x, y: p.player.y, z: p.player.z, distance: p.player.distance }, camera: { position: p.camera.position.toArray(), quaternion: p.camera.quaternion.toArray() }, calls: p.renderer.info.render.calls, triangles: p.renderer.info.render.triangles, geometries: p.renderer.info.memory.geometries, textures: p.renderer.info.memory.textures, candidatesPerFrame: p.candidates/180, surfaceCandidatesPerFrame: p.surfaces/180, cpuRender: stats(p.cpu), gpuTime: p.gpuSupported ? stats(p.gpu) : null, gpuUnsupported: !p.gpuSupported, disjointSamples: p.disjoint, largestGroups: groups.slice(0,8), optimization: p.world.optimizationStats?.() ?? null }
+      const value = (name) =>
+        globalThis.document.querySelector(`[aria-label="${name}"]`)?.textContent
+      const groups = p.world.root.children
+        .map((object) => {
+          let triangles = 0
+          object.traverse((child) => {
+            if (child.geometry)
+              triangles +=
+                ((child.geometry.index?.count ??
+                  child.geometry.attributes.position?.count ??
+                  0) /
+                  3) *
+                (child.isInstancedMesh ? child.count : 1)
+          })
+          return { name: object.name || object.type, triangles }
+        })
+        .sort((a, b) => b.triangles - a.triangles)
+      return {
+        fps: value('FPS do Lab'),
+        frameMs: value('Frame time do Lab'),
+        p95Ms: value('P95 do Lab'),
+        physicsMs: value('CPU física média'),
+        physicsP95Ms: value('CPU física p95'),
+        loadMs: value('Carga inicial do Lab'),
+        heap: value('Heap do Lab'),
+        gpu: value('GPU do Lab'),
+        position: {
+          x: p.player.x,
+          y: p.player.y,
+          z: p.player.z,
+          distance: p.player.distance
+        },
+        camera: {
+          position: p.camera.position.toArray(),
+          quaternion: p.camera.quaternion.toArray()
+        },
+        calls: p.renderer.info.render.calls,
+        triangles: p.renderer.info.render.triangles,
+        geometries: p.renderer.info.memory.geometries,
+        textures: p.renderer.info.memory.textures,
+        candidatesPerFrame: p.candidates / p.measuredFrames,
+        surfaceCandidatesPerFrame: p.surfaces / p.measuredFrames,
+        cpuRender: stats(p.cpu),
+        gpuTime: p.gpuSupported ? stats(p.gpu) : null,
+        gpuUnsupported: !p.gpuSupported,
+        disjointSamples: p.disjoint,
+        largestGroups: groups.slice(0, 8),
+        optimization: p.world.optimizationStats?.() ?? null
+      }
     })
-    const id = `${scenario.view}-${scenario.profile}${scenario.walk ? '-walk' : ''}`
+    const id = `${scenario.view}-${scenario.profile}${scenario.walk ? '-walk' : ''}${scenario.collision ? '-collision' : ''}`
     await page.screenshot({ path: `${output}/${label}-${id}.png` })
     samples.push({ ...scenario, measurement })
-    console.log(`${label} ${id}: ${measurement.calls} calls / ${measurement.triangles} triangles; physics ${measurement.physicsMs}ms; GPU ${JSON.stringify(measurement.gpuTime)}`)
+    console.log(
+      `${label} ${id}: ${measurement.calls} calls / ${measurement.triangles} triangles; physics ${measurement.physicsMs}ms; GPU ${JSON.stringify(measurement.gpuTime)}`
+    )
   }
   expect(errors).toEqual([])
   const assets = {}
-  for (const file of ['public/models/human/casual-walker.glb', 'public/models/human/locomotion.json', 'public/data/graphics-lab/praca-xv.json', 'public/data/graphics-lab/terrain.json']) assets[file] = { bytes: (await stat(file)).size, sha256: createHash('sha256').update(await readFile(file)).digest('hex') }
-  await writeFile(`${output}/${label}-world.json`, JSON.stringify({ commit: execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(), browser: browser.version(), origin, mode, method: 'Vite observational route instrumentation, no app files changed; fixed 60Hz simulation 120 warm-up + 180 measured ticks, native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.', errors, assets, samples }, null, 2)+'\n')
-} finally { await browser.close() }
+  for (const file of [
+    'public/models/human/casual-walker.glb',
+    'public/models/human/locomotion.json',
+    'public/data/graphics-lab/praca-xv.json',
+    'public/data/graphics-lab/terrain.json'
+  ])
+    assets[file] = {
+      bytes: (await stat(file)).size,
+      sha256: createHash('sha256')
+        .update(await readFile(file))
+        .digest('hex')
+    }
+  const sourceHashes = {}
+  for (const file of [
+    'world.ts',
+    'physics.ts',
+    'player.ts',
+    'session.ts',
+    'worldRendering.ts',
+    'spatialIndex.ts'
+  ]) {
+    const bytes = await readFile(
+      resolve(sourceRoot, 'src/features/graphics-lab', file)
+    ).catch(() => null)
+    if (bytes)
+      sourceHashes[file] = createHash('sha256').update(bytes).digest('hex')
+  }
+  await writeFile(
+    `${output}/${label}-world.json`,
+    JSON.stringify(
+      {
+        commit: execFileSync('git', ['-C', sourceRoot, 'rev-parse', 'HEAD'], {
+          encoding: 'utf8'
+        }).trim(),
+        sourceHashes,
+        sourceDirty: Boolean(
+          execFileSync(
+            'git',
+            ['-C', sourceRoot, 'status', '--porcelain', '--', 'src'],
+            { encoding: 'utf8' }
+          ).trim()
+        ),
+        browser: browser.version(),
+        origin,
+        mode,
+        method:
+          'Vite observational route instrumentation, no app files changed; fixed 60Hz simulation 120 warm-up + 180 measured ticks, native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.',
+        errors,
+        assets,
+        samples
+      },
+      null,
+      2
+    ) + '\n'
+  )
+} finally {
+  await browser.close()
+}

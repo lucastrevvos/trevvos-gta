@@ -1,0 +1,128 @@
+{
+  "browser": "160.0.8195.19",
+  "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": "1280x800 DPR1, actual Chromium application, Vite/StrictMode; video 960x600 25fps; NOT a performance measurement",
+  "events": [
+    {
+      "seconds": 5.617,
+      "event": "optimized / near plaza",
+      "position": "0.00 / 0.22 / 0.00",
+      "speed": "0.000",
+      "mode": "Otimizado",
+      "far": "62",
+      "transitions": "0",
+      "candidates": "0",
+      "surfaces": "12",
+      "ground": "Apoiado"
+    },
+    {
+      "seconds": 9.843,
+      "event": "running / local queries / LOD while moving",
+      "position": "14.62 / 0.69 / 0.00",
+      "speed": "4.500",
+      "mode": "Otimizado",
+      "far": "63",
+      "transitions": "1",
+      "candidates": "0",
+      "surfaces": "4",
+      "ground": "Apoiado"
+    },
+    {
+      "seconds": 13.88,
+      "event": "orbit / silhouettes and local shadows",
+      "position": "17.48 / 0.79 / 0.00",
+      "speed": "0.000",
+      "mode": "Otimizado",
+      "far": "68",
+      "transitions": "0",
+      "candidates": "0",
+      "surfaces": "4",
+      "ground": "Apoiado"
+    },
+    {
+      "seconds": 20.265,
+      "event": "near palace retains original architecture",
+      "position": "5.00 / 2.04 / -36.00",
+      "speed": "0.000",
+      "mode": "Otimizado",
+      "far": "69",
+      "transitions": "0",
+      "candidates": "0",
+      "surfaces": "8",
+      "ground": "Apoiado"
+    },
+    {
+      "seconds": 22.797,
+      "event": "low profile / same geography",
+      "position": "5.00 / 2.04 / -36.00",
+      "speed": "0.000",
+      "mode": "Otimizado",
+      "far": "69",
+      "transitions": "13",
+      "candidates": "0",
+      "surfaces": "0",
+      "ground": "Apoiado"
+    },
+    {
+      "seconds": 26.52,
+      "event": "reference mode / full geometry and exhaustive queries",
+      "position": "5.00 / 2.04 / -36.00",
+      "speed": "0.000",
+      "mode": "Referência",
+      "far": "0",
+      "transitions": "0",
+      "candidates": "0",
+      "surfaces": "2790",
+      "ground": "Apoiado"
+    },
+    {
+      "seconds": 33.079,
+      "event": "near cathedral / preserved silhouette",
+      "position": "-5.00 / 4.28 / -65.00",
+      "speed": "0.000",
+      "mode": "Otimizado",
+      "far": "72",
+      "transitions": "0",
+      "candidates": "0",
+      "surfaces": "12",
+      "ground": "Apoiado"
+    },
+    {
+      "seconds": 39.562,
+      "event": "protected figueira foliage and branches",
+      "position": "6.00 / 0.07 / 23.00",
+      "speed": "0.000",
+      "mode": "Otimizado",
+      "far": "67",
+      "transitions": "0",
+      "candidates": "0",
+      "surfaces": "6",
+      "ground": "Apoiado"
+    },
+    {
+      "seconds": 43.995,
+      "event": "collision independent of visual LOD",
+      "position": "-4.55 / -0.18 / 11.33",
+      "speed": "0.765",
+      "mode": "Otimizado",
+      "far": "67",
+      "transitions": "0",
+      "candidates": "4",
+      "surfaces": "4",
+      "ground": "Apoiado"
+    },
+    {
+      "seconds": 46.844,
+      "event": "recovered / stable ground",
+      "position": "-2.57 / -0.11 / 11.41",
+      "speed": "0.000",
+      "mode": "Otimizado",
+      "far": "67",
+      "transitions": "0",
+      "candidates": "0",
+      "surfaces": "4",
+      "ground": "Apoiado"
+    }
+  ],
+  "errors": []
+}

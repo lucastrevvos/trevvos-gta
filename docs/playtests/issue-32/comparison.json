@@ -1,0 +1,131 @@
+{
+  "note": "Same fixed replay/cameras, tolerance 1e-9; RGB MAE central architectural ROI x240 y160 w800 h320, scale 0..255. Images are unedited. Supporting evidence, not architectural/visual acceptance. PNG decoder supplied by installed Playwright; no additional dependency.",
+  "rows": [
+    {
+      "view": "plaza",
+      "profile": "balanced",
+      "walk": false,
+      "collision": false,
+      "positionEqual": true,
+      "cameraEqual": true,
+      "nearPixels": null,
+      "triangleReduction": 0.4985699604187005,
+      "gpuReduction": 0.2536143936584544,
+      "cpuRenderBefore": 3.1633333332008786,
+      "cpuRenderAfter": 3.2849999999006587
+    },
+    {
+      "view": "cathedral",
+      "profile": "balanced",
+      "walk": false,
+      "collision": false,
+      "positionEqual": true,
+      "cameraEqual": true,
+      "nearPixels": {
+        "meanAbsoluteRgbError": 0.0000013020833333333333,
+        "changedOver3Percent": 0
+      },
+      "triangleReduction": 0.6237308589353332,
+      "gpuReduction": 0.1727183303999712,
+      "cpuRenderBefore": 2.7488888887895477,
+      "cpuRenderAfter": 2.866111111475362
+    },
+    {
+      "view": "palace",
+      "profile": "balanced",
+      "walk": false,
+      "collision": false,
+      "positionEqual": true,
+      "cameraEqual": true,
+      "nearPixels": {
+        "meanAbsoluteRgbError": 0.02717578125,
+        "changedOver3Percent": 0.065234375
+      },
+      "triangleReduction": 0.47951856295889916,
+      "gpuReduction": 0.15181572540673605,
+      "cpuRenderBefore": 3.093888890743256,
+      "cpuRenderAfter": 3.1688888889220026
+    },
+    {
+      "view": "figueira",
+      "profile": "balanced",
+      "walk": false,
+      "collision": false,
+      "positionEqual": true,
+      "cameraEqual": true,
+      "nearPixels": {
+        "meanAbsoluteRgbError": 0.0443203125,
+        "changedOver3Percent": 0.18671875
+      },
+      "triangleReduction": 0.469407637404734,
+      "gpuReduction": 0.25923688623416175,
+      "cpuRenderBefore": 5.062222222321563,
+      "cpuRenderAfter": 3.849999999668863
+    },
+    {
+      "view": "plaza",
+      "profile": "low",
+      "walk": false,
+      "collision": false,
+      "positionEqual": true,
+      "cameraEqual": true,
+      "nearPixels": null,
+      "triangleReduction": 0.6236418806486346,
+      "gpuReduction": 0.1259538770950689,
+      "cpuRenderBefore": 2.151666666732894,
+      "cpuRenderAfter": 2.2772222232487467
+    },
+    {
+      "view": "plaza",
+      "profile": "high",
+      "walk": false,
+      "collision": false,
+      "positionEqual": true,
+      "cameraEqual": true,
+      "nearPixels": null,
+      "triangleReduction": 0.4985699604187005,
+      "gpuReduction": 0.219215753975614,
+      "cpuRenderBefore": 3.5161111109786565,
+      "cpuRenderAfter": 3.3255555538667574
+    },
+    {
+      "view": "plaza",
+      "profile": "ambient-only",
+      "walk": false,
+      "collision": false,
+      "positionEqual": true,
+      "cameraEqual": true,
+      "nearPixels": null,
+      "triangleReduction": 0.6236418806486346,
+      "gpuReduction": 0.09118788374988251,
+      "cpuRenderBefore": 2.039444444411331,
+      "cpuRenderAfter": 2.343333333565129
+    },
+    {
+      "view": "plaza",
+      "profile": "balanced",
+      "walk": true,
+      "collision": false,
+      "positionEqual": true,
+      "cameraEqual": true,
+      "nearPixels": null,
+      "triangleReduction": 0.49205837707656697,
+      "gpuReduction": 0.21252129032482248,
+      "cpuRenderBefore": 3.7177777792016666,
+      "cpuRenderAfter": 3.4811111125681133
+    },
+    {
+      "view": "figueira",
+      "profile": "balanced",
+      "walk": true,
+      "collision": true,
+      "positionEqual": true,
+      "cameraEqual": true,
+      "nearPixels": null,
+      "triangleReduction": 0.489678904877486,
+      "gpuReduction": -0.4548244818346687,
+      "cpuRenderBefore": 5.4245322250650725,
+      "cpuRenderAfter": 3.75
+    }
+  ]
+}

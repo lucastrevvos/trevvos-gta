@@ -30,6 +30,107 @@ async function enter(page: Page, path = '/graphics-lab') {
   await expect(page.getByLabel('FPS do Lab')).not.toHaveText('…')
 }
 
+test('otimização reduz trabalho gráfico/candidatos e referência preserva perfil, avatar e coordenadas', async ({
+  page
+}, testInfo) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error' && message.text().includes('THREE'))
+      errors.push(message.text())
+  })
+  const rows = []
+  for (const mode of ['on', 'off']) {
+    await enter(page, `/graphics-lab?optimization=${mode}`)
+    await page.waitForTimeout(1600)
+    const spawn = await position(page)
+    await page.keyboard.down('d')
+    await page.waitForTimeout(1400)
+    rows.push({
+      mode,
+      spawn,
+      triangles: Number(
+        await page.getByLabel('Triângulos do Lab').textContent()
+      ),
+      candidates: Number(
+        await page.getByLabel('Colisores consultados').textContent()
+      ),
+      surfaces: Number(
+        await page.getByLabel('Superfícies consultadas').textContent()
+      )
+    })
+    await page.keyboard.up('d')
+    await page.screenshot({
+      path: testInfo.outputPath(`optimization-${mode}.png`)
+    })
+  }
+  expect(rows[0].spawn).toEqual(rows[1].spawn)
+  expect(rows[0].triangles).toBeLessThan(rows[1].triangles * 0.8)
+  expect(rows[0].candidates).toBeLessThan(rows[1].candidates * 0.2)
+  expect(rows[0].surfaces).toBeLessThan(rows[1].surfaces * 0.2)
+  await page.locator('.lab-settings>summary').click()
+  await page.getByLabel('Personagem de comparação').selectOption('original')
+  await expect(
+    page.getByLabel('Visual do personagem', { exact: true })
+  ).toContainText('Personagem original')
+  await page.locator('.lab-settings>summary').click()
+  await page.getByLabel('Ponto de observação').selectOption('palace')
+  await expect(page).toHaveURL(/optimization=off/)
+  await expect(page).toHaveURL(/avatar=original/)
+  await expect(
+    page.getByLabel('Visual do personagem', { exact: true })
+  ).toContainText('Personagem original')
+  await page.locator('.lab-settings>summary').click()
+  await page.getByLabel('Modo de comparação gráfica').selectOption('on')
+  await expect(page.getByLabel('Estado da otimização')).toHaveText('Otimizado')
+  await expect(page.locator('canvas')).toHaveCount(1)
+  expect(errors).toEqual([])
+  await writeFile(
+    testInfo.outputPath('optimization.json'),
+    JSON.stringify(rows, null, 2)
+  )
+})
+
+test('LOD/culling mantêm marcos, contato e recursos ao orbitar, alternar perfis e retornar à rota', async ({
+  page
+}, testInfo) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  for (const view of ['cathedral', 'palace', 'figueira']) {
+    await enter(page, `/graphics-lab?view=${view}`)
+    await page.waitForTimeout(1500)
+    expect(
+      Number(await page.getByLabel('Grupos LOD').textContent())
+    ).toBeGreaterThan(0)
+    await page.screenshot({ path: testInfo.outputPath(`lod-near-${view}.png`) })
+    await page.mouse.move(700, 430)
+    await page.mouse.down()
+    await page.mouse.move(1050, 440, { steps: 30 })
+    await page.mouse.up()
+    await page.waitForTimeout(900)
+    await expect(page.getByLabel('Contato com o solo')).toHaveText('Apoiado')
+    await page.locator('.lab-settings>summary').click()
+    for (const profile of ['low', 'high', 'balanced'])
+      await page.getByLabel('Qualidade gráfica').selectOption(profile)
+    await page.locator('.lab-settings>summary').click()
+    await expect(page.locator('canvas')).toHaveCount(1)
+  }
+  await page.getByRole('link', { name: 'Comparar com MapLibre' }).click()
+  await expect(page.getByRole('status', { name: 'Estado do mapa' })).toHaveText(
+    'Mapa carregado',
+    { timeout: 30000 }
+  )
+  // Exercise keyboard navigation too; the existing map-status overlay can
+  // overlap this link during the MapLibre loading transition.
+  await page.getByRole('link', { name: 'Abrir Graphics Lab →' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(
+    page.getByRole('status', { name: 'Estado do Graphics Lab' })
+  ).toContainText('Cenário pronto')
+  await expect(page.locator('canvas')).toHaveCount(1)
+  expect(errors).toEqual([])
+})
+
 test('física: aceleração, frenagem, reversão e contato real alimentam animação e HUD', async ({
   page
 }, testInfo) => {
