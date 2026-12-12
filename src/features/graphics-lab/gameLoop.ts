@@ -27,7 +27,9 @@ export function createGameLoop(
     }
     let cpuRenderMs: number
     try {
-      update(Math.min(0.05, Math.max(0, dt)))
+      // The controller owns bounded catch-up/suspension handling. Passing the
+      // elapsed interval preserves walking speed at 10 FPS instead of slowing time.
+      update(Math.max(0, dt))
       const start = performance.now()
       render()
       cpuRenderMs = performance.now() - start

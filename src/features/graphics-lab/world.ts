@@ -835,6 +835,14 @@ export function createWorld(data: LabData) {
     landmarkRoots,
     places,
     playable,
+    // DEM gradient excludes the separate, artistic paving offsets (9–18 cm).
+    // Neither the DEM nor its vertical exaggeration is changed by locomotion.
+    slope(x: number, z: number) {
+      return {
+        x: (data.ground(x + 0.25, z) - data.ground(x - 0.25, z)) / 0.5,
+        z: (data.ground(x, z + 0.25) - data.ground(x, z - 0.25)) / 0.5
+      }
+    },
     replaceBuildingVisual(id: string, model: Object3D) {
       const anchor = entityRoots.get(id)
       if (!anchor) return false

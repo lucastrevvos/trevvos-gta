@@ -26,6 +26,14 @@ O GLB original continua disponível como fallback e na prova MapLibre.
 Veja [fontes e arquitetura](docs/graphics-lab/character-27.md) e
 [comparações, vídeo e benchmarks](docs/playtests/issue-27.md).
 
+O Playtest #008 aceitou a #27 com ressalvas (13/14, nota 7/10); rosto e caminhada
+seguem como dívida na #29. A [issue #30](https://github.com/lucastrevvos/trevvos-gta/issues/30)
+adiciona aceleração/frenagem, inércia, colisão contínua com deslizamento, contato
+com rampas/meios-fios e gravidade em quedas. Soltar uma tecla freia gradualmente;
+Esc/perda de foco interrompem imediatamente. Velocidades máximas continuam em
+1,5/4,5 m/s. Veja [parâmetros e decisão cinemática versus Rapier](docs/graphics-lab/locomotion-30.md)
+e [roteiro, vídeo real e desempenho](docs/playtests/issue-30.md).
+
 Depois de `npm ci` e `npm run dev`, abra <http://127.0.0.1:5173/graphics-lab>.
 Na página principal, **Abrir Graphics Lab** oferece o mesmo acesso. O link
 **Comparar com MapLibre** retorna à prova de conceito em `/`.
@@ -35,6 +43,8 @@ Na página principal, **Abrir Graphics Lab** oferece o mesmo acesso. O link
 - Colisões usam footprints e obstáculos; o solo vem do DEM e pavimentação aproximada.
 - **Laboratório e fontes** permite escolher qualidade, estudar iluminação e consultar
   FPS, frame time, draw calls, triângulos, carga, memória disponível e coordenadas.
+  O diagnóstico também mostra custo CPU da física, apoio, inclinação e distância
+  efetivamente percorrida. Não há alteração artificial do DEM para facilitar caminhada.
 - **Ponto de observação** oferece vistas fixas dos três marcos para inspeção e
   comparação reproduzível; a caminhada normal continua disponível em cada ponto.
 - **Personagem de comparação** alterna humano/original e reinicia a sessão.

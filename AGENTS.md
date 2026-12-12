@@ -47,6 +47,19 @@ explícito do mantenedor.
 - `characterVisual.ts` só consome movimento: não possui simulação/input/colisões.
   Mixer/stride/direção visual não podem duplicar root motion. Mantenha o original
   como comparação/fallback e MapLibre independente. Não antecipar customizador/veículos.
+- Física do Lab: `PLAYER_CONFIG` documenta unidades/limites; integra a 120 Hz com
+  acumulador, sweeps contínuos e velocidade/distância efetivas. Não voltar a limitar
+  todo frame a 50 ms (reduz velocidade em baixo FPS). Intervalos acima de 250 ms,
+  blur e aba oculta limpam impulso/atraso. Preservar parada segura e descarte.
+- Desenvolva regras físicas com TDD. Teste 10/30/60/144 Hz, reversão, frenagem,
+  paredes finas/cantos/tangentes, rampas/degraus, gravidade e trajetos no snapshot
+  real. Gradiente DEM e offsets dos pisos são distintos: não editar relevo para
+  contornar falhas. As limitações 2,5D e decisão sobre Rapier estão em
+  `docs/graphics-lab/locomotion-30.md`; não presumir suporte a plataformas/veículos.
+- Meça CPU da simulação separadamente de animação/câmera/render, com média/p95,
+  hardware/backend/perfil e resolução. Snapshots React continuam limitados a 4 Hz.
+  Rosto e clipes da #27 têm ressalvas do Playtest #008, registradas na #29; não
+  apresentar a dívida artística como resolvida por melhorias físicas.
 - Ao alterar rig/clipes, rode `asset:human:check`, teste apoio dos pés em plano,
   blending, giro/blur/abort, fallback e descarte de Skeleton/bone texture. Decoders
   em `public/vendor/` são upstream sem edição, com avisos de licença.

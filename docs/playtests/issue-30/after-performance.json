@@ -1,0 +1,70 @@
+{
+  "environment": "Windows, 1280x800 viewport, native DPR 1, no CPU throttle; renderer GPU string in each sample",
+  "samples": [
+    {
+      "profile": "balanced",
+      "measurement": {
+        "fps": 60,
+        "frameMs": 16.67,
+        "p95Ms": 16.7,
+        "calls": 251,
+        "triangles": 588703,
+        "loadMs": 1031,
+        "heap": "81400000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "physicsMs": 0.407,
+        "physicsP95Ms": 0.7,
+        "physicsSteps": 2
+      }
+    },
+    {
+      "profile": "low",
+      "measurement": {
+        "fps": 60,
+        "frameMs": 16.67,
+        "p95Ms": 16.8,
+        "calls": 149,
+        "triangles": 428818,
+        "loadMs": 1068,
+        "heap": "81400000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "physicsMs": 0.43,
+        "physicsP95Ms": 0.7,
+        "physicsSteps": 2
+      }
+    },
+    {
+      "profile": "high",
+      "measurement": {
+        "fps": 60,
+        "frameMs": 16.67,
+        "p95Ms": 16.8,
+        "calls": 252,
+        "triangles": 590227,
+        "loadMs": 1057,
+        "heap": "81400000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "physicsMs": 0.397,
+        "physicsP95Ms": 0.6,
+        "physicsSteps": 2
+      }
+    },
+    {
+      "profile": "ambient-only",
+      "measurement": {
+        "fps": 60,
+        "frameMs": 16.67,
+        "p95Ms": 16.7,
+        "calls": 148,
+        "triangles": 427258,
+        "loadMs": 1004,
+        "heap": "81400000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "physicsMs": 0.407,
+        "physicsP95Ms": 0.6,
+        "physicsSteps": 2
+      }
+    }
+  ],
+  "note": "Rolling max 120 rAF intervals; renderer.info manually reset per frame, includes shadow passes; target 60 FPS is not guaranteed."
+}

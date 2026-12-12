@@ -250,6 +250,50 @@ export function GraphicsLab() {
                 {metrics?.triangles ?? 0}
               </output>
             </dd>
+            <dt>Simulação física CPU média / p95 / subpassos</dt>
+            <dd>
+              <output aria-label="CPU física média">
+                {metrics?.physicsMs.toFixed(3) ?? '…'}
+              </output>{' '}
+              /{' '}
+              <output aria-label="CPU física p95">
+                {metrics?.physicsP95Ms.toFixed(3) ?? '…'}
+              </output>{' '}
+              ms /{' '}
+              <output aria-label="Subpassos físicos">
+                {metrics?.physicsSteps ?? 0}
+              </output>
+            </dd>
+            <dt>Contato / inclinação DEM / velocidade vertical</dt>
+            <dd>
+              <output aria-label="Contato com o solo">
+                {snapshot
+                  ? snapshot.player.grounded
+                    ? 'Apoiado'
+                    : 'No ar'
+                  : '…'}
+              </output>{' '}
+              /{' '}
+              <output aria-label="Inclinação do solo">
+                {snapshot?.player.slopeDegrees.toFixed(2) ?? '…'}
+              </output>
+              ° /{' '}
+              <output aria-label="Velocidade vertical">
+                {snapshot?.player.velocityY.toFixed(3) ?? '…'}
+              </output>{' '}
+              m/s
+            </dd>
+            <dt>Distância percorrida / velocidade efetiva</dt>
+            <dd>
+              <output aria-label="Distância percorrida no Lab">
+                {snapshot?.player.distance.toFixed(4) ?? '…'}
+              </output>{' '}
+              m /{' '}
+              <output aria-label="Velocidade efetiva no Lab">
+                {snapshot?.player.speed.toFixed(3) ?? '…'}
+              </output>{' '}
+              m/s
+            </dd>
             <dt>Geometrias / texturas</dt>
             <dd>
               {metrics?.geometries ?? 0} / {metrics?.textures ?? 0}

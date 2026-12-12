@@ -75,7 +75,7 @@ export function createCharacterVisual(
     model,
     update(motion, delta) {
       if (disposed) return
-      const dt = Number.isFinite(delta) ? Math.max(0, Math.min(0.05, delta)) : 0
+      const dt = Number.isFinite(delta) ? Math.max(0, Math.min(0.25, delta)) : 0
       if (!initialized) {
         heading = motion.heading
         previousDistance = motion.distance
@@ -103,7 +103,9 @@ export function createCharacterVisual(
             movingWeight
           : 1 / settings.walkStrideMeters
       // Distance clock: collisions/idle cannot play a full-speed walking cycle.
-      if (traveled <= 4.5 * dt + 0.001)
+      // A presentation frame can consume one more fixed physics tick than its
+      // own duration (e.g. 144 Hz renderer / 120 Hz physics).
+      if (traveled <= 4.5 * (dt + 1 / 120) + 0.001)
         phase = (phase + traveled * inverseStride) % 1
       playbackRate =
         state === 'idle'

@@ -109,7 +109,11 @@ export function LabHud({
           ? 'Limite temporário deste recorte. Volte para a área de teste; não é uma regra definitiva.'
           : player?.collision
             ? `Obstáculo · ${snapshot?.collisionName ?? 'objeto do cenário'}`
-            : 'WASD / setas · Shift para correr · arraste para orbitar'}
+            : player?.groundBlock
+              ? player.groundBlock === 'slope'
+                ? 'Inclinação acima do limite deste pedestre. Contorne a área.'
+                : 'Desnível alto demais para este pedestre. Procure uma passagem.'
+              : 'WASD / setas · Shift para correr · arraste para orbitar'}
       </p>
     </aside>
   )

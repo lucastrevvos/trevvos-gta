@@ -1,0 +1,198 @@
+{
+  "browser": "160.0.8195.19",
+  "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": "1280x800 DPR1",
+  "video": "actual Chromium recording; 960x600 VP9 25fps; includes real scene reloads",
+  "strictMode": true,
+  "events": [
+    {
+      "seconds": 5.152,
+      "event": "idle / baseline camera",
+      "position": "0.00 / 0.22 / 0.00",
+      "speed": "0.000",
+      "distance": "0.0000",
+      "ground": "Apoiado",
+      "slope": "2.54",
+      "animationWeights": "1.000 / 0.000 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 5.691,
+      "event": "walk acceleration: first partial speed",
+      "position": "0.06 / 0.22 / 0.00",
+      "speed": "0.800",
+      "distance": "0.0567",
+      "ground": "Apoiado",
+      "slope": "2.54",
+      "animationWeights": "0.189 / 0.811 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 6.202,
+      "event": "steady walking",
+      "position": "0.79 / 0.20 / 0.00",
+      "speed": "1.500",
+      "distance": "0.7939",
+      "ground": "Apoiado",
+      "slope": "2.55",
+      "animationWeights": "0.000 / 1.000 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 6.783,
+      "event": "run acceleration: partial speed",
+      "position": "1.68 / 0.23 / 0.00",
+      "speed": "2.501",
+      "distance": "1.6814",
+      "ground": "Apoiado",
+      "slope": "2.55",
+      "animationWeights": "0.000 / 0.154 / 0.846",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 7.453,
+      "event": "running at maximum",
+      "position": "3.68 / 0.30 / 0.00",
+      "speed": "4.500",
+      "distance": "3.6818",
+      "ground": "Apoiado",
+      "slope": "2.57",
+      "animationWeights": "0.000 / 0.000 / 1.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 8.117,
+      "event": "braking with remaining inertia",
+      "position": "7.10 / 0.42 / 0.00",
+      "speed": "3.149",
+      "distance": "7.0999",
+      "ground": "Apoiado",
+      "slope": "2.61",
+      "animationWeights": "0.000 / 0.000 / 1.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 9.409,
+      "event": "settled after braking",
+      "position": "7.63 / 0.44 / 0.00",
+      "speed": "0.000",
+      "distance": "7.6374",
+      "ground": "Apoiado",
+      "slope": "2.61",
+      "animationWeights": "1.000 / 0.000 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 10.658,
+      "event": "direction reversal: braking before turning",
+      "position": "6.06 / 0.39 / 0.00",
+      "speed": "0.333",
+      "distance": "9.2083",
+      "ground": "Apoiado",
+      "slope": "2.60",
+      "animationWeights": "0.000 / 1.000 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 11.766,
+      "event": "direction reversed naturally",
+      "position": "7.43 / 0.43 / 0.00",
+      "speed": "1.500",
+      "distance": "10.5815",
+      "ground": "Apoiado",
+      "slope": "2.61",
+      "animationWeights": "0.000 / 1.000 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 14.023,
+      "event": "orbit / stopped",
+      "position": "8.22 / 0.46 / 0.00",
+      "speed": "0.000",
+      "distance": "11.3752",
+      "ground": "Apoiado",
+      "slope": "2.62",
+      "animationWeights": "1.000 / 0.000 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 17.366,
+      "event": "inclined DEM route: start",
+      "position": "-5.00 / 4.28 / -65.00",
+      "speed": "0.000",
+      "distance": "0.0000",
+      "ground": "Apoiado",
+      "slope": "7.65",
+      "animationWeights": "1.000 / 0.000 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 20.588,
+      "event": "inclined DEM and local pavement: walking",
+      "position": "-8.50 / 3.85 / -62.22",
+      "speed": "1.500",
+      "distance": "4.4949",
+      "ground": "Apoiado",
+      "slope": "7.32",
+      "animationWeights": "0.000 / 1.000 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 21.605,
+      "event": "inclined DEM: stable contact at rest",
+      "position": "-9.07 / 3.79 / -61.77",
+      "speed": "0.000",
+      "distance": "5.2133",
+      "ground": "Apoiado",
+      "slope": "7.32",
+      "animationWeights": "0.998 / 0.002 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 24.83,
+      "event": "local paving transition / contact",
+      "position": "-6.77 / 3.54 / -58.88",
+      "speed": "0.000",
+      "distance": "8.9262",
+      "ground": "Apoiado",
+      "slope": "7.45",
+      "animationWeights": "0.995 / 0.005 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    },
+    {
+      "seconds": 33.189,
+      "event": "mapped fence/support collision while running",
+      "position": "-4.75 / -0.19 / 11.43",
+      "speed": "0.895",
+      "distance": "16.2611",
+      "ground": "Apoiado",
+      "slope": "2.31",
+      "animationWeights": "0.000 / 1.000 / 0.000",
+      "exploration": "Obstáculo · Velha Figueira"
+    },
+    {
+      "seconds": 34.906,
+      "event": "lateral slide along obstacle",
+      "position": "-4.91 / -0.19 / 11.49",
+      "speed": "1.123",
+      "distance": "17.4196",
+      "ground": "Apoiado",
+      "slope": "2.31",
+      "animationWeights": "0.000 / 1.000 / 0.000",
+      "exploration": "Obstáculo · Velha Figueira"
+    },
+    {
+      "seconds": 37.502,
+      "event": "released corner / braking to idle",
+      "position": "-2.57 / -0.12 / 12.06",
+      "speed": "0.000",
+      "distance": "20.4534",
+      "ground": "Apoiado",
+      "slope": "2.31",
+      "animationWeights": "0.999 / 0.001 / 0.000",
+      "exploration": "WASD / setas · Shift para correr · arraste para orbitar"
+    }
+  ],
+  "errors": [],
+  "externalRequests": []
+}

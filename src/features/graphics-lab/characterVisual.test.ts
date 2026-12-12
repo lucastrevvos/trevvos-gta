@@ -156,6 +156,20 @@ test('delta/retomada e bloqueio não avançam passos; apresentação não altera
   visual.update({ ...motion, x: 100 }, 1)
   expect(visual.model.position).toEqual(position)
 })
+
+test('fase acompanha distância a 10 FPS e quantização física a 144 FPS sem trocar clipes', async () => {
+  const { visual, motion } = await fixture()
+  motion.animation = 'run'
+  motion.speed = 4.5
+  motion.distance = 0.45
+  visual.update(motion, 0.1)
+  const before = visual.snapshot().phase
+  expect(before).toBeGreaterThan(0)
+  motion.distance += 4.5 / 120
+  visual.update(motion, 1 / 144)
+  expect(visual.snapshot().phase).toBeGreaterThan(before)
+  expect(visual.snapshot().playbackRate).toBeCloseTo(1)
+})
 test('apoio dos pés tem baixo deslizamento no plano nas fases de contato calibradas', async () => {
   const { visual, source, step } = await fixture()
   const foot = source.getObjectByName('foot_L')!,

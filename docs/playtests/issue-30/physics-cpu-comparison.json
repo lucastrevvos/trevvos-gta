@@ -1,0 +1,45 @@
+{
+  "baseline": "12b3c10c003f06e328c0045e38917334ca9adcee",
+  "browser": "160.0.8195.19",
+  "environment": "Ryzen 7 5700U; native Chromium; no CPU throttle, no renderer",
+  "method": "Same origin in real world, reset to steady speed each call; 600 warm-up + 30 batches of 100 calls per mode. 60 Hz call, new physics internally 120 Hz. Times INCLUDE common reset/height lookup; batch p95 is NOT per-frame p95 or GPU time. Static world is built before timing.",
+  "colliders": 307,
+  "samples": [
+    {
+      "version": "before",
+      "mode": "idle",
+      "meanMs": 0.03226666667064032,
+      "batchP95Ms": 0.03599999994039536
+    },
+    {
+      "version": "before",
+      "mode": "walk",
+      "meanMs": 0.08266666666666667,
+      "batchP95Ms": 0.0930000001192093
+    },
+    {
+      "version": "before",
+      "mode": "run",
+      "meanMs": 0.078933333337307,
+      "batchP95Ms": 0.09100000023841857
+    },
+    {
+      "version": "after",
+      "mode": "idle",
+      "meanMs": 0.1701000000039736,
+      "batchP95Ms": 0.1930000001192093
+    },
+    {
+      "version": "after",
+      "mode": "walk",
+      "meanMs": 0.17983333333333335,
+      "batchP95Ms": 0.205
+    },
+    {
+      "version": "after",
+      "mode": "run",
+      "meanMs": 0.182866666674614,
+      "batchP95Ms": 0.20600000023841858
+    }
+  ]
+}
