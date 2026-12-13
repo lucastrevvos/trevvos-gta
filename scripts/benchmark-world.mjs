@@ -34,6 +34,11 @@ await page.addInitScript(() => {
     cpu: [],
     environmentCpu: [],
     audioCpu: [],
+    npcCpu: [],
+    npcAnimation: [],
+    npcGraph: [],
+    workCalls: [],
+    workTriangles: [],
     longTasks: [],
     gpu: [],
     disjoint: 0
@@ -73,6 +78,8 @@ await page.addInitScript(() => {
       const start = performance.now()
       render(scene, camera)
       p.cpu.push(performance.now() - start)
+      p.workCalls.push(renderer.info.render.calls)
+      p.workTriangles.push(renderer.info.render.triangles)
       if (query) {
         gl.endQuery(ext.TIME_ELAPSED_EXT)
         pending.push(query)
@@ -100,6 +107,10 @@ await page.route('**/src/features/graphics-lab/*.ts*', async (route) => {
     )
   if (route.request().url().includes('/session.ts')) {
     body = body
+      .replace(
+        /pedestrians = createPedestrianSession\(template\);?/,
+        (match) => `${match};globalThis.__labProbe.pedestrians=pedestrians;`
+      )
       .replace(
         /environmentMs = performance.now\(\) - environmentStart;?/,
         (match) =>
@@ -145,6 +156,21 @@ await page.route('**/src/features/graphics-lab/*.ts*', async (route) => {
       /cpuMs = performance.now\(\) - started;?/,
       (match) => `${match};globalThis.__labProbe.audioCpu.push(cpuMs);`
     )
+  if (route.request().url().includes('/pedestrianSession.ts'))
+    body = body
+      .replace(
+        /cpuMs = performance.now\(\) - simulation;?/,
+        (match) => `${match};globalThis.__labProbe.npcCpu.push(cpuMs);`
+      )
+      .replace(
+        /animationMs = performance.now\(\) - animation;?/,
+        (match) =>
+          `${match};globalThis.__labProbe.npcAnimation.push(animationMs);`
+      )
+      .replace(
+        /graphMs = performance.now\(\) - start;?/,
+        (match) => `${match};globalThis.__labProbe.npcGraph.push(graphMs);`
+      )
   if (route.request().url().includes('/world.ts'))
     body = body.replace(
       /of (areas|surfaces|areaCandidates|surfaceCandidates)\)/g,
@@ -182,7 +208,7 @@ const samples = []
 try {
   for (const scenario of cases) {
     await page.goto(
-      `${origin}/graphics-lab?view=${scenario.view}&optimization=${mode}&streaming=${process.env.TREVVOS_BENCH_STREAMING ?? 'off'}&clock=paused&environment=${process.env.TREVVOS_BENCH_ENV ?? 'reference'}&hour=${process.env.TREVVOS_BENCH_HOUR ?? '14'}&weather=${process.env.TREVVOS_BENCH_WEATHER ?? 'clear'}`
+      `${origin}/graphics-lab?view=${scenario.view}&optimization=${mode}&streaming=${process.env.TREVVOS_BENCH_STREAMING ?? 'off'}&clock=paused&environment=${process.env.TREVVOS_BENCH_ENV ?? 'reference'}&hour=${process.env.TREVVOS_BENCH_HOUR ?? '14'}&weather=${process.env.TREVVOS_BENCH_WEATHER ?? 'clear'}&pedestrians=${process.env.TREVVOS_BENCH_NPCS ?? 'off'}`
     )
     await expect(
       page.getByRole('status', { name: 'Estado do Graphics Lab' })
@@ -224,6 +250,11 @@ try {
             p.cpu = []
             p.environmentCpu = []
             p.audioCpu = []
+            p.npcCpu = []
+            p.npcAnimation = []
+            p.npcGraph = []
+            p.workCalls = []
+            p.workTriangles = []
             p.longTasks = []
             p.gpu = []
             p.candidates = 0
@@ -238,7 +269,7 @@ try {
         { count, reset }
       )
     }
-    await frames(120)
+    await frames(Number(process.env.TREVVOS_BENCH_WARMUP ?? '120'))
     if (process.env.TREVVOS_BENCH_BICYCLE === '1') {
       await page.keyboard.press('e')
       await frames(30)
@@ -326,6 +357,16 @@ try {
         environmentCpu: stats(p.environmentCpu),
         audioCpu: stats(p.audioCpu),
         audio: value('Diagnóstico do áudio'),
+        pedestrians: p.pedestrians?.snapshot() ?? null,
+        npcCpu: stats(p.npcCpu),
+        npcAnimation: stats(p.npcAnimation),
+        npcGraph: stats(p.npcGraph),
+        workload: {
+          callsMean: stats(p.workCalls).meanMs,
+          callsP95: stats(p.workCalls).p95Ms,
+          trianglesMean: stats(p.workTriangles).meanMs,
+          trianglesP95: stats(p.workTriangles).p95Ms
+        },
         longTasks: p.longTasks,
         warmupLongTasks: p.warmupLongTasks,
         environment: value('Ambiente atual'),
@@ -376,7 +417,11 @@ try {
     'environmentVisual.ts',
     'soundscape.ts',
     'soundAssets.ts',
-    'soundModel.ts'
+    'soundModel.ts',
+    'pedestrians.ts',
+    'pedestrianGraph.ts',
+    'pedestrianSession.ts',
+    'pedestrianVisual.ts'
   ]) {
     const bytes = await readFile(
       resolve(sourceRoot, 'src/features/graphics-lab', file)
@@ -408,10 +453,12 @@ try {
         mode,
         fadeAblation: process.env.TREVVOS_BENCH_SNAP === '1',
         audio: process.env.TREVVOS_BENCH_AUDIO ?? 'off',
+        pedestrians: process.env.TREVVOS_BENCH_NPCS ?? 'off',
+        warmupTicks: Number(process.env.TREVVOS_BENCH_WARMUP ?? '120'),
         bicycle: process.env.TREVVOS_BENCH_BICYCLE === '1',
         measuredTicks: Number(process.env.TREVVOS_BENCH_FRAMES ?? '180'),
         method:
-          'Vite observational route instrumentation, no app files changed; fixed 60Hz simulation, 120 warm-up ticks (30 extra to mount bicycle); measured ticks configured below, native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.',
+          'Vite observational route instrumentation, no app files changed; fixed 60Hz simulation; warm-up/measured tick counts configured below (30 extra ticks to mount bicycle), native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.',
         errors,
         assets,
         samples
@@ -420,6 +467,28 @@ try {
       2
     ) + '\n'
   )
+} catch (error) {
+  await writeFile(
+    `${output}/${label}-failure.json`,
+    JSON.stringify(
+      {
+        message: String(error),
+        errors,
+        url: page.url(),
+        body: await page
+          .locator('body')
+          .innerText({ timeout: 2000 })
+          .catch(() => '')
+      },
+      null,
+      2
+    )
+  )
+  await page
+    .screenshot({ path: `${output}/${label}-failure.png` })
+    .catch(() => {})
+  throw error
 } finally {
+  await page.unrouteAll({ behavior: 'wait' })
   await browser.close()
 }

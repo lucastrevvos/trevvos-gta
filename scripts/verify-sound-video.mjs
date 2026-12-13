@@ -1,6 +1,7 @@
 import { chromium } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
-const file = 'docs/playtests/issue-41/soundscape.webm'
+const output = process.argv[2] ?? 'docs/playtests/issue-41'
+const file = `${output}/soundscape.webm`
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage()
@@ -35,7 +36,7 @@ try {
   if (result.duration < 20 || result.rms < 0.001 || result.peak >= 1)
     throw new Error('Invalid, silent or clipped captured audio')
   await writeFile(
-    'docs/playtests/issue-41/video-audio.json',
+    `${output}/video-audio.json`,
     JSON.stringify(result, null, 2) + '\n'
   )
   console.log(JSON.stringify(result))

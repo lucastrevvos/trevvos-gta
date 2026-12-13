@@ -1,0 +1,54 @@
+{
+  "captured": "2026-12-13T12:27:17.859Z",
+  "mimeType": "video/webm;codecs=vp9,opus",
+  "audioTracks": 1,
+  "videoTracks": 1,
+  "sampleRate": 48000,
+  "bytes": 6629960,
+  "soundSamples": [
+    {
+      "label": "day-controls",
+      "rms": 0.004280892506650037,
+      "resources": "Centro Histórico · 5/9 fontes · 23 nós · 3.39 MiB PCM · 0 passos · CPU áudio 0.000 ms",
+      "pedestrians": "16 ativos / alvo 16 · 6 visíveis · limite 24"
+    },
+    {
+      "label": "bicycle",
+      "rms": 0.01147050113388314,
+      "resources": "Velha Figueira · 7/9 fontes · 25 nós · 3.39 MiB PCM · 0 passos · CPU áudio 0.100 ms",
+      "pedestrians": "16 ativos / alvo 16 · 4 visíveis · limite 24"
+    },
+    {
+      "label": "walk",
+      "rms": 0.026642936457329725,
+      "resources": "Velha Figueira · 7/9 fontes · 25 nós · 3.39 MiB PCM · 4 passos · CPU áudio 0.100 ms",
+      "pedestrians": "16 ativos / alvo 16 · 5 visíveis · limite 24"
+    },
+    {
+      "label": "pedestrians-day",
+      "rms": 0.006274266761532561,
+      "resources": "Velha Figueira · 7/9 fontes · 25 nós · 3.39 MiB PCM · 11 passos · CPU áudio 0.100 ms",
+      "pedestrians": "16 ativos / alvo 16 · 1 visíveis · limite 24"
+    },
+    {
+      "label": "pedestrians-close",
+      "rms": 0.01144446336360493,
+      "resources": "Velha Figueira · 7/9 fontes · 25 nós · 3.39 MiB PCM · 16 passos · CPU áudio 0.100 ms",
+      "pedestrians": "16 ativos / alvo 16 · 1 visíveis · limite 24"
+    },
+    {
+      "label": "night-controls",
+      "rms": 0.008489417889946532,
+      "resources": "Centro Histórico · 5/9 fontes · 23 nós · 3.39 MiB PCM · 16 passos · CPU áudio 0.000 ms",
+      "pedestrians": "9 ativos / alvo 6 · 2 visíveis · limite 24"
+    },
+    {
+      "label": "rain-controls",
+      "rms": 0.017484330874088613,
+      "resources": "Centro Histórico · 5/9 fontes · 23 nós · 3.39 MiB PCM · 16 passos · CPU áudio 0.200 ms",
+      "pedestrians": "4 ativos / alvo 2 · 2 visíveis · limite 24"
+    }
+  ],
+  "errors": [],
+  "note": "Real world canvas capture + parallel tap of final native Web Audio mix. HUD appears in screenshots only. No microphone or imported soundtrack."
+}

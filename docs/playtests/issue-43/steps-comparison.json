@@ -1,0 +1,37 @@
+{
+  "baseline": "5b9714a",
+  "source": "Original procedural MIT; no recordings",
+  "master": 0.45,
+  "motion": 0.6,
+  "approvedBuffers": {
+    "wind": "1e84a927d1d2c668eac2b3a74bfa4cf3313750c38724188d8d3c62e022e5d7f3",
+    "birds": "1968478fe9d895f51ac7e3688226c92bc7099bc05d984dd6f7446f2f56f6801d",
+    "urban": "6744b9a84c4287f91423147bdad9c06bcc10991f0a9709a9a12cec9cde93f8da",
+    "rain": "856a2e18077b6f21a85897997f0b65a3aee584ef75a98a4e1985ad42d0ff2022",
+    "night": "76fab7486b8aa8703e1ba9c9ab4398c8376f212700fd8a2e7b691723ebf3f2d2",
+    "bicycle": "25915b50efccb33959eabcaed9ee2a16c80c47f80cfad5df0571332b4a095c86"
+  },
+  "note": "Same master and bus; 0–4 s walk, 4–8 s run. No loudness normalization. The reduced impact peak and run gain are intentional; human listening required.",
+  "comparisons": [
+    {
+      "name": "before",
+      "hashes": {
+        "step0": "9b7a2069f4abb9c3adcf03d5a5616f7d11b4e4545fada0ad07d14de13892ef89",
+        "step1": "9a036a65983b105f9b4bf55a0f95c50d2df3dee3ae15c03041778065f48626da",
+        "step2": "82e8d5bfd209d8f38ba50a4ca3266619a318f0c067f7520933ba8b2887748e01"
+      },
+      "bytes": 352844,
+      "duration": 8
+    },
+    {
+      "name": "after",
+      "hashes": {
+        "step0": "721ff1e69b4dc26d6d3613d99001ba5297e5658044aaa844e5a95c014d849507",
+        "step1": "2e6dc236fdf1d7eded2f9f1950da661f8196a7eaeb98aa2d27dcd352e6675547",
+        "step2": "9c8a0fa477048f0d8315859d429defdda8fec6b5431c1afebd68bef106491a79"
+      },
+      "bytes": 352844,
+      "duration": 8
+    }
+  ]
+}

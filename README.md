@@ -43,6 +43,17 @@ o deslocamento efetivo. São sons procedurais originais, sem gravações reais d
 Florianópolis, vozes, tráfego funcional ou serviços externos.
 Veja [homologação, vídeo com áudio, custos e limitações](docs/playtests/issue-41.md).
 
+O **Living City Lab L3 (#43)** acrescenta pedestres com destinos públicos, caminhada,
+pausas e variações de aparência. Em **Laboratório e fontes → Vida na praça**, use
+**Habilitar pedestres** e **Densidade dos pedestres**, sem reiniciar a sessão.
+O perfil equilibrado começa com alvo de 16 agentes; noite/chuva reduzem a atividade
+gradualmente. Aguarde cerca de 15 segundos para a população inicial se formar.
+NPCs usam caminhos OSM e circulação estimada dentro de áreas públicas pavimentadas,
+respeitando edifícios e regiões disponíveis. O humanoide instanciado é original MIT;
+o jogador e seus clipes permanecem preservados. Os passos foram substituídos por
+impactos mais curtos e amortecidos, mantendo sincronização e os demais sons.
+[Roteiro, comparação auditiva, vídeo e medições](docs/playtests/issue-43.md).
+
 A [issue #27](https://github.com/lucastrevvos/trevvos-gta/issues/27) acrescenta
 um humano articulado com moletom/jeans/tênis, skinning e AnimationMixer. Modelo,
 texturas e idle/walk são tevy CC0; a corrida é original MIT e reproduzível.

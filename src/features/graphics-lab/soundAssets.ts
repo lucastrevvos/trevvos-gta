@@ -7,9 +7,9 @@ export const SOUND_ASSETS = {
   rain: { seconds: 4, channels: 2 },
   night: { seconds: 6, channels: 1 },
   bicycle: { seconds: 2, channels: 1 },
-  step0: { seconds: 0.18, channels: 1 },
-  step1: { seconds: 0.18, channels: 1 },
-  step2: { seconds: 0.18, channels: 1 }
+  step0: { seconds: 0.12, channels: 1 },
+  step1: { seconds: 0.12, channels: 1 },
+  step2: { seconds: 0.12, channels: 1 }
 } as const
 export const SOUND_SAMPLE_RATE = 22050
 export function synthesizeSound(kind: SoundKind, channel = 0) {
@@ -24,7 +24,8 @@ export function synthesizeSound(kind: SoundKind, channel = 0) {
   const noise = new Float32Array(length)
   for (let i = 0; i < length; i++) noise[i] = random()
   let low = 0,
-    high = 0
+    high = 0,
+    damped = 0
   // Warm the circular noise filter for a complete period, avoiding a loop seam.
   for (let i = 0; i < length * 2; i++) {
     const index = i % length,
@@ -32,6 +33,7 @@ export function synthesizeSound(kind: SoundKind, channel = 0) {
       n = noise[index]
     low += (n - low) * 0.045
     high += (n - high) * 0.35
+    damped += (low - damped) * 0.06
     if (i < length) continue
     let value = 0
     if (kind === 'wind')
@@ -70,25 +72,29 @@ export function synthesizeSound(kind: SoundKind, channel = 0) {
     } else {
       const variant = Number(kind.at(-1)),
         envelope =
-          Math.min(1, t / 0.004) *
-          Math.exp(-t * (25 + variant * 3)) *
-          Math.min(1, (0.18 - t) / 0.02)
-      value =
-        (low * 2 +
-          high * 0.25 +
-          Math.sin(2 * Math.PI * (105 + variant * 16) * t) * 0.22) *
-        envelope
+          Math.min(1, t / 0.008) *
+          Math.exp(-t * (34 + variant * 3)) *
+          Math.min(1, (0.12 - t) / 0.025)
+      // Two low-pass stages, no bright noise or resonant/metallic oscillator.
+      value = damped * envelope
     }
     out[index] = value
   }
   let mean = 0,
     peak = 0
   for (const value of out) mean += value / length
+  const impact = kind.startsWith('step')
+  let windowMean = 0
+  if (impact)
+    for (let i = 0; i < length; i++)
+      windowMean += Math.sin((Math.PI * i) / (length - 1)) ** 2 / length
   for (let i = 0; i < length; i++) {
-    out[i] -= mean
+    out[i] -= impact
+      ? (mean * Math.sin((Math.PI * i) / (length - 1)) ** 2) / windowMean
+      : mean
     peak = Math.max(peak, Math.abs(out[i]))
   }
-  const scale = peak ? 0.78 / peak : 0
+  const scale = peak ? (impact ? 0.28 : 0.78) / peak : 0
   for (let i = 0; i < length; i++) out[i] *= scale
   return out
 }

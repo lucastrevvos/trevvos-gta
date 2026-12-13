@@ -190,7 +190,7 @@ export function soundPlan(
       const variant = s.stepIndex++ % 3
       steps.push({
         kind: `step${variant}` as SoundKind,
-        gain: f.player.animation === 'run' ? 0.58 : 0.44,
+        gain: f.player.animation === 'run' ? 0.5 : 0.44,
         rate: [0.97, 1.03, 1][variant]
       })
     }
