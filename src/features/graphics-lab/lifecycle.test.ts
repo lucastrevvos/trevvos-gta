@@ -208,6 +208,29 @@ test('loop entrega tempo real ao controlador, pausa fora de foco e remove callba
   window.dispatchEvent(new Event('focus'))
   expect(f.frames.size).toBe(0)
 })
+test('changing environment keeps canvas, avatar and player state; cleanup remains safe', async () => {
+  const f = fixture(),
+    dispose = f.mount()
+  await vi.waitFor(() => expect(f.status).toHaveBeenLastCalledWith('ready'))
+  f.tick(100)
+  f.tick(400)
+  const canvas = f.container.firstChild,
+    before = f.snapshot.mock.lastCall![0]
+  f.controller()?.environment?.({ hour: 22, weather: 'rain', paused: true })
+  expect(f.snapshot.mock.lastCall![0].environment.weather).toBe('rain')
+  for (let i = 1; i <= 120; i++) f.tick(400 + i * 100)
+  const after = f.snapshot.mock.lastCall![0]
+  expect(after.player.x).toBe(before.player.x)
+  expect(after.player.z).toBe(before.player.z)
+  expect(after.transport.parked).toEqual(before.transport.parked)
+  expect(after.environment.hour).toBeCloseTo(22, 3)
+  expect(after.environment.drops).toBeGreaterThan(250)
+  expect(f.container.firstChild).toBe(canvas)
+  expect(f.status).toHaveBeenCalledTimes(2)
+  dispose()
+  expect(f.frames.size).toBe(0)
+})
+
 test('entrada isolada aceita corrida, aliases e opostos; blur e desmontagem limpam teclas', () => {
   const canvas = document.createElement('canvas'),
     orbit = { yaw: 0, pitch: 0.3, distance: 5 },

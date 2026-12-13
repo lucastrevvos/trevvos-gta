@@ -95,7 +95,13 @@ export function createMaterials() {
     bark = texture('bark'),
     tile = texture('tile'),
     foliage = texture('foliage')
-  return {
+  const materials = {
+    lamp: new MeshStandardMaterial({
+      color: '#e4dbc6',
+      emissive: '#ffd699',
+      emissiveIntensity: 0,
+      roughness: 0.5
+    }),
     ground: new MeshStandardMaterial({
       color: '#b7b1a1',
       map: concrete,
@@ -195,4 +201,8 @@ export function createMaterials() {
       roughness: 0.7
     })
   }
+  for (const [name, value] of Object.entries(materials))
+    for (const material of Array.isArray(value) ? value : [value])
+      material.name = `lab/${name}`
+  return materials
 }

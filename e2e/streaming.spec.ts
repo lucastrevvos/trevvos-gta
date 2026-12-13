@@ -124,6 +124,19 @@ test('failed neighbor stays physically closed, retry opens it without teleport o
       })
       await page.unroute(pattern)
       await page.locator('.lab-settings>summary').click()
+      await page.getByRole('checkbox', { name: 'Pausar relógio' }).check()
+      await page.getByRole('button', { name: 'Noite', exact: true }).click()
+      await page.getByLabel('Clima simulado').selectOption('rain')
+      await expect(page.getByLabel('Relógio virtual')).toHaveText(
+        /^2[12]:/,
+        { timeout: 10000 }
+      )
+      const afterEnvironment = (await page
+        .getByLabel('Posição local do jogador')
+        .textContent())!
+        .split('/')
+        .map(Number)
+      expect(afterEnvironment[0]).toBeGreaterThan(-128)
       await page
         .getByRole('button', { name: 'Tentar regiões novamente' })
         .click()

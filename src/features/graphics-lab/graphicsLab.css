@@ -106,6 +106,12 @@
   display: block;
   margin-top: 0.8rem;
 }
+.lab-environment { border: 1px solid #76948c; margin: 0.8rem 0; padding: 0.6rem; }
+.lab-environment legend { color: #f3dfb7; }
+.lab-environment-presets { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
+.lab-environment-presets button { background: #1f4040; color: #f1efe1; border: 1px solid #76948c; padding: 0.3rem; border-radius: 3px; cursor: pointer; }
+.lab-environment input[type='time'], .lab-environment input[type='number'] { display: block; box-sizing: border-box; width: 100%; background: #1f4040; color: #f1efe1; border: 1px solid #76948c; padding: 0.4rem; }
+.lab-environment-time { font-size: 0.7rem; color: #e3d5ad; }
 .lab-settings select {
   display: block;
   width: 100%;

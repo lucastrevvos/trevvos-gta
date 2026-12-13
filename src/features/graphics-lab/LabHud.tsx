@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { LabData } from './geography'
 import { localPoints } from './geography'
 import type { LabSnapshot } from './session'
+import { environmentTime } from './environment'
 
 export function LabHud({
   data,
@@ -82,6 +83,17 @@ export function LabHud({
       </svg>
       <div className="lab-hud-info">
         <p className="lab-eyebrow">N ↑ · Centro Histórico · 120 m</p>
+        {snapshot?.environment ? (
+          <p className="lab-environment-time" aria-label="Ambiente atual">
+            {environmentTime(snapshot.environment.hour)} ·{' '}
+            {snapshot.environment.weather === 'rain'
+              ? 'Chuva'
+              : snapshot.environment.weather === 'cloudy'
+                ? 'Nublado'
+                : 'Limpo'}{' '}
+            · simulado
+          </p>
+        ) : null}
         <div className="lab-telemetry">
           <output aria-label="Velocidade no Lab">
             {(

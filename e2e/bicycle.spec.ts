@@ -344,13 +344,18 @@ test('original avatar and static snapshot preserve cycling, profiles and safe di
   const beforeReverse = await position(page)
   await page.keyboard.down('Shift')
   await page.keyboard.down('s')
-  await page.waitForTimeout(1200)
+  // HUD snapshots arrive at 4 Hz; verify actual displacement, not a fixed sleep.
+  await expect
+    .poll(
+      async () => {
+        const p = await position(page)
+        return p[0] + p[2]
+      },
+      { timeout: 5000 }
+    )
+    .toBeGreaterThan(beforeReverse[0] + beforeReverse[2] + 0.3)
   await page.keyboard.up('s')
   await page.keyboard.up('Shift')
-  const afterReverse = await position(page)
-  expect(afterReverse[0] + afterReverse[2]).toBeGreaterThan(
-    beforeReverse[0] + beforeReverse[2] + 0.15
-  )
   await page.keyboard.press('e')
   await expect(page.getByLabel('Modo de transporte')).toHaveText('A pé', {
     timeout: 5000

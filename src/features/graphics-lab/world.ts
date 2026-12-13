@@ -224,6 +224,7 @@ function* buildWorld(
 ): Generator<void, LabWorldValue, void> {
   const root = new Group(),
     materials = options.palette ?? createMaterials()
+  const lamps: { x: number; y: number; z: number }[] = []
   const lod = new WorldLod()
   const colliders: Collider[] = [],
     obstacles: Mesh[] = [],
@@ -888,7 +889,8 @@ function* buildWorld(
           const lamp = new Group()
           lamp.position.set(point.x, y, point.z)
           addBox(lamp, 0, 2.4, 0, 0.1, 4.8, 0.1, materials.metal)
-          addBox(lamp, 0, 4.8, 0, 0.55, 0.2, 0.55, materials.trim)
+          addBox(lamp, 0, 4.8, 0, 0.55, 0.2, 0.55, materials.lamp)
+          lamps.push({ x: point.x, y: y + 4.8, z: point.z })
           root.add(lamp)
         }
       }
@@ -945,6 +947,11 @@ function* buildWorld(
         point.z + nz * 1.5
       )
       root.add(lamp)
+      lamps.push({
+        x: lamp.position.x,
+        y: lamp.position.y + 4.4,
+        z: lamp.position.z
+      })
       colliders.push({
         id: `art/lamp/${artisticFurniture}`,
         type: 'circle',
@@ -1129,6 +1136,7 @@ function* buildWorld(
     completed = true
     return {
       root,
+      lamps,
       colliders,
       collisionSource: optimized
         ? collisionIndex
@@ -1262,6 +1270,7 @@ function* buildWorld(
   }
 }
 type LabWorldValue = {
+  readonly lamps: readonly { x: number; y: number; z: number }[]
   streaming?: {
     update: (position: Point, velocity: Point) => void
     commit: () => boolean

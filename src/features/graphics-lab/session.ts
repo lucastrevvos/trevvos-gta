@@ -40,9 +40,25 @@ import {
 import { createBicycleVisual } from './bicycleVisual'
 import { blocked } from './physics'
 import { BICYCLE_CONFIG } from './bicycle'
+import {
+  createEnvironment,
+  setEnvironment,
+  tickEnvironment,
+  readEnvironment,
+  type EnvironmentSnapshot,
+  type EnvironmentCommand,
+  type Weather
+} from './environment'
+import { createEnvironmentVisual } from './environmentVisual'
 
 export type GraphicsProfile = 'balanced' | 'low' | 'high'
 export interface LabSnapshot {
+  environment?: EnvironmentSnapshot & {
+    drops: number
+    localLights: number
+    reference: boolean
+    cpuMs: number
+  }
   transport?: {
     mode: 'foot' | 'bicycle'
     near: boolean
@@ -81,6 +97,7 @@ export interface LabSnapshot {
   }
 }
 export interface LabController {
+  environment?: (command: EnvironmentCommand) => void
   interactTransport?: () => void
   retryRegions?: () => void
   focus: () => void
@@ -117,6 +134,34 @@ export function mountGraphicsLab(
   let input: ReturnType<typeof attachLabInput> | undefined,
     observer: ResizeObserver | undefined
   let visual: CharacterVisual | undefined
+  let environmentVisual:
+    ReturnType<typeof createEnvironmentVisual> | undefined
+  const environmentParams = new URLSearchParams(window.location.search)
+  const referenceEnvironment =
+    environmentParams.get('environment') === 'reference'
+  const environment = createEnvironment({
+    hour: Number(environmentParams.get('hour') ?? '14'),
+    rate: Number(environmentParams.get('rate') ?? '60'),
+    paused:
+      referenceEnvironment || environmentParams.get('clock') === 'paused',
+    weather: (environmentParams.get('weather') ?? 'clear') as Weather
+  })
+  let environmentMs = 0
+  let currentSnapshot: LabSnapshot | undefined
+  function environmentSnapshot() {
+    const resources = environmentVisual?.snapshot()
+    return {
+      ...readEnvironment(environment),
+      drops: resources?.drops ?? 0,
+      localLights: resources?.localLights ?? 0,
+      reference: referenceEnvironment,
+      cpuMs: environmentMs
+    }
+  }
+  function publishSnapshot(value: LabSnapshot) {
+    currentSnapshot = value
+    callbacks.snapshot(value)
+  }
   let profile: GraphicsProfile = 'balanced',
     loadMs = 0,
     width = 1,
@@ -132,6 +177,7 @@ export function mountGraphicsLab(
     distance: view.distance
   }
   const sun = new DirectionalLight('#fff0d1', 3.4)
+  const hemisphere = new HemisphereLight('#d6eaf6', '#9e916f', 2.2)
   let sunlight = true
   const physicsTimes: number[] = []
   let collisionCandidates = 0,
@@ -235,7 +281,7 @@ export function mountGraphicsLab(
       container.append(renderer.domElement)
       scene.background = new Color('#b7d0dc')
       scene.fog = new FogExp2('#b7d0dc', 0.0017)
-      scene.add(new HemisphereLight('#d6eaf6', '#9e916f', 2.2))
+      scene.add(hemisphere)
       sun.position.set(-70, 110, 50)
       sun.castShadow = true
       sun.shadow.mapSize.set(1024, 1024)
@@ -259,6 +305,7 @@ export function mountGraphicsLab(
       sky.material.uniforms.turbidity.value = 5
       sky.material.uniforms.rayleigh.value = 1.5
       scene.add(sky)
+      sky.visible = referenceEnvironment
       if (catalog)
         world = await createStreamingWorld(
           catalog,
@@ -277,6 +324,14 @@ export function mountGraphicsLab(
           ) !== 'off'
         )
       scene.add(world.root)
+      if (!referenceEnvironment)
+        environmentVisual = createEnvironmentVisual(
+          scene,
+          renderer,
+          sun,
+          hemisphere,
+          world
+        )
       avatar = await (dependencies?.avatar ?? loadLabAvatar)(
         abort.signal,
         renderer
@@ -412,8 +467,20 @@ export function mountGraphicsLab(
           delta
         )
         world.updateVisuals(camera, height, profile, delta)
-        sun.position.set(player.x - 70, player.y + 110, player.z + 50)
-        sun.target.position.set(player.x, player.y, player.z)
+        const environmentStart = performance.now()
+        if (referenceEnvironment) {
+          sun.position.set(player.x - 70, player.y + 110, player.z + 50)
+          sun.target.position.set(player.x, player.y, player.z)
+        } else {
+          tickEnvironment(environment, delta)
+          environmentVisual?.update(
+            readEnvironment(environment),
+            player,
+            profile,
+            delta
+          )
+        }
+        environmentMs = performance.now() - environmentStart
       }
       resize()
       observer = new ResizeObserver(resize)
@@ -425,6 +492,16 @@ export function mountGraphicsLab(
       if (disposed || failed) return
       loadMs = performance.now() - started
       callbacks.controller({
+        environment: referenceEnvironment
+          ? undefined
+          : (command) => {
+              setEnvironment(environment, command)
+              if (currentSnapshot)
+                publishSnapshot({
+                  ...currentSnapshot,
+                  environment: environmentSnapshot()
+                })
+            },
         interactTransport: () => {
           interact()
           renderer?.domElement.focus({ preventScroll: true })
@@ -449,7 +526,8 @@ export function mountGraphicsLab(
             memory?: { usedJSHeapSize: number }
           }
           const entity = nearestEntity(player, world.places)
-          callbacks.snapshot({
+          publishSnapshot({
+            environment: environmentSnapshot(),
             transport: {
               mode: mobility.mode,
               near:
@@ -523,6 +601,7 @@ export function mountGraphicsLab(
     loop?.dispose()
     input?.dispose()
     visual?.dispose()
+    environmentVisual?.dispose()
     observer?.disconnect()
     callbacks.controller(null)
     world?.streaming?.dispose()

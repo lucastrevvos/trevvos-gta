@@ -195,6 +195,9 @@ export async function createStreamingWorld(
   let last: Point = { x: Infinity, z: Infinity }
   return {
     root,
+    get lamps() {
+      return [...active.values()].flatMap(({ world }) => world.lamps)
+    },
     obstacles,
     places,
     entityRoots,

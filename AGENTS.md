@@ -134,6 +134,18 @@ explícito do mantenedor.
 
 ## Desenvolvimento
 
+- Living City Lab L1 (#39) prioriza imersão no recorte existente. Patinete e carro
+  controlável foram adiados; não antecipar NPCs, tráfego ou áudio nesta entrega.
+- `environment.ts` é estado/regras locais, sem React/Three/Date/APIs meteorológicas.
+  `environmentVisual.ts` apresenta céu/luzes/chuva; mudanças usam comandos da sessão,
+  preservando mundo, jogador e bicicleta. TDD cobre delta, pausa, wrap e transições.
+- Ambiente padrão: 14h, 60 segundos virtuais/s (dia em 24 min ativos). Use
+  `?clock=paused&hour=14&weather=clear` para testes; `environment=reference` preserva
+  luz fixa. Compare horários com câmera/perfil iguais, sem testes e benchmarks juntos.
+- Chuva reutiliza um buffer de até 512 gotas; luzes locais 0/1/2 por perfil,
+  sem sombras próprias. Materiais emprestados/LOD acompanham ambiente sem recriar
+  texturas; descarte ambiental não libera o palette regional. #29/#36 seguem Backlog.
+
 - Use Node.js 24 (mínimo 24.15.0), npm 11 e o `package-lock.json` versionado.
 - Instale com `npm ci`; alterações intencionais de dependências usam `npm install`
   e incluem a atualização do lockfile. Evite dependências sem necessidade concreta.

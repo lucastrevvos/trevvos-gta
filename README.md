@@ -19,6 +19,12 @@ arquitetônico. Veja [fontes e decisões](docs/graphics-lab/refinement-25.md) e
 
 ## Graphics Lab
 
+**Living City Lab / L1 (#39):** relógio virtual de 24h, céu/luz solar e noturna,
+postes emissivos, céu limpo/nublado/chuva e piso molhado simplificado, simulados
+localmente. Em **Laboratório e fontes**, ajuste horário/presets, velocidade,
+pausa e clima. As mudanças preservam a sessão, a posição e a bicicleta.
+[Controles, custos e evidências](docs/playtests/issue-39.md).
+
 G7.1 / #37 acrescenta uma **bicicleta experimental gratuita** junto ao início da
 Praça XV. Pare perto dela e use **E** para montar. **W/↑** pedala, **S/↓** freia,
 **A/D ou ←/→** dirige; **Shift+S/↓** recua lentamente para manobrar;
