@@ -1,8 +1,10 @@
 import { AnimationMixer, Group, Mesh, Object3D, SkinnedMesh } from 'three'
 import { normalizeCharacter } from '../../shared/avatarAsset'
 import { createCharacterAnimation } from '../../shared/avatarAnimation'
+import { createCyclingPose, type CyclingPose } from './cyclingPose'
 
 export interface VisualMotion {
+  cycling?: CyclingPose
   x: number
   y: number
   z: number
@@ -40,7 +42,8 @@ export function createCharacterVisual(
   const model = normalizeCharacter(avatar, heightMeters)
   let skinned = false
   model.traverse((object) => {
-    if (object instanceof Mesh) object.castShadow = object.receiveShadow = true
+    if (object instanceof Mesh)
+      object.castShadow = object.receiveShadow = true
     if (object instanceof SkinnedMesh) skinned = true
   })
   const kind =
@@ -49,6 +52,8 @@ export function createCharacterVisual(
       : 'original'
   const mixer = kind === 'human' ? new AnimationMixer(avatar) : null
   const procedural = createCharacterAnimation(model)
+  const cyclingPose = createCyclingPose(model)
+  let wasCycling = false
   const settings: LocomotionSettings = avatar.userData.locomotion ?? {
     walkStrideMeters: 1.2,
     runStrideMeters: 2,
@@ -75,7 +80,30 @@ export function createCharacterVisual(
     model,
     update(motion, delta) {
       if (disposed) return
-      const dt = Number.isFinite(delta) ? Math.max(0, Math.min(0.25, delta)) : 0
+      if (motion.cycling) {
+        model.position.set(
+          motion.x,
+          motion.y + (kind === 'human' ? 0.08 : 0.22),
+          motion.z
+        )
+        model.rotation.set(0, Math.PI - motion.heading, 0)
+        model.rotateX(-motion.cycling.pitch)
+        model.rotateZ(-motion.cycling.lean)
+        cyclingPose.apply(motion.cycling)
+        wasCycling = true
+        heading = motion.heading
+        previousDistance = motion.distance
+        return
+      }
+      if (wasCycling) {
+        cyclingPose.restore()
+        wasCycling = false
+        model.rotation.x = 0
+        model.rotation.z = 0
+      }
+      const dt = Number.isFinite(delta)
+        ? Math.max(0, Math.min(0.25, delta))
+        : 0
       if (!initialized) {
         heading = motion.heading
         previousDistance = motion.distance

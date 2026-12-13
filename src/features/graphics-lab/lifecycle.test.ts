@@ -18,10 +18,13 @@ afterEach(() => {
 function framesFixture() {
   let id = 0
   const frames = new Map<number, FrameRequestCallback>()
-  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-    frames.set(++id, callback)
-    return id
-  })
+  vi.stubGlobal(
+    'requestAnimationFrame',
+    (callback: FrameRequestCallback) => {
+      frames.set(++id, callback)
+      return id
+    }
+  )
   vi.stubGlobal('cancelAnimationFrame', (key: number) => frames.delete(key))
   return {
     frames,
@@ -173,7 +176,9 @@ test('contexto perdido encerra loop/entrada, foco não reativa uma sessão em er
   const f = fixture(),
     dispose = f.mount()
   await vi.waitFor(() => expect(f.status).toHaveBeenLastCalledWith('ready'))
-  f.canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }))
+  f.canvas.dispatchEvent(
+    new Event('webglcontextlost', { cancelable: true })
+  )
   expect(f.status).toHaveBeenLastCalledWith('error')
   expect(f.frames.size).toBe(0)
   window.dispatchEvent(new Event('focus'))
@@ -206,13 +211,24 @@ test('loop entrega tempo real ao controlador, pausa fora de foco e remove callba
 test('entrada isolada aceita corrida, aliases e opostos; blur e desmontagem limpam teclas', () => {
   const canvas = document.createElement('canvas'),
     orbit = { yaw: 0, pitch: 0.3, distance: 5 },
-    pause = vi.fn()
-  const input = attachLabInput(canvas, orbit, pause)
+    pause = vi.fn(),
+    interact = vi.fn()
+  const input = attachLabInput(canvas, orbit, pause, interact)
   function key(code: string, type = 'keydown') {
     canvas.dispatchEvent(
       new KeyboardEvent(type, { code, bubbles: true, cancelable: true })
     )
   }
+  key('KeyE')
+  for (const options of [
+    { repeat: true },
+    { ctrlKey: true },
+    { isComposing: true }
+  ])
+    canvas.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'KeyE', ...options })
+    )
+  expect(interact).toHaveBeenCalledOnce()
   key('KeyW')
   key('ArrowUp')
   key('ShiftLeft')
@@ -226,6 +242,8 @@ test('entrada isolada aceita corrida, aliases e opostos; blur e desmontagem limp
   )
   expect(orbit.distance).toBeGreaterThan(5)
   input.dispose()
+  key('KeyE')
+  expect(interact).toHaveBeenCalledOnce()
   key('KeyW')
   expect(input.read().forward).toBe(0)
 })

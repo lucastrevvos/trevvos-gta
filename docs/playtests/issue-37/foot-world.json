@@ -1,0 +1,183 @@
+{
+  "commit": "4e1a37af43671cb6fdae3cfb08c3a8ab6835eded",
+  "sourceHashes": {
+    "world.ts": "5df95c8e4aa296120c6968a5703ebbfecf523a7d7db07c447496c3e303293485",
+    "physics.ts": "2453130021bba7bdbcf1ff6e660b7e01fde5b5d7a37701a11284186f3c073f19",
+    "player.ts": "a56601631ae0ae49e8bc7fb66775f627765ef0631a4e2895a80b88fe1210571a",
+    "session.ts": "80a16a7fd12a9fc44ecda2259062a86bf23959a365d8e3ce2374a873c2383efb",
+    "worldRendering.ts": "14dd2ffeed8a251b403ea7f973e0b57107671deb03d05108a60e3c1dd89c3ae8",
+    "spatialIndex.ts": "392acc41908c8d524d86c15950ba1b7fb6155c40ab6285c30fcd99a4f236958b"
+  },
+  "sourceDirty": true,
+  "browser": "160.0.8195.19",
+  "origin": "http://127.0.0.1:5173",
+  "mode": "on",
+  "fadeAblation": false,
+  "method": "Vite observational route instrumentation, no app files changed; fixed 60Hz simulation 120 warm-up + 180 measured ticks, native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.",
+  "errors": [],
+  "assets": {
+    "public/models/human/casual-walker.glb": {
+      "bytes": 1789516,
+      "sha256": "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7"
+    },
+    "public/models/human/locomotion.json": {
+      "bytes": 79076,
+      "sha256": "75e3de8b6d1c56a850600c67da9ef178a5ca509f9c6e3b1fbd0918d1ef22e487"
+    },
+    "public/data/graphics-lab/praca-xv.json": {
+      "bytes": 197029,
+      "sha256": "013dbea33a7918928c2f1b7993d068c54415a8fbf9abe5069905d74391bb7396"
+    },
+    "public/data/graphics-lab/terrain.json": {
+      "bytes": 2350,
+      "sha256": "4f3e1984ed6242aed3429a8c00e4f0c131a9baf90879abe18d533451ff1079fd"
+    }
+  },
+  "samples": [
+    {
+      "view": "figueira",
+      "profile": "balanced",
+      "walk": true,
+      "collision": true,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.082",
+        "physicsP95Ms": "0.200",
+        "loadMs": "2776",
+        "heap": "131000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": -12.404269814311936,
+          "y": -0.21511478248091118,
+          "z": 6.716761719018398,
+          "distance": 26.066319432907438
+        },
+        "camera": {
+          "position": [
+            -7.087127784964169,
+            1.9710603085042349,
+            13.029475198595854
+          ],
+          "quaternion": [
+            -0.06198308274323884,
+            0.34215124203790587,
+            0.022625644373577242,
+            0.9373252931838785
+          ]
+        },
+        "calls": 453,
+        "triangles": 416159,
+        "geometries": 404,
+        "textures": 15,
+        "candidatesPerFrame": 1.6583333333333334,
+        "surfaceCandidatesPerFrame": 9.235416666666667,
+        "cpuRender": {
+          "samples": 480,
+          "meanMs": 4.26458333445092,
+          "p95Ms": 6.300000011920929
+        },
+        "gpuTime": {
+          "samples": 479,
+          "meanMs": 6.46747131524009,
+          "p95Ms": 12.66214
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Group",
+            "triangles": 436092
+          },
+          {
+            "name": "Group",
+            "triangles": 217958
+          },
+          {
+            "name": "Group",
+            "triangles": 203108
+          },
+          {
+            "name": "Group",
+            "triangles": 169110
+          },
+          {
+            "name": "Group",
+            "triangles": 97008
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 236,
+          "far": 148,
+          "transitions": 4
+        },
+        "streaming": {
+          "states": [
+            {
+              "id": "0:0",
+              "state": "ready",
+              "ms": 751.4000000059605
+            },
+            {
+              "id": "0:1",
+              "state": "ready",
+              "ms": 1011.0999999940395
+            },
+            {
+              "id": "1:0",
+              "state": "ready",
+              "ms": 1897.9000000059605
+            },
+            {
+              "id": "-1:0",
+              "state": "ready",
+              "ms": 2147.0999999940395
+            },
+            {
+              "id": "0:-1",
+              "state": "ready",
+              "ms": 164
+            }
+          ],
+          "resident": 5,
+          "pending": 0,
+          "failed": 0,
+          "unloaded": 0,
+          "cancelled": 0,
+          "peak": 5,
+          "bytes": 40587639,
+          "loads": [
+            {
+              "id": "0:0",
+              "ms": 751.4000000059605,
+              "bytes": 24565767
+            },
+            {
+              "id": "0:1",
+              "ms": 1011.0999999940395,
+              "bytes": 2207287
+            },
+            {
+              "id": "1:0",
+              "ms": 1897.9000000059605,
+              "bytes": 3006392
+            },
+            {
+              "id": "-1:0",
+              "ms": 2147.0999999940395,
+              "bytes": 8471394
+            },
+            {
+              "id": "0:-1",
+              "ms": 164,
+              "bytes": 2336799
+            }
+          ],
+          "maxResident": 6
+        }
+      }
+    }
+  ]
+}

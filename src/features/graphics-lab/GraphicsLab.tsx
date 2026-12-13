@@ -85,6 +85,29 @@ export function GraphicsLab() {
       ) : null}
       <details className="lab-settings">
         <summary>Laboratório e fontes</summary>
+        <output aria-label="Velocidade em km/h">
+          {((snapshot?.player.speed ?? 0) * 3.6).toFixed(1)}
+        </output>
+        <button
+          type="button"
+          disabled={status !== 'ready'}
+          onClick={() => controller.current?.interactTransport?.()}
+        >
+          {snapshot?.transport?.mode === 'bicycle'
+            ? 'Desmontar bicicleta'
+            : 'Montar bicicleta'}
+        </button>
+        <output aria-label="Posição da bicicleta">
+          {snapshot?.transport
+            ? `${snapshot.transport.parked.x.toFixed(2)} / ${snapshot.transport.parked.z.toFixed(2)}`
+            : '…'}
+        </output>
+        <output aria-label="Fase da pedalada">
+          {snapshot?.transport?.phase.toFixed(4) ?? '0'}
+        </output>
+        <output aria-label="Ângulo do guidão">
+          {snapshot?.transport?.steering.toFixed(4) ?? '0'}
+        </output>
         <p>
           Praça XV → Largo da Alfândega → Mercado Público. Regiões locais de
           256 m; entorno experimental limitado.
