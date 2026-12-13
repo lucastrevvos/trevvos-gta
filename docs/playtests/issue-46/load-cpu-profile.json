@@ -1,0 +1,217 @@
+{
+  "method": "Chromium CDP CPU sampling from navigation through ready + 2.5s. Sampled self time, not exact timings or a GPU/FPS benchmark. No concurrent GPU tasks.",
+  "browser": "160.0.8195.19",
+  "readyMs": 4455.6382,
+  "top": [
+    {
+      "function": "onFirstUse",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 46117,
+      "sampledSelfMs": 1446.5520000000004
+    },
+    {
+      "function": "(idle)",
+      "url": "",
+      "line": 0,
+      "sampledSelfMs": 1296.9730000000004
+    },
+    {
+      "function": "getContext",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 51441,
+      "sampledSelfMs": 517.437
+    },
+    {
+      "function": "exports.jsxDEV",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=07a8f4bc",
+      "line": 191,
+      "sampledSelfMs": 255.25
+    },
+    {
+      "function": "(program)",
+      "url": "",
+      "line": 0,
+      "sampledSelfMs": 253.43399999999994
+    },
+    {
+      "function": "(garbage collector)",
+      "url": "",
+      "line": 0,
+      "sampledSelfMs": 177.79300000000006
+    },
+    {
+      "function": "Object3D",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 9265,
+      "sampledSelfMs": 121.59699999999998
+    },
+    {
+      "function": "texture",
+      "url": "http://127.0.0.1:5173/src/features/graphics-lab/materials.ts?t=1797126955310",
+      "line": 2,
+      "sampledSelfMs": 100.182
+    },
+    {
+      "function": "applyMatrix4",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 4354,
+      "sampledSelfMs": 68.00899999999999
+    },
+    {
+      "function": "projectObject",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 52275,
+      "sampledSelfMs": 55.41
+    },
+    {
+      "function": "Float32BufferAttribute",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 13513,
+      "sampledSelfMs": 54.59700000000001
+    },
+    {
+      "function": "renderObject",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 47579,
+      "sampledSelfMs": 49.87599999999999
+    },
+    {
+      "function": "convertBufferAttribute",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 14491,
+      "sampledSelfMs": 43.587999999999994
+    },
+    {
+      "function": "buildPlane",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 21626,
+      "sampledSelfMs": 43.042
+    },
+    {
+      "function": "bindVertexArrayObject",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 43275,
+      "sampledSelfMs": 41.19700000000001
+    },
+    {
+      "function": "partitionPavement",
+      "url": "http://127.0.0.1:5173/src/features/graphics-lab/worldRendering.ts?t=1797091759954",
+      "line": 135,
+      "sampledSelfMs": 40.355000000000004
+    },
+    {
+      "function": "setProgram",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 52535,
+      "sampledSelfMs": 40.153999999999996
+    },
+    {
+      "function": "compose",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 8582,
+      "sampledSelfMs": 40.06400000000001
+    },
+    {
+      "function": "multiplyMatrices",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 8272,
+      "sampledSelfMs": 40.041
+    },
+    {
+      "function": "updateMatrixWorld",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 10068,
+      "sampledSelfMs": 39.908
+    },
+    {
+      "function": "buildWorld",
+      "url": "http://127.0.0.1:5173/src/features/graphics-lab/world.ts?t=1797126955323",
+      "line": 166,
+      "sampledSelfMs": 39.39
+    },
+    {
+      "function": "WebGLRenderer.renderBufferDirect",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 51983,
+      "sampledSelfMs": 38.47800000000001
+    },
+    {
+      "function": "BufferAttribute",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 12771,
+      "sampledSelfMs": 38.44200000000001
+    },
+    {
+      "function": "generateUUID",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 2172,
+      "sampledSelfMs": 38.024
+    },
+    {
+      "function": "geometry",
+      "url": "http://127.0.0.1:5173/src/features/graphics-lab/world.ts?t=1797126955323",
+      "line": 45,
+      "sampledSelfMs": 34.69100000000001
+    },
+    {
+      "function": "length",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 4588,
+      "sampledSelfMs": 34.641000000000005
+    },
+    {
+      "function": "setXYZ",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 13177,
+      "sampledSelfMs": 32.891999999999996
+    },
+    {
+      "function": "ReactElement",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=07a8f4bc",
+      "line": 104,
+      "sampledSelfMs": 32.493
+    },
+    {
+      "function": "fromBufferAttribute",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 4914,
+      "sampledSelfMs": 31.947
+    },
+    {
+      "function": "query",
+      "url": "http://127.0.0.1:5173/src/features/graphics-lab/spatialIndex.ts?t=1797091759953",
+      "line": 40,
+      "sampledSelfMs": 31.761999999999997
+    },
+    {
+      "function": "getBindingState",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 43281,
+      "sampledSelfMs": 29.502
+    },
+    {
+      "function": "mergeAttributes",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three_addons_utils_BufferGeometryUtils__js.js?v=07a8f4bc",
+      "line": 170,
+      "sampledSelfMs": 26.942999999999998
+    },
+    {
+      "function": "computeVertexNormals",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 14425,
+      "sampledSelfMs": 26.918999999999997
+    },
+    {
+      "function": "copy",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 4174,
+      "sampledSelfMs": 25.934
+    },
+    {
+      "function": "getY",
+      "url": "http://127.0.0.1:5173/node_modules/.vite/deps/three.module-C7xdA_t5.js?v=07a8f4bc",
+      "line": 13087,
+      "sampledSelfMs": 24.861
+    }
+  ]
+}

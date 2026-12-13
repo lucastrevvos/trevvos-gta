@@ -20,8 +20,10 @@
     "asset:character:check": "node scripts/generate-character.mjs --check",
     "asset:human:check": "node scripts/avatar/prepare-run.mjs --check",
     "asset:regions:check": "python scripts/geography/prepare_regions.py --check",
-    "check": "npm run lint && npm run typecheck && npm test && npm run asset:character:check && npm run asset:human:check && npm run asset:regions:check && npm run asset:sound:check && npm run build",
-    "asset:sound:check": "node scripts/check-sound-assets.mjs"
+    "check": "npm run lint && npm run typecheck && npm test && npm run test:geography && npm run asset:character:check && npm run asset:human:check && npm run asset:regions:check && npm run asset:district:check && npm run asset:sound:check && npm run build",
+    "asset:sound:check": "node scripts/check-sound-assets.mjs",
+    "test:geography": "python -m unittest discover -s scripts/geography -p test_district.py",
+    "asset:district:check": "python scripts/geography/prepare_district.py --check"
   },
   "dependencies": {
     "maplibre-gl": "^6.22.0",

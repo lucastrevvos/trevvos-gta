@@ -19,6 +19,15 @@ arquitetônico. Veja [fontes e decisões](docs/graphics-lab/refinement-25.md) e
 
 ## Graphics Lab
 
+**L4.0 / #46 — preparação do distrito central:** plano e dados reais para uma
+conexão pedonal de **1,61 km** até a orla norte, via Vidal Ramos, Osmar Cunha e
+Othon Gama d'Eça. **O corredor ainda não está ativado:** faltam máscara de
+terra/água e fronteiras físicas para um catálogo irregular. `/graphics-lab`
+preserva o recorte homologado Praça XV–Alfândega–Mercado.
+Veja [mapa, bloqueios, precisão, medições e homologação](docs/graphics-lab/district-46.md).
+O Playtest #015 aceitou a #43 com ressalvas (8/15, imersão 5/10); os novos passos
+foram aprovados e o refinamento dos NPCs permanece na #45, em Backlog.
+
 **Living City Lab / L1 (#39):** relógio virtual de 24h, céu/luz solar e noturna,
 postes emissivos, céu limpo/nublado/chuva e piso molhado simplificado, simulados
 localmente. Em **Laboratório e fontes**, ajuste horário/presets, velocidade,

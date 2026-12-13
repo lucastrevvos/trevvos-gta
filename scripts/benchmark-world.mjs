@@ -260,9 +260,14 @@ try {
             p.candidates = 0
             p.surfaces = 0
             p.disjoint = 0
+            p.frameIntervals = []
           }
+          let previous = performance.now()
           for (let i = 0; i < count; i++) {
             await new Promise(globalThis.requestAnimationFrame)
+            const now = performance.now()
+            if (reset) p.frameIntervals.push(now - previous)
+            previous = now
             p.step(1 / 60)
           }
         },
@@ -307,7 +312,12 @@ try {
           p95Ms:
             sorted[
               Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))
-            ] ?? null
+            ] ?? null,
+          p99Ms:
+            sorted[
+              Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))
+            ] ?? null,
+          maxMs: sorted.at(-1) ?? null
         }
       }
       const value = (name) =>
@@ -330,6 +340,7 @@ try {
         .sort((a, b) => b.triangles - a.triangles)
       return {
         fps: value('FPS do Lab'),
+        frameIntervals: stats(p.frameIntervals ?? []),
         frameMs: value('Frame time do Lab'),
         p95Ms: value('P95 do Lab'),
         physicsMs: value('CPU física média'),
