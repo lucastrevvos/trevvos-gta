@@ -33,6 +33,7 @@ await page.addInitScript(() => {
     surfaces: 0,
     cpu: [],
     environmentCpu: [],
+    audioCpu: [],
     longTasks: [],
     gpu: [],
     disjoint: 0
@@ -139,6 +140,11 @@ await page.route('**/src/features/graphics-lab/*.ts*', async (route) => {
       /for \(const collider of (colliders|candidates)\) \{/g,
       (match) => `${match}globalThis.__labProbe.candidates++;`
     )
+  if (route.request().url().includes('/soundscape.ts'))
+    body = body.replace(
+      /cpuMs = performance.now\(\) - started;?/,
+      (match) => `${match};globalThis.__labProbe.audioCpu.push(cpuMs);`
+    )
   if (route.request().url().includes('/world.ts'))
     body = body.replace(
       /of (areas|surfaces|areaCandidates|surfaceCandidates)\)/g,
@@ -160,13 +166,17 @@ const cases = [
   { view: 'plaza', profile: 'balanced', walk: true },
   { view: 'figueira', profile: 'balanced', walk: true, collision: true }
 ].filter((scenario) =>
-  process.env.TREVVOS_BENCH_ONLY === 'collision'
-    ? scenario.collision
-    : process.env.TREVVOS_BENCH_ONLY === 'plaza'
-      ? scenario.view === 'plaza' &&
-        scenario.profile === 'balanced' &&
-        !scenario.walk
-      : true
+  process.env.TREVVOS_BENCH_ONLY === 'locomotion'
+    ? scenario.view === 'plaza' &&
+      scenario.profile === 'balanced' &&
+      scenario.walk
+    : process.env.TREVVOS_BENCH_ONLY === 'collision'
+      ? scenario.collision
+      : process.env.TREVVOS_BENCH_ONLY === 'plaza'
+        ? scenario.view === 'plaza' &&
+          scenario.profile === 'balanced' &&
+          !scenario.walk
+        : true
 )
 const samples = []
 try {
@@ -178,6 +188,12 @@ try {
       page.getByRole('status', { name: 'Estado do Graphics Lab' })
     ).toContainText('Cenário pronto', { timeout: 30000 })
     await page.locator('.lab-settings>summary').click()
+    if (process.env.TREVVOS_BENCH_AUDIO === 'on') {
+      await page
+        .getByRole('button', { name: 'Ativar áudio', exact: true })
+        .click()
+      await expect(page.getByLabel('Estado do áudio')).toHaveText('Ativo')
+    }
     await page
       .getByLabel('Qualidade gráfica')
       .selectOption(
@@ -207,6 +223,7 @@ try {
             p.measuredFrames = count
             p.cpu = []
             p.environmentCpu = []
+            p.audioCpu = []
             p.longTasks = []
             p.gpu = []
             p.candidates = 0
@@ -222,12 +239,32 @@ try {
       )
     }
     await frames(120)
+    if (process.env.TREVVOS_BENCH_BICYCLE === '1') {
+      await page.keyboard.press('e')
+      await frames(30)
+      await expect(page.getByLabel('Modo de transporte')).toHaveText(
+        'Bicicleta'
+      )
+    }
     if (scenario.collision) await page.keyboard.down('Shift')
     if (scenario.walk)
-      await page.keyboard.down(scenario.collision ? 'w' : 'd')
-    await frames(scenario.collision ? 480 : 180, true)
+      await page.keyboard.down(
+        scenario.collision || process.env.TREVVOS_BENCH_BICYCLE === '1'
+          ? 'w'
+          : 'd'
+      )
+    await frames(
+      Number(
+        process.env.TREVVOS_BENCH_FRAMES ?? (scenario.collision ? 480 : 180)
+      ),
+      true
+    )
     if (scenario.walk)
-      await page.keyboard.up(scenario.collision ? 'w' : 'd')
+      await page.keyboard.up(
+        scenario.collision || process.env.TREVVOS_BENCH_BICYCLE === '1'
+          ? 'w'
+          : 'd'
+      )
     if (scenario.collision) await page.keyboard.up('Shift')
     const measurement = await page.evaluate(() => {
       const p = globalThis.__labProbe
@@ -287,6 +324,8 @@ try {
         surfaceCandidatesPerFrame: p.surfaces / p.measuredFrames,
         cpuRender: stats(p.cpu),
         environmentCpu: stats(p.environmentCpu),
+        audioCpu: stats(p.audioCpu),
+        audio: value('Diagnóstico do áudio'),
         longTasks: p.longTasks,
         warmupLongTasks: p.warmupLongTasks,
         environment: value('Ambiente atual'),
@@ -300,7 +339,8 @@ try {
       }
     })
     const id = `${scenario.view}-${scenario.profile}${scenario.walk ? '-walk' : ''}${scenario.collision ? '-collision' : ''}`
-    await page.screenshot({ path: `${output}/${label}-${id}.png` })
+    if (process.env.TREVVOS_BENCH_SHOTS !== '0')
+      await page.screenshot({ path: `${output}/${label}-${id}.png` })
     samples.push({
       ...scenario,
       profile: process.env.TREVVOS_BENCH_PROFILE ?? scenario.profile,
@@ -333,7 +373,10 @@ try {
     'worldRendering.ts',
     'spatialIndex.ts',
     'environment.ts',
-    'environmentVisual.ts'
+    'environmentVisual.ts',
+    'soundscape.ts',
+    'soundAssets.ts',
+    'soundModel.ts'
   ]) {
     const bytes = await readFile(
       resolve(sourceRoot, 'src/features/graphics-lab', file)
@@ -364,8 +407,11 @@ try {
         origin,
         mode,
         fadeAblation: process.env.TREVVOS_BENCH_SNAP === '1',
+        audio: process.env.TREVVOS_BENCH_AUDIO ?? 'off',
+        bicycle: process.env.TREVVOS_BENCH_BICYCLE === '1',
+        measuredTicks: Number(process.env.TREVVOS_BENCH_FRAMES ?? '180'),
         method:
-          'Vite observational route instrumentation, no app files changed; fixed 60Hz simulation 120 warm-up + 180 measured ticks, native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.',
+          'Vite observational route instrumentation, no app files changed; fixed 60Hz simulation, 120 warm-up ticks (30 extra to mount bicycle); measured ticks configured below, native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.',
         errors,
         assets,
         samples

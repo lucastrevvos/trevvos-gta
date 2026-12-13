@@ -10,6 +10,7 @@ import { LabHud } from './LabHud'
 import './graphicsLab.css'
 import { REFERENCE_VIEWS } from './referenceViews'
 import { EnvironmentPanel } from './EnvironmentPanel'
+import { AudioPanel } from './AudioPanel'
 
 export function GraphicsLab() {
   const container = useRef<HTMLDivElement>(null),
@@ -86,6 +87,11 @@ export function GraphicsLab() {
       ) : null}
       <details className="lab-settings">
         <summary>Laboratório e fontes</summary>
+        <AudioPanel
+          audio={snapshot?.audio}
+          disabled={status !== 'ready'}
+          onCommand={(command) => controller.current?.audio?.(command)}
+        />
         <EnvironmentPanel
           environment={snapshot?.environment}
           disabled={status !== 'ready' || !snapshot?.environment}

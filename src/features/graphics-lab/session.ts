@@ -50,9 +50,12 @@ import {
   type Weather
 } from './environment'
 import { createEnvironmentVisual } from './environmentVisual'
+import { createSoundscape, type SoundSnapshot } from './soundscape'
+import { loadedSoundAnchors, type SoundSettings } from './soundModel'
 
 export type GraphicsProfile = 'balanced' | 'low' | 'high'
 export interface LabSnapshot {
+  audio?: SoundSnapshot
   environment?: EnvironmentSnapshot & {
     drops: number
     localLights: number
@@ -97,6 +100,7 @@ export interface LabSnapshot {
   }
 }
 export interface LabController {
+  audio?: (command: Partial<SoundSettings>) => void
   environment?: (command: EnvironmentCommand) => void
   interactTransport?: () => void
   retryRegions?: () => void
@@ -136,6 +140,8 @@ export function mountGraphicsLab(
   let visual: CharacterVisual | undefined
   let environmentVisual:
     ReturnType<typeof createEnvironmentVisual> | undefined
+  let sound: ReturnType<typeof createSoundscape> | undefined
+  const audioForward = new Vector3()
   const environmentParams = new URLSearchParams(window.location.search)
   const referenceEnvironment =
     environmentParams.get('environment') === 'reference'
@@ -228,6 +234,7 @@ export function mountGraphicsLab(
     abort.abort()
     loop?.dispose()
     input?.dispose()
+    sound?.dispose()
     observer?.disconnect()
     callbacks.status('error')
   }
@@ -324,6 +331,14 @@ export function mountGraphicsLab(
           ) !== 'off'
         )
       scene.add(world.root)
+      sound = createSoundscape({
+        anchors: () =>
+          world ? loadedSoundAnchors(world.places, world.surface) : [],
+        changed: () => {
+          if (currentSnapshot && sound && !disposed && !failed)
+            publishSnapshot({ ...currentSnapshot, audio: sound.snapshot() })
+        }
+      })
       if (!referenceEnvironment)
         environmentVisual = createEnvironmentVisual(
           scene,
@@ -481,6 +496,16 @@ export function mountGraphicsLab(
           )
         }
         environmentMs = performance.now() - environmentStart
+        sound?.update(
+          {
+            player,
+            mode: mobility.mode,
+            environment: readEnvironment(environment),
+            listener: camera.position
+          },
+          camera.getWorldDirection(audioForward),
+          delta
+        )
       }
       resize()
       observer = new ResizeObserver(resize)
@@ -492,6 +517,9 @@ export function mountGraphicsLab(
       if (disposed || failed) return
       loadMs = performance.now() - started
       callbacks.controller({
+        audio: (command) => {
+          void sound?.configure(command)
+        },
         environment: referenceEnvironment
           ? undefined
           : (command) => {
@@ -527,6 +555,7 @@ export function mountGraphicsLab(
           }
           const entity = nearestEntity(player, world.places)
           publishSnapshot({
+            audio: sound?.snapshot(),
             environment: environmentSnapshot(),
             transport: {
               mode: mobility.mode,
@@ -602,6 +631,7 @@ export function mountGraphicsLab(
     input?.dispose()
     visual?.dispose()
     environmentVisual?.dispose()
+    sound?.dispose()
     observer?.disconnect()
     callbacks.controller(null)
     world?.streaming?.dispose()

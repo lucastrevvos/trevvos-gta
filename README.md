@@ -35,6 +35,14 @@ máxima: 6 m/s (21,6 km/h), parametrizada em `bicycle.ts`.
 [Relatório, vídeo e homologação](docs/playtests/issue-37.md). O assentamento do
 Mercado (#36) e rosto/caminhada (#29) permanecem adiados em Backlog.
 
+No **Living City Lab L2 (#41)**, abra **Laboratório e fontes → Paisagem sonora →
+Ativar áudio**. Volume geral, ambiente, locomoção e mute são independentes; o som
+pausa ao sair da janela. Vento, pássaros, ruído urbano distante, noite e chuva
+acompanham as condições simuladas e os pontos residentes. Passos/rolagem seguem
+o deslocamento efetivo. São sons procedurais originais, sem gravações reais de
+Florianópolis, vozes, tráfego funcional ou serviços externos.
+Veja [homologação, vídeo com áudio, custos e limitações](docs/playtests/issue-41.md).
+
 A [issue #27](https://github.com/lucastrevvos/trevvos-gta/issues/27) acrescenta
 um humano articulado com moletom/jeans/tênis, skinning e AnimationMixer. Modelo,
 texturas e idle/walk são tevy CC0; a corrida é original MIT e reproduzível.

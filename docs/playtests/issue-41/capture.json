@@ -1,0 +1,37 @@
+{
+  "captured": "2026-12-13T03:34:28.282Z",
+  "mimeType": "video/webm;codecs=vp9,opus",
+  "audioTracks": 1,
+  "videoTracks": 1,
+  "sampleRate": 48000,
+  "bytes": 6337825,
+  "soundSamples": [
+    {
+      "label": "day-controls",
+      "rms": 0.005840702394272776,
+      "resources": "Velha Figueira · 7/9 fontes · 25 nós · 3.41 MiB PCM · 0 passos · CPU áudio 1.000 ms"
+    },
+    {
+      "label": "bicycle",
+      "rms": 0.01035720158343372,
+      "resources": "Velha Figueira · 7/9 fontes · 25 nós · 3.41 MiB PCM · 0 passos · CPU áudio 0.000 ms"
+    },
+    {
+      "label": "walk",
+      "rms": 0.020735386692703653,
+      "resources": "Velha Figueira · 7/9 fontes · 25 nós · 3.41 MiB PCM · 4 passos · CPU áudio 0.000 ms"
+    },
+    {
+      "label": "night-controls",
+      "rms": 0.007395174940677497,
+      "resources": "Centro Histórico · 5/9 fontes · 23 nós · 3.41 MiB PCM · 11 passos · CPU áudio 0.200 ms"
+    },
+    {
+      "label": "rain-controls",
+      "rms": 0.017050492936638954,
+      "resources": "Centro Histórico · 5/9 fontes · 23 nós · 3.41 MiB PCM · 11 passos · CPU áudio 0.000 ms"
+    }
+  ],
+  "errors": [],
+  "note": "Real world canvas capture + parallel tap of final native Web Audio mix. HUD appears in screenshots only. No microphone or imported soundtrack."
+}

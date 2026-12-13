@@ -135,7 +135,21 @@ explícito do mantenedor.
 ## Desenvolvimento
 
 - Living City Lab L1 (#39) prioriza imersão no recorte existente. Patinete e carro
-  controlável foram adiados; não antecipar NPCs, tráfego ou áudio nesta entrega.
+  controlável foram adiados; não antecipar NPCs ou tráfego.
+- L2 (#41) autoriza somente paisagem sonora local. `soundModel.ts` contém regras
+  puras; `soundAssets.ts` sintetiza PCM original; `soundscape.ts` possui um contexto
+  Web Audio por sessão, criado/resumido apenas por ativação explícita. Não consultar
+  APIs nem importar gravações sem licença comercial/modificação/redistribuição.
+- Listener segue posição/orientação reais da câmera. Âncoras vêm apenas de
+  `world.places` residentes; fade/stop ao retirar regiões. Máximo 7 loops + 2 impactos,
+  buffers compartilhados; passos usam distância efetiva e nunca intenção de entrada.
+  Controles não recriam mundo/veículo. Suspenda no blur/mute e libere contexto,
+  nós/listeners/timers no encerramento/context loss, inclusive resume pendente.
+- Valide regras com TDD/fake e saída nativa com Playwright. RMS/estado não comprovam
+  qualidade auditiva: escuta humana faz parte da homologação. Manifesto original
+  em `docs/graphics-lab/sound-assets-41.json`; `asset:sound:check` valida PCM/tamanhos.
+  CPU JS medida não inclui thread DSP. Não acrescentar oclusão/reverb/framework
+  preventivamente; #29/#36 continuam Backlog.
 - `environment.ts` é estado/regras locais, sem React/Three/Date/APIs meteorológicas.
   `environmentVisual.ts` apresenta céu/luzes/chuva; mudanças usam comandos da sessão,
   preservando mundo, jogador e bicicleta. TDD cobre delta, pausa, wrap e transições.
