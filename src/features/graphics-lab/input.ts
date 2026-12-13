@@ -7,7 +7,8 @@ export interface Orbit {
 export function attachLabInput(
   canvas: HTMLCanvasElement,
   orbit: Orbit,
-  pause: () => void
+  pause: () => void,
+  interact: () => void = () => {}
 ) {
   const held = new Set<string>()
   let dragging = false,
@@ -30,6 +31,17 @@ export function attachLabInput(
     pause()
   }
   function down(event: KeyboardEvent) {
+    if (
+      event.code === 'KeyE' &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !event.metaKey &&
+      !event.isComposing
+    ) {
+      event.preventDefault()
+      if (!event.repeat) interact()
+      return
+    }
     if (event.code === 'Escape') {
       clear()
       return
@@ -90,6 +102,7 @@ export function attachLabInput(
   canvas.addEventListener('contextmenu', context)
   canvas.addEventListener('wheel', wheel, { passive: false })
   return {
+    orbiting: () => dragging,
     read(): PlayerInput {
       const pressed = (...codes: string[]) =>
         codes.some((code) => held.has(code))

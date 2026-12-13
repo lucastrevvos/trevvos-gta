@@ -71,7 +71,9 @@ export function blocked(
             (dx * dx + dz * dz || 1)
         )
       )
-      return Math.hypot(point.x - a.x - dx * t, point.z - a.z - dz * t) < radius
+      return (
+        Math.hypot(point.x - a.x - dx * t, point.z - a.z - dz * t) < radius
+      )
     })
   )
 }
@@ -80,7 +82,8 @@ export function moveWithCollisions(
   dx: number,
   dz: number,
   colliders: ColliderSource,
-  bounds: Bounds
+  bounds: Bounds,
+  bodyRadius = PLAYER_RADIUS
 ) {
   const point = { x: start.x, z: start.z }
   let remaining = { x: dx, z: dz },
@@ -100,7 +103,7 @@ export function moveWithCollisions(
     }
     // A slide can leave the initial sweep AABB. Query the entire remaining
     // segment again on every contact, expanded by the body's radius + epsilon.
-    const radius = PLAYER_RADIUS + 1e-6
+    const radius = bodyRadius + 1e-6
     const candidates = Array.isArray(colliders)
       ? colliders
       : colliders.query({
@@ -116,7 +119,7 @@ export function moveWithCollisions(
             point,
             remaining,
             collider.center,
-            PLAYER_RADIUS + collider.radius,
+            bodyRadius + collider.radius,
             collider.id
           )
         )
@@ -125,12 +128,13 @@ export function moveWithCollisions(
         if (
           box &&
           (Math.max(point.x, point.x + remaining.x) <
-            box.minX - PLAYER_RADIUS ||
+            box.minX - bodyRadius ||
             Math.min(point.x, point.x + remaining.x) >
-              box.maxX + PLAYER_RADIUS ||
+              box.maxX + bodyRadius ||
             Math.max(point.z, point.z + remaining.z) <
-              box.minZ - PLAYER_RADIUS ||
-            Math.min(point.z, point.z + remaining.z) > box.maxZ + PLAYER_RADIUS)
+              box.minZ - bodyRadius ||
+            Math.min(point.z, point.z + remaining.z) >
+              box.maxZ + bodyRadius)
         )
           continue
         for (const ring of collider.rings)
@@ -141,16 +145,17 @@ export function moveWithCollisions(
                 remaining,
                 ring[i],
                 ring[(i + 1) % ring.length],
-                collider.id
+                collider.id,
+                bodyRadius
               )
             )
       }
     }
     const planes = [
-      { normal: { x: 1, z: 0 }, gap: point.x - bounds.minX - PLAYER_RADIUS },
-      { normal: { x: -1, z: 0 }, gap: bounds.maxX - PLAYER_RADIUS - point.x },
-      { normal: { x: 0, z: 1 }, gap: point.z - bounds.minZ - PLAYER_RADIUS },
-      { normal: { x: 0, z: -1 }, gap: bounds.maxZ - PLAYER_RADIUS - point.z }
+      { normal: { x: 1, z: 0 }, gap: point.x - bounds.minX - bodyRadius },
+      { normal: { x: -1, z: 0 }, gap: bounds.maxX - bodyRadius - point.x },
+      { normal: { x: 0, z: 1 }, gap: point.z - bounds.minZ - bodyRadius },
+      { normal: { x: 0, z: -1 }, gap: bounds.maxZ - bodyRadius - point.z }
     ]
     for (const { normal, gap } of planes) {
       const approach = dot(remaining, normal)
@@ -193,7 +198,10 @@ interface SweepHit {
 const dot = (a: Point, b: Point) => a.x * b.x + a.z * b.z
 export function slide(velocity: Point, normal: Point): Point {
   const into = Math.min(0, dot(velocity, normal))
-  return { x: velocity.x - normal.x * into, z: velocity.z - normal.z * into }
+  return {
+    x: velocity.x - normal.x * into,
+    z: velocity.z - normal.z * into
+  }
 }
 function sweepCircle(
   start: Point,
@@ -225,12 +233,13 @@ function sweepEdge(
   delta: Point,
   a: Point,
   b: Point,
-  id: string
+  id: string,
+  radius: number
 ): SweepHit | null {
   const x = b.x - a.x,
     z = b.z - a.z,
     length = Math.hypot(x, z)
-  if (length < 1e-9) return sweepCircle(start, delta, a, PLAYER_RADIUS, id)
+  if (length < 1e-9) return sweepCircle(start, delta, a, radius, id)
   const tangent = { x: x / length, z: z / length }
   const normal = { x: -tangent.z, z: tangent.x }
   const signed = (start.x - a.x) * normal.x + (start.z - a.z) * normal.z
@@ -238,7 +247,7 @@ function sweepEdge(
   let hit: SweepHit | null = null
   for (const side of [-1, 1]) {
     if (approach * side >= -1e-10) continue
-    const time = (side * PLAYER_RADIUS - signed) / approach
+    const time = (side * radius - signed) / approach
     if (time < -1e-7 || time > 1) continue
     const along =
       (start.x + delta.x * time - a.x) * tangent.x +
@@ -251,7 +260,7 @@ function sweepEdge(
       }
   }
   for (const vertex of [a, b]) {
-    const end = sweepCircle(start, delta, vertex, PLAYER_RADIUS, id)
+    const end = sweepCircle(start, delta, vertex, radius, id)
     if (end && (!hit || end.time < hit.time)) hit = end
   }
   return hit

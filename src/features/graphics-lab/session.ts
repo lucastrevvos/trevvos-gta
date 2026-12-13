@@ -23,13 +23,7 @@ import {
 } from './characterVisual'
 import { loadLabData, type LabData } from './geography'
 import { createWorld, type LabWorld } from './world'
-import {
-  createPlayer,
-  nearestEntity,
-  stopPlayer,
-  updatePlayer,
-  type PlayerState
-} from './player'
+import { createPlayer, nearestEntity, type PlayerState } from './player'
 import { attachLabInput, type Orbit } from './input'
 import { createThirdPersonCamera } from './camera'
 import { createGameLoop, type FrameMetrics } from './gameLoop'
@@ -37,9 +31,26 @@ import { referenceView } from './referenceViews'
 import { catalogData, loadCatalog } from './regionData'
 import { createStreamingWorld } from './streamedWorld'
 import type { StreamingSnapshot } from './streaming'
+import {
+  createMobility,
+  pauseMobility,
+  toggleTransport,
+  updateMobility
+} from './mobility'
+import { createBicycleVisual } from './bicycleVisual'
+import { blocked } from './physics'
+import { BICYCLE_CONFIG } from './bicycle'
 
 export type GraphicsProfile = 'balanced' | 'low' | 'high'
 export interface LabSnapshot {
+  transport?: {
+    mode: 'foot' | 'bicycle'
+    near: boolean
+    message: string
+    parked: { x: number; z: number }
+    phase: number
+    steering: number
+  }
   streaming?: StreamingSnapshot
   optimization: {
     enabled: boolean
@@ -70,6 +81,7 @@ export interface LabSnapshot {
   }
 }
 export interface LabController {
+  interactTransport?: () => void
   retryRegions?: () => void
   focus: () => void
   profile: (value: GraphicsProfile) => void
@@ -286,13 +298,53 @@ export function mountGraphicsLab(
         y: world.surface(view.x, view.z) + 0.03,
         heading: -view.yaw
       })
+      const mobility = createMobility({ x: -0.8, z: 1.8 }, world.surface)
+      mobility.bicycle.heading = -Math.PI / 4
+      // A single original bike is session-owned, independent of region leases.
+      // Select a nearby clear spawn; never place it in a mapped obstacle.
+      const candidates = [
+        { x: -0.8, z: 1.8 },
+        { x: -1.7, z: 1.3 },
+        { x: -3, z: 2 },
+        { x: 3, z: 3 },
+        { x: 0, z: 3 },
+        { x: 0, z: -3 }
+      ]
+      const spawn = candidates.find(
+        (p) =>
+          !world!.collisionSource
+            .query({
+              minX: p.x - 1.05,
+              maxX: p.x + 1.05,
+              minZ: p.z - 1.05,
+              maxZ: p.z + 1.05
+            })
+            .some((c) => blocked(p, c, BICYCLE_CONFIG.radius))
+      )
+      if (spawn)
+        Object.assign(mobility.bicycle, spawn, {
+          y: world.surface(spawn.x, spawn.z) + 0.03
+        })
+      const bicycleVisual = createBicycleVisual()
+      scene.add(bicycleVisual.model)
+      let interactionRequested = false,
+        manualCamera = 0
+      const interact = () => {
+        interactionRequested = true
+      }
       const follow = createThirdPersonCamera(
         camera,
         world.obstacles,
         world.surface
       )
-      input = attachLabInput(renderer.domElement, orbit, () =>
-        stopPlayer(player)
+      input = attachLabInput(
+        renderer.domElement,
+        orbit,
+        () => {
+          interactionRequested = false
+          pauseMobility(mobility, player)
+        },
+        interact
       )
       function update(delta: number) {
         if (!world || !input) return
@@ -301,17 +353,19 @@ export function mountGraphicsLab(
           z: player.velocityZ
         })
         world.streaming?.commit()
+        if (interactionRequested) {
+          interactionRequested = false
+          toggleTransport(mobility, player, world)
+        }
         const physicsStart = performance.now()
         const queriesBefore = world.queryStats()
-        updatePlayer(
+        updateMobility(
+          mobility,
           player,
           input.read(),
           orbit.yaw,
           delta,
-          world.collisionSource,
-          world.playable,
-          world.surface,
-          world.slope
+          world
         )
         physicsTimes.push(performance.now() - physicsStart)
         const queriesAfter = world.queryStats()
@@ -319,8 +373,44 @@ export function mountGraphicsLab(
           queriesAfter.collisions - queriesBefore.collisions
         surfaceCandidates = queriesAfter.surfaces - queriesBefore.surfaces
         if (physicsTimes.length > 120) physicsTimes.shift()
-        visual?.update(player, delta)
-        follow(player, orbit, delta)
+        const riding = mobility.mode === 'bicycle',
+          bike = mobility.bicycle
+        bicycleVisual.update(bike, riding)
+        visual?.update(
+          {
+            ...player,
+            cycling: riding
+              ? {
+                  phase: bike.pedalPhase,
+                  steer: bike.steer,
+                  lean: bike.lean,
+                  pitch: bike.pitch
+                }
+              : undefined
+          },
+          delta
+        )
+        if (input.orbiting()) manualCamera = 1.4
+        else manualCamera = Math.max(0, manualCamera - delta)
+        if (riding && player.speed > 0.3 && !manualCamera) {
+          const difference = Math.atan2(
+            Math.sin(-player.heading - orbit.yaw),
+            Math.cos(-player.heading - orbit.yaw)
+          )
+          orbit.yaw += difference * -Math.expm1(-Math.min(0.1, delta) / 0.6)
+        }
+        follow(
+          player,
+          riding
+            ? {
+                ...orbit,
+                distance:
+                  Math.max(orbit.distance, 6.4) +
+                  Math.min(1.6, player.speed * 0.2)
+              }
+            : orbit,
+          delta
+        )
         world.updateVisuals(camera, height, profile, delta)
         sun.position.set(player.x - 70, player.y + 110, player.z + 50)
         sun.target.position.set(player.x, player.y, player.z)
@@ -335,6 +425,10 @@ export function mountGraphicsLab(
       if (disposed || failed) return
       loadMs = performance.now() - started
       callbacks.controller({
+        interactTransport: () => {
+          interact()
+          renderer?.domElement.focus({ preventScroll: true })
+        },
         retryRegions: () => world?.streaming?.retry(),
         focus: () => renderer?.domElement.focus({ preventScroll: true }),
         profile: setProfile,
@@ -356,6 +450,18 @@ export function mountGraphicsLab(
           }
           const entity = nearestEntity(player, world.places)
           callbacks.snapshot({
+            transport: {
+              mode: mobility.mode,
+              near:
+                Math.hypot(
+                  player.x - mobility.bicycle.x,
+                  player.z - mobility.bicycle.z
+                ) <= 2.4,
+              message: mobility.message,
+              parked: { x: mobility.bicycle.x, z: mobility.bicycle.z },
+              phase: mobility.bicycle.pedalPhase,
+              steering: mobility.bicycle.steer
+            },
             streaming: world.streaming?.snapshot(),
             optimization: world.optimizationStats(),
             avatar: visual!.snapshot(),

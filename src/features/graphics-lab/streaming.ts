@@ -104,9 +104,14 @@ export class RegionStreamer {
     if (this.dead) return
     this.position = { ...position }
     this.protected = this.closure(regionId(position))
+    // A bicycle gets up to six seconds of lead time; pedestrian policy is unchanged.
+    const lead = Math.min(
+      6,
+      4 + Math.max(0, Math.hypot(velocity.x, velocity.z) - 4.5) * 1.3
+    )
     const predicted = {
-      x: position.x + velocity.x * 4,
-      z: position.z + velocity.z * 4
+      x: position.x + velocity.x * lead,
+      z: position.z + velocity.z * lead
     }
     const rank = (s: RegionSpec) =>
       this.protected.has(s.id)

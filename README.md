@@ -19,6 +19,16 @@ arquitetônico. Veja [fontes e decisões](docs/graphics-lab/refinement-25.md) e
 
 ## Graphics Lab
 
+G7.1 / #37 acrescenta uma **bicicleta experimental gratuita** junto ao início da
+Praça XV. Pare perto dela e use **E** para montar. **W/↑** pedala, **S/↓** freia,
+**A/D ou ←/→** dirige; **Shift+S/↓** recua lentamente para manobrar;
+**E** freia e desmonta quando houver espaço seguro.
+A bicicleta permanece estacionada e a caminhada continua disponível. HUD mostra
+modalidade e km/h; mouse/roda continuam inspecionando a cena. Velocidade inicial
+máxima: 6 m/s (21,6 km/h), parametrizada em `bicycle.ts`.
+[Relatório, vídeo e homologação](docs/playtests/issue-37.md). O assentamento do
+Mercado (#36) e rosto/caminhada (#29) permanecem adiados em Backlog.
+
 A [issue #27](https://github.com/lucastrevvos/trevvos-gta/issues/27) acrescenta
 um humano articulado com moletom/jeans/tênis, skinning e AnimationMixer. Modelo,
 texturas e idle/walk são tevy CC0; a corrida é original MIT e reproduzível.

@@ -16,6 +16,23 @@ const flush = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve()
 }
 describe('regional streaming contracts (TDD)', () => {
+  it('higher effective speed prefetches farther ahead without increasing residency', async () => {
+    const requests: string[] = []
+    const manager = new RegionStreamer(
+      specs,
+      async (spec) => {
+        requests.push(spec.id)
+        return { bytes: 100, activate() {}, dispose() {} }
+      },
+      { prefetch: 105, maxResident: 3 }
+    )
+    manager.update({ x: 0, z: 0 }, { x: 6, z: 0 })
+    await flush()
+    manager.commit()
+    expect(requests).toEqual(['0:0', '1:0'])
+    expect(manager.snapshot().peak).toBeLessThanOrEqual(3)
+    manager.dispose()
+  })
   it('velocity prioritizes forward neighbors and obsolete work is aborted before activation', async () => {
     const requested: string[] = [],
       signals: AbortSignal[] = [],

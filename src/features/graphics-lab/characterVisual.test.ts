@@ -29,10 +29,14 @@ afterEach(() => {
 async function fixture() {
   const source = await loadSource(),
     settings = parseLocomotion(
-      JSON.parse(await readFile('public/models/human/locomotion.json', 'utf8'))
+      JSON.parse(
+        await readFile('public/models/human/locomotion.json', 'utf8')
+      )
     )
   source.animations = [
-    ...source.animations.filter((clip) => ['idle', 'walk'].includes(clip.name)),
+    ...source.animations.filter((clip) =>
+      ['idle', 'walk'].includes(clip.name)
+    ),
     settings.run
   ]
   source.userData.characterVariant = 'human'
@@ -78,7 +82,10 @@ test('GLB real tem skinning normalizado, 55 juntas e clipes completos na escala 
     const weights = object.geometry.attributes.skinWeight
     for (let i = 0; i < weights.count; i++)
       expect(
-        weights.getX(i) + weights.getY(i) + weights.getZ(i) + weights.getW(i)
+        weights.getX(i) +
+          weights.getY(i) +
+          weights.getZ(i) +
+          weights.getW(i)
       ).toBeCloseTo(1, 3)
   })
   expect(meshes).toBe(1)
@@ -203,7 +210,10 @@ test('mixer e skeleton compartilhado liberam caches/bone texture uma vez; origin
   const { visual, source } = await fixture()
   const stop = vi.spyOn(AnimationMixer.prototype, 'stopAllAction'),
     uncache = vi.spyOn(AnimationMixer.prototype, 'uncacheRoot')
-  const mesh = source.getObjectByProperty('isSkinnedMesh', true) as SkinnedMesh
+  const mesh = source.getObjectByProperty(
+    'isSkinnedMesh',
+    true
+  ) as SkinnedMesh
   mesh.skeleton.computeBoneTexture()
   const release = vi.spyOn(mesh.skeleton.boneTexture!, 'dispose')
   source.add(mesh.clone())
@@ -219,4 +229,25 @@ test('mixer e skeleton compartilhado liberam caches/bone texture uma vez; origin
   )
   live.push(original)
   expect(original.snapshot().kind).toBe('original')
+})
+test('cycling pose follows pedals without changing pedestrian clips and restores walking', async () => {
+  const { visual, source, motion, step } = await fixture()
+  const clips = source.animations.map((c) => c.toJSON())
+  const cycling = { phase: 0, steer: 0, lean: 0, pitch: 0 }
+  visual.update({ ...motion, cycling }, 1 / 60)
+  const foot = source
+    .getObjectByName('foot_L')!
+    .getWorldPosition(new Vector3())
+  visual.update(
+    { ...motion, cycling: { ...cycling, phase: Math.PI } },
+    1 / 60
+  )
+  const next = source
+    .getObjectByName('foot_L')!
+    .getWorldPosition(new Vector3())
+  expect(next.distanceTo(foot)).toBeGreaterThan(0.15)
+  expect(next.toArray().every(Number.isFinite)).toBe(true)
+  expect(source.animations.map((c) => c.toJSON())).toEqual(clips)
+  step('walk', 90)
+  expect(visual.snapshot().weights.walk).toBeGreaterThan(0.99)
 })

@@ -84,18 +84,37 @@ export function LabHud({
         <p className="lab-eyebrow">N ↑ · Centro Histórico · 120 m</p>
         <div className="lab-telemetry">
           <output aria-label="Velocidade no Lab">
-            {(player?.speed ?? 0).toFixed(1)} <small>m/s</small>
+            {(
+              (player?.speed ?? 0) *
+              (snapshot?.transport?.mode === 'bicycle' ? 3.6 : 1)
+            ).toFixed(1)}{' '}
+            <small>
+              {snapshot?.transport?.mode === 'bicycle' ? 'km/h' : 'm/s'}
+            </small>
           </output>
           <output aria-label="Orientação no Lab">
             {heading.toFixed(0)}°
           </output>
         </div>
+        <p aria-label="Modo de transporte">
+          {snapshot?.transport?.mode === 'bicycle' ? 'Bicicleta' : 'A pé'}
+        </p>
+        <p role="status" aria-label="Interação de transporte">
+          {snapshot?.transport?.message ||
+            (snapshot?.transport?.near
+              ? 'E · montar bicicleta gratuita experimental'
+              : 'Bicicleta experimental próxima ao início da Praça XV · E para interagir')}
+        </p>
         <p role="status" aria-label="Animação no Lab">
-          {player?.animation === 'run'
-            ? 'Correndo'
-            : player?.animation === 'walk'
-              ? 'Caminhando'
-              : 'Parado'}
+          {snapshot?.transport?.mode === 'bicycle'
+            ? player && player.speed > 0.1
+              ? 'Pedalando'
+              : 'Bicicleta parada'
+            : player?.animation === 'run'
+              ? 'Correndo'
+              : player?.animation === 'walk'
+                ? 'Caminhando'
+                : 'Parado'}
         </p>
         <p className="lab-nearest" aria-label="Local próximo">
           {snapshot?.nearest ?? 'Centro histórico de Florianópolis'}
@@ -117,9 +136,11 @@ export function LabHud({
               ? `Obstáculo · ${snapshot?.collisionName ?? 'objeto do cenário'}`
               : player?.groundBlock
                 ? player.groundBlock === 'slope'
-                  ? 'Inclinação acima do limite deste pedestre. Contorne a área.'
-                  : 'Desnível alto demais para este pedestre. Procure uma passagem.'
-                : 'WASD / setas · Shift para correr · arraste para orbitar'}
+                  ? 'Inclinação acima do limite desta modalidade. Contorne a área.'
+                  : 'Desnível alto demais para esta modalidade. Procure uma passagem.'
+                : snapshot?.transport?.mode === 'bicycle'
+                  ? 'W/↑ pedala · S/↓ freia · A/D dirige · Shift+S recua · E desmonta'
+                  : 'WASD / setas · Shift para correr · E bicicleta · arraste para orbitar'}
       </p>
     </aside>
   )

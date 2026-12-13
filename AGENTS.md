@@ -119,6 +119,18 @@ explícito do mantenedor.
   Rode também a regressão MapLibre; screenshots/vídeos devem ser da aplicação real.
 - Não antecipar missões, economia, KM One, veículos controláveis, multiplayer,
   Instagram, clima real, backend ou cidade inteira nesta fase.
+- Exceção autorizada na #37: apenas bicicleta jogável. `mobility.ts` cuida das
+  transições; `bicycle.ts` simula a 120 Hz; `bicycleVisual.ts`/`cyclingPose.ts`
+  apresentam bicicleta/rig. Entrada continua em `input.ts`. Não criar framework
+  genérico nem antecipar patinete/carro. Preserve velocidades/clipes do pedestre.
+- Montagem exige proximidade e caminho livre; desmontagem freia antes de procurar
+  apoio lateral seguro. Bicicleta estacionada permanece como objeto da sessão,
+  com colisor conservador consultado por proximidade. Sweeps recebem raio explícito
+  para bicicleta e mantêm 0,32 m por padrão no pedestre; terreno/guardas de streaming
+  usam o envelope inteiro. Rodas/pedais consomem distância efetiva, nunca root motion.
+- #35 foi homologado com ressalvas (Playtest #011, 15/15, nota 6/10). O Mercado
+  parcialmente encoberto fica explicitamente adiado na #36/Backlog. Não investigar
+  nem corrigir esse assentamento na entrega da bicicleta; #29 também segue Backlog.
 
 ## Desenvolvimento
 
