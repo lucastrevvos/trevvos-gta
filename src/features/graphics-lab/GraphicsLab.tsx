@@ -9,6 +9,7 @@ import type { LabData } from './geography'
 import { LabHud } from './LabHud'
 import './graphicsLab.css'
 import { REFERENCE_VIEWS } from './referenceViews'
+import { EnvironmentPanel } from './EnvironmentPanel'
 
 export function GraphicsLab() {
   const container = useRef<HTMLDivElement>(null),
@@ -46,7 +47,7 @@ export function GraphicsLab() {
     >
       <div className="lab-canvas" ref={container} />
       <header className="lab-header">
-        <p className="lab-eyebrow">Trevvos / Graphics & Gameplay</p>
+        <p className="lab-eyebrow">Trevvos / Living City Lab</p>
         <h1>Centro Histórico</h1>
         <p>Florianópolis · Graphics Lab experimental</p>
       </header>
@@ -85,6 +86,13 @@ export function GraphicsLab() {
       ) : null}
       <details className="lab-settings">
         <summary>Laboratório e fontes</summary>
+        <EnvironmentPanel
+          environment={snapshot?.environment}
+          disabled={status !== 'ready' || !snapshot?.environment}
+          onCommand={(command) =>
+            controller.current?.environment?.(command)
+          }
+        />
         <output aria-label="Velocidade em km/h">
           {((snapshot?.player.speed ?? 0) * 3.6).toFixed(1)}
         </output>

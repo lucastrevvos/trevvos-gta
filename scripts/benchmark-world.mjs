@@ -32,9 +32,16 @@ await page.addInitScript(() => {
     candidates: 0,
     surfaces: 0,
     cpu: [],
+    environmentCpu: [],
+    longTasks: [],
     gpu: [],
     disjoint: 0
   })
+  if (PerformanceObserver.supportedEntryTypes.includes('longtask'))
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries())
+        p.longTasks.push({ start: entry.startTime, ms: entry.duration })
+    }).observe({ entryTypes: ['longtask'] })
   globalThis.__labCount = (list) => {
     p.surfaces += list.length
     return list
@@ -92,6 +99,11 @@ await page.route('**/src/features/graphics-lab/*.ts*', async (route) => {
     )
   if (route.request().url().includes('/session.ts')) {
     body = body
+      .replace(
+        /environmentMs = performance.now\(\) - environmentStart;?/,
+        (match) =>
+          `${match};globalThis.__labProbe.environmentCpu.push(environmentMs);`
+      )
       .replace(
         /scene\.add\(world\.root\);?/,
         (match) => `${match};globalThis.__labProbe.world = world;`
@@ -160,7 +172,7 @@ const samples = []
 try {
   for (const scenario of cases) {
     await page.goto(
-      `${origin}/graphics-lab?view=${scenario.view}&optimization=${mode}&streaming=${process.env.TREVVOS_BENCH_STREAMING ?? 'off'}`
+      `${origin}/graphics-lab?view=${scenario.view}&optimization=${mode}&streaming=${process.env.TREVVOS_BENCH_STREAMING ?? 'off'}&clock=paused&environment=${process.env.TREVVOS_BENCH_ENV ?? 'reference'}&hour=${process.env.TREVVOS_BENCH_HOUR ?? '14'}&weather=${process.env.TREVVOS_BENCH_WEATHER ?? 'clear'}`
     )
     await expect(
       page.getByRole('status', { name: 'Estado do Graphics Lab' })
@@ -178,6 +190,12 @@ try {
         .uncheck()
     await page.locator('.lab-settings>summary').click()
     await page.getByRole('button', { name: 'Explorar cenário' }).click()
+    if (!scenario.walk && process.env.TREVVOS_BENCH_SKY === '1') {
+      await page.mouse.move(800, 430)
+      await page.mouse.down({ button: 'right' })
+      await page.mouse.move(520, 230, { steps: 12 })
+      await page.mouse.up({ button: 'right' })
+    }
     async function frames(count, reset = false) {
       await page.evaluate(
         async ({ count, reset }) => {
@@ -185,8 +203,11 @@ try {
           if (!p.step || !p.renderer || !p.controlled)
             throw new Error('Vite probe anchors did not match')
           if (reset) {
+            p.warmupLongTasks = p.longTasks
             p.measuredFrames = count
             p.cpu = []
+            p.environmentCpu = []
+            p.longTasks = []
             p.gpu = []
             p.candidates = 0
             p.surfaces = 0
@@ -265,6 +286,11 @@ try {
         candidatesPerFrame: p.candidates / p.measuredFrames,
         surfaceCandidatesPerFrame: p.surfaces / p.measuredFrames,
         cpuRender: stats(p.cpu),
+        environmentCpu: stats(p.environmentCpu),
+        longTasks: p.longTasks,
+        warmupLongTasks: p.warmupLongTasks,
+        environment: value('Ambiente atual'),
+        environmentResources: value('Recursos ambientais'),
         gpuTime: p.gpuSupported ? stats(p.gpu) : null,
         gpuUnsupported: !p.gpuSupported,
         disjointSamples: p.disjoint,
@@ -275,7 +301,11 @@ try {
     })
     const id = `${scenario.view}-${scenario.profile}${scenario.walk ? '-walk' : ''}${scenario.collision ? '-collision' : ''}`
     await page.screenshot({ path: `${output}/${label}-${id}.png` })
-    samples.push({ ...scenario, measurement })
+    samples.push({
+      ...scenario,
+      profile: process.env.TREVVOS_BENCH_PROFILE ?? scenario.profile,
+      measurement
+    })
     console.log(
       `${label} ${id}: ${measurement.calls} calls / ${measurement.triangles} triangles; physics ${measurement.physicsMs}ms; GPU ${JSON.stringify(measurement.gpuTime)}`
     )
@@ -301,7 +331,9 @@ try {
     'player.ts',
     'session.ts',
     'worldRendering.ts',
-    'spatialIndex.ts'
+    'spatialIndex.ts',
+    'environment.ts',
+    'environmentVisual.ts'
   ]) {
     const bytes = await readFile(
       resolve(sourceRoot, 'src/features/graphics-lab', file)

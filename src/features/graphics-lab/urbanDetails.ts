@@ -107,7 +107,7 @@ export function createUrbanLamp(m: Materials) {
   for (const side of [-1, 0, 1]) {
     const x = side * 0.42,
       y = side === 0 ? 4.5 : 4.15
-    b.add(new SphereGeometry(0.19, 8, 6), m.trim, x, y, 0)
+    b.add(new SphereGeometry(0.19, 8, 6), m.lamp, x, y, 0)
     b.add(new CylinderGeometry(0.12, 0.2, 0.12, 8), m.metal, x, y - 0.2, 0)
     b.box(m.metal, x / 2, 3.85, 0, Math.abs(x) + 0.1, 0.055, 0.06)
   }
