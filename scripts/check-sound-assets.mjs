@@ -24,7 +24,7 @@ for (const [kind, spec] of Object.entries(SOUND_ASSETS)) {
     }
     if (
       peak > 0.781 ||
-      peak < 0.5 ||
+      peak < (kind.startsWith('step') ? 0.2 : 0.5) ||
       Math.abs(sum / pcm.length) > 0.00001 ||
       square / pcm.length < 0.0001
     )

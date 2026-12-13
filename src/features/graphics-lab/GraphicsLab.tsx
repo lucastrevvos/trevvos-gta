@@ -11,6 +11,7 @@ import './graphicsLab.css'
 import { REFERENCE_VIEWS } from './referenceViews'
 import { EnvironmentPanel } from './EnvironmentPanel'
 import { AudioPanel } from './AudioPanel'
+import { PedestrianPanel } from './PedestrianPanel'
 
 export function GraphicsLab() {
   const container = useRef<HTMLDivElement>(null),
@@ -91,6 +92,15 @@ export function GraphicsLab() {
           audio={snapshot?.audio}
           disabled={status !== 'ready'}
           onCommand={(command) => controller.current?.audio?.(command)}
+        />
+        <PedestrianPanel
+          population={snapshot?.pedestrians}
+          unavailable={snapshot?.pedestriansUnavailable ?? false}
+          disabled={status !== 'ready'}
+          onCommand={(command) =>
+            controller.current?.pedestrians?.(command)
+          }
+          onRetry={() => controller.current?.retryPedestrians?.()}
         />
         <EnvironmentPanel
           environment={snapshot?.environment}

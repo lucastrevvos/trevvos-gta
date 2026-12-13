@@ -5,7 +5,7 @@
   "origin": "Original deterministic synthesis in src/features/graphics-lab/soundAssets.ts; no external recordings, textures or samples",
   "format": "Float32 PCM generated locally on opt-in; no downloaded audio files",
   "sampleRate": 22050,
-  "totalPcmBytes": 3575628,
+  "totalPcmBytes": 3559752,
   "files": [
     {
       "id": "wind",
@@ -51,24 +51,24 @@
     },
     {
       "id": "step0",
-      "seconds": 0.18,
+      "seconds": 0.12,
       "channels": 1,
-      "pcmBytes": 15876,
-      "sha256": "9b7a2069f4abb9c3adcf03d5a5616f7d11b4e4545fada0ad07d14de13892ef89"
+      "pcmBytes": 10584,
+      "sha256": "721ff1e69b4dc26d6d3613d99001ba5297e5658044aaa844e5a95c014d849507"
     },
     {
       "id": "step1",
-      "seconds": 0.18,
+      "seconds": 0.12,
       "channels": 1,
-      "pcmBytes": 15876,
-      "sha256": "9a036a65983b105f9b4bf55a0f95c50d2df3dee3ae15c03041778065f48626da"
+      "pcmBytes": 10584,
+      "sha256": "2e6dc236fdf1d7eded2f9f1950da661f8196a7eaeb98aa2d27dcd352e6675547"
     },
     {
       "id": "step2",
-      "seconds": 0.18,
+      "seconds": 0.12,
       "channels": 1,
-      "pcmBytes": 15876,
-      "sha256": "82e8d5bfd209d8f38ba50a4ca3266619a318f0c067f7520933ba8b2887748e01"
+      "pcmBytes": 10584,
+      "sha256": "9c8a0fa477048f0d8315859d429defdda8fec6b5431c1afebd68bef106491a79"
     }
   ]
 }

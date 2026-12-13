@@ -105,6 +105,13 @@ test('failed neighbor stays physically closed, retry opens it without teleport o
     .getByRole('button', { name: 'Ativar áudio', exact: true })
     .click()
   await expect(page.getByLabel('Estado do áudio')).toHaveText('Ativo')
+  await expect
+    .poll(
+      async () =>
+        Number(await page.getByLabel('NPCs ativos').textContent()),
+      { timeout: 20000 }
+    )
+    .toBeGreaterThan(0)
   await page.locator('.lab-settings>summary').click()
   await page.getByRole('button', { name: 'Explorar cenário' }).click()
   await walkCorridor(page, async () => {}, {
@@ -163,5 +170,18 @@ test('failed neighbor stays physically closed, retry opens it without teleport o
   )
   expect(voices).toBeGreaterThan(0)
   expect(voices).toBeLessThanOrEqual(9)
+  await expect
+    .poll(
+      async () =>
+        Number(await page.getByLabel('NPCs ativos').textContent()),
+      { timeout: 15000 }
+    )
+    .toBeGreaterThan(0)
+  expect(
+    Number(await page.getByLabel('NPCs ativos').textContent())
+  ).toBeLessThanOrEqual(24)
+  await expect(page.getByLabel('Diagnóstico dos pedestres')).toContainText(
+    /\/ [1-9]\d* retirados/
+  )
   await expect(page.locator('canvas')).toHaveCount(1)
 })

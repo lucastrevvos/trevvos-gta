@@ -13,7 +13,7 @@ import {
   WebGLRenderer,
   type Object3D
 } from 'three'
-import { LAB_AVATAR, loadLabAvatar } from './assets'
+import { LAB_AVATAR, loadLabAvatar, loadOriginalAvatar } from './assets'
 import { Sky } from 'three/addons/objects/Sky.js'
 import { disposeCharacter } from '../../shared/avatarAsset'
 import {
@@ -52,9 +52,16 @@ import {
 import { createEnvironmentVisual } from './environmentVisual'
 import { createSoundscape, type SoundSnapshot } from './soundscape'
 import { loadedSoundAnchors, type SoundSettings } from './soundModel'
+import {
+  createPedestrianSession,
+  type PedestrianCommand,
+  type PedestrianDiagnostics
+} from './pedestrianSession'
 
 export type GraphicsProfile = 'balanced' | 'low' | 'high'
 export interface LabSnapshot {
+  pedestrians?: PedestrianDiagnostics
+  pedestriansUnavailable?: boolean
   audio?: SoundSnapshot
   environment?: EnvironmentSnapshot & {
     drops: number
@@ -100,6 +107,8 @@ export interface LabSnapshot {
   }
 }
 export interface LabController {
+  pedestrians?: (command: PedestrianCommand) => void
+  retryPedestrians?: () => void
   audio?: (command: Partial<SoundSettings>) => void
   environment?: (command: EnvironmentCommand) => void
   interactTransport?: () => void
@@ -141,6 +150,10 @@ export function mountGraphicsLab(
   let environmentVisual:
     ReturnType<typeof createEnvironmentVisual> | undefined
   let sound: ReturnType<typeof createSoundscape> | undefined
+  let pedestrians: ReturnType<typeof createPedestrianSession> | undefined
+  let pedestriansLoading = false,
+    pedestriansUnavailable = false,
+    currentData: LabData | undefined
   const audioForward = new Vector3()
   const environmentParams = new URLSearchParams(window.location.search)
   const referenceEnvironment =
@@ -154,6 +167,40 @@ export function mountGraphicsLab(
   })
   let environmentMs = 0
   let currentSnapshot: LabSnapshot | undefined
+  function publishData(value: LabData) {
+    currentData = value
+    callbacks.data(value)
+  }
+  async function loadPedestrians() {
+    if (pedestriansLoading || pedestrians || disposed || failed) return
+    pedestriansLoading = true
+    pedestriansUnavailable = false
+    try {
+      const template = await loadOriginalAvatar(abort.signal)
+      if (disposed || failed) {
+        disposeCharacter(template)
+        return
+      }
+      pedestrians = createPedestrianSession(template)
+      pedestrians.configure({
+        enabled:
+          environmentParams.get('pedestrians') === 'on' ||
+          (!referenceEnvironment &&
+            environmentParams.get('pedestrians') !== 'off')
+      })
+      scene.add(pedestrians.root)
+    } catch {
+      if (!abort.signal.aborted) pedestriansUnavailable = true
+    } finally {
+      pedestriansLoading = false
+      if (currentSnapshot && !disposed && !failed)
+        publishSnapshot({
+          ...currentSnapshot,
+          pedestrians: pedestrians?.snapshot(),
+          pedestriansUnavailable
+        })
+    }
+  }
   function environmentSnapshot() {
     const resources = environmentVisual?.snapshot()
     return {
@@ -235,6 +282,7 @@ export function mountGraphicsLab(
     loop?.dispose()
     input?.dispose()
     sound?.dispose()
+    pedestrians?.dispose()
     observer?.disconnect()
     callbacks.status('error')
   }
@@ -260,7 +308,7 @@ export function mountGraphicsLab(
         ? catalogData(catalog)
         : await (dependencies?.data ?? loadLabData)(abort.signal)
       if (disposed) return
-      callbacks.data(data)
+      publishData(data)
       renderer = (
         dependencies?.renderer ??
         (() =>
@@ -318,7 +366,7 @@ export function mountGraphicsLab(
           catalog,
           abort.signal,
           view,
-          callbacks.data,
+          publishData,
           new URLSearchParams(window.location.search).get(
             'optimization'
           ) !== 'off'
@@ -331,6 +379,7 @@ export function mountGraphicsLab(
           ) !== 'off'
         )
       scene.add(world.root)
+      void loadPedestrians()
       sound = createSoundscape({
         anchors: () =>
           world ? loadedSoundAnchors(world.places, world.surface) : [],
@@ -506,6 +555,21 @@ export function mountGraphicsLab(
           camera.getWorldDirection(audioForward),
           delta
         )
+        const conditions = readEnvironment(environment)
+        pedestrians?.update(
+          currentData ?? data,
+          world,
+          {
+            player,
+            bicycle: mobility.bicycle,
+            riding: mobility.mode === 'bicycle',
+            daylight: conditions.daylight,
+            rain: conditions.rain,
+            profile
+          },
+          camera,
+          delta
+        )
       }
       resize()
       observer = new ResizeObserver(resize)
@@ -517,6 +581,17 @@ export function mountGraphicsLab(
       if (disposed || failed) return
       loadMs = performance.now() - started
       callbacks.controller({
+        pedestrians: (command) => {
+          pedestrians?.configure(command)
+          if (currentSnapshot)
+            publishSnapshot({
+              ...currentSnapshot,
+              pedestrians: pedestrians?.snapshot()
+            })
+        },
+        retryPedestrians: () => {
+          void loadPedestrians()
+        },
         audio: (command) => {
           void sound?.configure(command)
         },
@@ -555,6 +630,8 @@ export function mountGraphicsLab(
           }
           const entity = nearestEntity(player, world.places)
           publishSnapshot({
+            pedestrians: pedestrians?.snapshot(),
+            pedestriansUnavailable,
             audio: sound?.snapshot(),
             environment: environmentSnapshot(),
             transport: {
@@ -632,6 +709,7 @@ export function mountGraphicsLab(
     visual?.dispose()
     environmentVisual?.dispose()
     sound?.dispose()
+    pedestrians?.dispose()
     observer?.disconnect()
     callbacks.controller(null)
     world?.streaming?.dispose()

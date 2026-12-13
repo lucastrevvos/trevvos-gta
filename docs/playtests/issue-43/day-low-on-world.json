@@ -1,0 +1,320 @@
+{
+  "commit": "5b9714a2876d3c47fc1a7786a8ae2bbfc1020967",
+  "sourceHashes": {
+    "world.ts": "8f66d8829e482466dbbd22a4be9dfd86dc221e31ef97d24fe8657ee25245317f",
+    "physics.ts": "2453130021bba7bdbcf1ff6e660b7e01fde5b5d7a37701a11284186f3c073f19",
+    "player.ts": "a56601631ae0ae49e8bc7fb66775f627765ef0631a4e2895a80b88fe1210571a",
+    "session.ts": "184b88c7c1f2ac1efd95af64a265ead04b8dbb8378320232b7236f74da3b3eac",
+    "worldRendering.ts": "14dd2ffeed8a251b403ea7f973e0b57107671deb03d05108a60e3c1dd89c3ae8",
+    "spatialIndex.ts": "392acc41908c8d524d86c15950ba1b7fb6155c40ab6285c30fcd99a4f236958b",
+    "environment.ts": "37a401d4347fc34b0784318102bd9a04a160bf6815a52dec3a37bbaba314c257",
+    "environmentVisual.ts": "227a4384bd8b2541db05b2b10672e0ed88b7582f95f7101e8fec0a13526503e6",
+    "soundscape.ts": "d88b634e08b825a410bdb50740586772cb71eec67cc1f8d8c1a373b3c1e318b6",
+    "soundAssets.ts": "1538792a76d1ab00292cab2f096f8b87a4b2000ec2b82a67aded04dc896de58f",
+    "soundModel.ts": "22f1fc667370222f76864a9353a095cb5c4ebc26959fcbbcd43837717eba133f",
+    "pedestrians.ts": "80f49bc52e27b0b092d99997e71af7466548ff83d0caf2e799ec8ffe4f2af635",
+    "pedestrianGraph.ts": "ac696d5172eea03a7095ab100ed24186484087c9363e177c3101df83e6d59c76",
+    "pedestrianSession.ts": "eb00f3099d10d1f9646312600cff7f2129955b1a068cc05c0b08f1088b555f1e",
+    "pedestrianVisual.ts": "47ef6518cd49751ca799ec4afaebcb897cdf4d8efc3108bf839dcffee2e20090"
+  },
+  "sourceDirty": true,
+  "browser": "160.0.8195.19",
+  "origin": "http://127.0.0.1:5173",
+  "mode": "on",
+  "fadeAblation": false,
+  "audio": "off",
+  "pedestrians": "on",
+  "warmupTicks": 1200,
+  "bicycle": false,
+  "measuredTicks": 600,
+  "method": "Vite observational route instrumentation, no app files changed; fixed 60Hz simulation; warm-up/measured tick counts configured below (30 extra ticks to mount bicycle), native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.",
+  "errors": [],
+  "assets": {
+    "public/models/human/casual-walker.glb": {
+      "bytes": 1789516,
+      "sha256": "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7"
+    },
+    "public/models/human/locomotion.json": {
+      "bytes": 79076,
+      "sha256": "75e3de8b6d1c56a850600c67da9ef178a5ca509f9c6e3b1fbd0918d1ef22e487"
+    },
+    "public/data/graphics-lab/praca-xv.json": {
+      "bytes": 197029,
+      "sha256": "013dbea33a7918928c2f1b7993d068c54415a8fbf9abe5069905d74391bb7396"
+    },
+    "public/data/graphics-lab/terrain.json": {
+      "bytes": 2350,
+      "sha256": "4f3e1984ed6242aed3429a8c00e4f0c131a9baf90879abe18d533451ff1079fd"
+    }
+  },
+  "samples": [
+    {
+      "view": "plaza",
+      "profile": "low",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameMs": "16.67",
+        "p95Ms": "16.70",
+        "physicsMs": "0.054",
+        "physicsP95Ms": "0.100",
+        "loadMs": "3981",
+        "heap": "177000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 0,
+          "y": 0.2179069999999993,
+          "z": 0,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            0,
+            3.288134721750527,
+            5.260487191945321
+          ],
+          "quaternion": [
+            -0.17410813759359597,
+            0,
+            0,
+            0.9847265389049333
+          ]
+        },
+        "calls": 268,
+        "triangles": 239022,
+        "geometries": 297,
+        "textures": 13,
+        "candidatesPerFrame": 0.5983333333333334,
+        "surfaceCandidatesPerFrame": 55.89666666666667,
+        "cpuRender": {
+          "samples": 600,
+          "meanMs": 3.352666666905085,
+          "p95Ms": 4.900000035762787
+        },
+        "environmentCpu": {
+          "samples": 600,
+          "meanMs": 0.05200000037749608,
+          "p95Ms": 0.30000001192092896
+        },
+        "audioCpu": {
+          "samples": 0,
+          "meanMs": 0,
+          "p95Ms": null
+        },
+        "audio": "Centro Histórico · 0/9 fontes · 0 nós · 0.00 MiB PCM · 0 passos · CPU áudio 0.000 ms",
+        "pedestrians": {
+          "enabled": true,
+          "density": 1,
+          "target": 8,
+          "active": 8,
+          "visible": 3,
+          "rendered": 6,
+          "bufferBytes": 72576,
+          "batches": 17,
+          "capacity": 24,
+          "mixers": 0,
+          "preparing": false,
+          "walking": 8,
+          "waiting": 0,
+          "observing": 0,
+          "leaving": 0,
+          "distance": 196.54714883277572,
+          "spawned": 8,
+          "retired": 0,
+          "plans": 8,
+          "decisions": 397,
+          "neighborCandidates": 126,
+          "nodes": 927,
+          "estimated": 262,
+          "joins": 15,
+          "cpuMs": 0,
+          "animationMs": 0.09999996423721313,
+          "graphMs": 0,
+          "graphPeakMs": 2.600000023841858,
+          "purposes": [
+            "ped-1: Passear pela Praça XV",
+            "ped-2: Percorrer Caminho público OSM",
+            "ped-3: Percorrer Caminho público OSM"
+          ]
+        },
+        "npcCpu": {
+          "samples": 600,
+          "meanMs": 0.11150000015894572,
+          "p95Ms": 0.40000003576278687
+        },
+        "npcAnimation": {
+          "samples": 600,
+          "meanMs": 0.17449999908606212,
+          "p95Ms": 0.30000001192092896
+        },
+        "npcGraph": {
+          "samples": 600,
+          "meanMs": 0.0005000000198682149,
+          "p95Ms": 0
+        },
+        "workload": {
+          "callsMean": 264.43333333333334,
+          "callsP95": 268,
+          "trianglesMean": 239170.90666666668,
+          "trianglesP95": 239342
+        },
+        "longTasks": [],
+        "warmupLongTasks": [
+          {
+            "start": 546,
+            "ms": 552
+          },
+          {
+            "start": 1223.1000000238419,
+            "ms": 86
+          },
+          {
+            "start": 1343.9000000357628,
+            "ms": 51
+          },
+          {
+            "start": 1549.800000011921,
+            "ms": 117
+          },
+          {
+            "start": 1847.7000000476837,
+            "ms": 94
+          },
+          {
+            "start": 1957.9000000357628,
+            "ms": 59
+          },
+          {
+            "start": 2317.900000035763,
+            "ms": 85
+          },
+          {
+            "start": 2576.100000023842,
+            "ms": 74
+          },
+          {
+            "start": 2722,
+            "ms": 1750
+          },
+          {
+            "start": 4929,
+            "ms": 74
+          },
+          {
+            "start": 5162.400000035763,
+            "ms": 1133
+          },
+          {
+            "start": 6460.800000011921,
+            "ms": 816
+          },
+          {
+            "start": 10886.100000023842,
+            "ms": 59
+          }
+        ],
+        "environment": "14:00 · Limpo · simulado",
+        "environmentResources": "0 gotas · 0 luzes locais sem sombras · CPU ambiente 0.000 ms",
+        "gpuTime": {
+          "samples": 603,
+          "meanMs": 9.140761276948588,
+          "p95Ms": 19.65456
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Group",
+            "triangles": 436092
+          },
+          {
+            "name": "Group",
+            "triangles": 217958
+          },
+          {
+            "name": "Group",
+            "triangles": 203108
+          },
+          {
+            "name": "Group",
+            "triangles": 169110
+          },
+          {
+            "name": "Group",
+            "triangles": 97008
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 236,
+          "far": 178,
+          "transitions": 0
+        },
+        "streaming": {
+          "states": [
+            {
+              "id": "0:0",
+              "state": "ready",
+              "ms": 1306.5
+            },
+            {
+              "id": "-1:0",
+              "state": "ready",
+              "ms": 568.8000000119209
+            },
+            {
+              "id": "0:-1",
+              "state": "ready",
+              "ms": 983.7000000476837
+            },
+            {
+              "id": "0:1",
+              "state": "ready",
+              "ms": 2304
+            },
+            {
+              "id": "1:0",
+              "state": "ready",
+              "ms": 2352.800000011921
+            }
+          ],
+          "resident": 5,
+          "pending": 0,
+          "failed": 0,
+          "unloaded": 0,
+          "cancelled": 0,
+          "peak": 5,
+          "bytes": 40587639,
+          "loads": [
+            {
+              "id": "-1:0",
+              "ms": 568.8000000119209,
+              "bytes": 8471394
+            },
+            {
+              "id": "0:0",
+              "ms": 1306.5,
+              "bytes": 24565767
+            },
+            {
+              "id": "0:-1",
+              "ms": 983.7000000476837,
+              "bytes": 2336799
+            },
+            {
+              "id": "0:1",
+              "ms": 2304,
+              "bytes": 2207287
+            },
+            {
+              "id": "1:0",
+              "ms": 2352.800000011921,
+              "bytes": 3006392
+            }
+          ],
+          "maxResident": 6
+        }
+      }
+    }
+  ]
+}

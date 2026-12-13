@@ -2,8 +2,11 @@ import { chromium, expect } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { installSoundProbe, soundRms } from '../e2e/soundProbe.ts'
 
-const [origin = 'http://127.0.0.1:5173'] = process.argv.slice(2)
-const output = 'docs/playtests/issue-41'
+const [
+  origin = 'http://127.0.0.1:5173',
+  output = 'docs/playtests/issue-41'
+] = process.argv.slice(2)
+const living = process.env.TREVVOS_CAPTURE_NPCS === '1'
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
   args:
@@ -23,6 +26,14 @@ try {
     'Cenário pronto',
     { timeout: 30000 }
   )
+  if (living) {
+    await page.waitForTimeout(20000)
+    await expect
+      .poll(async () =>
+        Number(await page.getByLabel('NPCs ativos').textContent())
+      )
+      .toBeGreaterThan(0)
+  }
   await page.locator('.lab-settings>summary').click()
   await page
     .getByRole('button', { name: 'Ativar áudio', exact: true })
@@ -62,11 +73,16 @@ try {
     soundSamples.push({
       label,
       rms: await page.evaluate(soundRms),
-      resources: await page.getByLabel('Diagnóstico do áudio').textContent()
+      resources: await page
+        .getByLabel('Diagnóstico do áudio')
+        .textContent(),
+      pedestrians: living
+        ? await page.getByLabel('População de pedestres').textContent()
+        : undefined
     })
     if (image) await page.screenshot({ path: `${output}/${label}.png` })
   }
-  await note('day-controls', true)
+  await note('day-controls', !living)
   await page.locator('.lab-settings>summary').click()
   await page.getByRole('button', { name: 'Explorar cenário' }).click()
   await page.keyboard.press('e')
@@ -88,7 +104,7 @@ try {
   await page.waitForTimeout(1900)
   await page.keyboard.up('w')
   await page.waitForTimeout(800)
-  await note('walk', true)
+  await note('walk', !living)
   await page.keyboard.down('s')
   await page.waitForTimeout(1700)
   await page.keyboard.up('s')
@@ -105,8 +121,19 @@ try {
   await page.waitForTimeout(800)
   await page.mouse.move(850, 450)
   await page.mouse.down({ button: 'right' })
-  await page.mouse.move(490, 230, { steps: 20 })
+  await page.mouse.move(living ? 250 : 490, living ? 450 : 230, {
+    steps: 20
+  })
   await page.mouse.up({ button: 'right' })
+  if (living) {
+    await page.waitForTimeout(1500)
+    await note('pedestrians-day', true)
+    await page.keyboard.down('w')
+    await page.waitForTimeout(2400)
+    await page.keyboard.up('w')
+    await page.waitForTimeout(600)
+    await note('pedestrians-close', true)
+  }
   await page.locator('.lab-settings>summary').click()
   await page.getByRole('button', { name: 'Noite', exact: true }).click()
   await page.waitForTimeout(7000)

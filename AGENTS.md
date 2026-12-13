@@ -135,7 +135,28 @@ explícito do mantenedor.
 ## Desenvolvimento
 
 - Living City Lab L1 (#39) prioriza imersão no recorte existente. Patinete e carro
-  controlável foram adiados; não antecipar NPCs ou tráfego.
+  controlável foram adiados; pedestres são limitados à #43 e tráfego segue adiado.
+- L3 (#43): `pedestrianGraph.ts` deriva circulação apenas de dados residentes;
+  caminhos OSM, grid de áreas públicas pavimentadas e conexões estimadas têm
+  proveniência explícita. Não inferir calçada de todo asfalto, nem atravessar
+  footprints/guardas de regiões. Validar suporte e sweeps também durante movimento.
+- `pedestrians.ts` é simulação determinística sem React/Three: 20 Hz, decisões
+  limitadas, vizinhança em células de 3 m, até 24 agentes. Jogador/bicicleta continuam
+  a 120 Hz; NPCs cedem sem empurrar o jogador. Não antecipar engine de multidão,
+  navmesh da cidade, LLM, diálogos, tráfego ou identidade persistente.
+- `pedestrianSession.ts` integra grafo incremental, ambiente/streaming e controles;
+  `pedestrianVisual.ts` usa humanoide original MIT em batches instanciados, recursos
+  compartilhados e animação procedural. Não criar mixer/contexto/RAF por NPC.
+  Preserve casters fora da câmera principal, fade de entrada/saída e descarte
+  idempotente, incluindo materiais de profundidade e respostas tardias do loader.
+- Densidade climática é estilizada; proteja agentes próximos/visíveis de churn.
+  Não ampliar orçamento regional para manter NPCs distantes. Compare off/on com
+  mesmo replay/câmera/perfil e registre CPU simulação/animação/preparação e GPU válida.
+- Passos L3 são impactos amortecidos, sem oscilador metálico/ruído agudo; demais
+  seis sons da L2 permanecem idênticos. Cadência usa distância efetiva. Manifesto
+  sonoro mantém seu caminho e é atualizado com hashes/tamanhos. Escuta humana é
+  obrigatória; comparação em `scripts/compare-steps.mjs`, sem normalizar loudness.
+  Distinção sonora regional segue pendente para L5; #29/#36 permanecem Backlog.
 - L2 (#41) autoriza somente paisagem sonora local. `soundModel.ts` contém regras
   puras; `soundAssets.ts` sintetiza PCM original; `soundscape.ts` possui um contexto
   Web Audio por sessão, criado/resumido apenas por ativação explícita. Não consultar
