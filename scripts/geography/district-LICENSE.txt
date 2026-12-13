@@ -9,7 +9,8 @@ https://opendatacommons.org/licenses/odbl/1-0/
 Source URL, acquisition date and response SHA-256 are pinned in the JSON.
 Contributor metadata was removed. The snapshot is not a field survey.
 
-district-terrain.png (44,886 bytes): unmodified public Mapzen/Tilezen Terrarium
+district-terrain.png (44,886 bytes) and derived district-dem.json canonical grid:
+unmodified public Mapzen/Tilezen Terrarium
 tile 12/1495/2374, also used by the homologated regional dataset.
 https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/1495/2374.png
 Mapzen/Tilezen; SRTM/GMTED2010 courtesy USGS; ETOPO1 courtesy NOAA.
@@ -21,6 +22,7 @@ Retain attribution when redistributing the tile or derived samples. Coarse
 compiled DEM; resampling at 4m and six decimals do not imply survey precision.
 The full geographic-data notice remains public/data/graphics-lab/LICENSE.txt.
 
-Preparation code/diagram layout: original Trevvos code, repository MIT license.
+Preparation code/diagram layout: original Trevvos code, MIT terms reproduced in
+public/data/graphics-lab/LICENSE.txt.
 No photographs, municipal cadastral data, proprietary game assets, paid services
 or provider map tiles are bundled by this preparation.

@@ -118,6 +118,25 @@ class DistrictContracts(unittest.TestCase):
         with self.assertRaises(ValueError):
             sample(.5, 0)
 
+    def test_pinned_dem_never_silently_resamples_missing_or_stale_data(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        pinned = d.json.loads(d.DEM_SOURCE.read_bytes())
+        key = next(iter(pinned['heights']))
+        del pinned['heights'][key]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'dem.json'
+            path.write_bytes(d.encoded(pinned))
+            with patch.object(d, 'DEM_SOURCE', path):
+                sample = d.terrain_sampler()
+                with self.assertRaises(ValueError):
+                    sample(*map(int, key.split(':')))
+                pinned['tileSha256'] = '0'*64
+                path.write_bytes(d.encoded(pinned))
+                with self.assertRaises(ValueError):
+                    d.terrain_sampler()
+
 
 if __name__ == '__main__':
     unittest.main()

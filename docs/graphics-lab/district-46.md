@@ -108,6 +108,14 @@ gera hashes das grades canônicas de 4 m/halos de 128 m e preserva exatamente as
 alturas antigas. As novas grades **não são payloads runtime**. A reamostragem
 não melhora a precisão nativa nem classifica terra/água. Não alteramos relevo.
 
+O runner Ubuntu/Python 3.14.4 revelou uma divergência no hash de uma grade ao
+reamostrar durante `--check`. A correção segue o pipeline do Centro: aquisição
+explícita prepara e pina **61.760 novas amostras** em `district-dem.json`
+(1.336.131 bytes), com hashes do PNG e da base canônica anterior. Reprodução lê
+essas amostras e falha se a cobertura/fonte mudar; não reamostra silenciosamente.
+Todos os hashes locais das grades anteriores foram preservados. Windows e
+Linux/Python 3.12/3.14 foram comparados; a CI verifica a fonte pinada no runner.
+
 `prepare_district.py` reproduz plano/mapa a partir da fonte sanitizada e PNG,
 sem rede. Source/resposta/DEM/catálogo têm hashes; caminhos, supercover das
 células, ownership e gates são determinísticos. Feições existentes do Centro
@@ -188,7 +196,7 @@ depois testes de grafo sem snap/acesso privado/use_sidepath, cadeias costeiras
 abertas, supercover inclusivo, geodésia, gates, source/ownership, DEM/halos e
 extrapolação. TypeScript testa coordenadas reais e seleção com descarte de leases.
 `npm run check` aprovado: lint sem warnings, typecheck, **193 testes Vitest em
-36 arquivos**, **8 testes geográficos Python**, integridade/reprodução dos dois
+36 arquivos**, **9 testes geográficos Python**, integridade/reprodução dos dois
 GLBs, regiões, novo preflight, nove sons originais e build. Dependências/lockfile
 inalterados; permanece o aviso de chunks grandes já existente no build.
 

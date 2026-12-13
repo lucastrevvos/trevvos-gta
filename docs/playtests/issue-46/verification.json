@@ -1,6 +1,6 @@
 {
   "baseCommit": "273dee9235f8639153fd04d0dbea699acce118e0",
-  "check": "passed: lint, typecheck, 193 Vitest / 36 files, 8 Python geographic tests, original/human GLBs, regional/district/sound assets, build",
+  "check": "passed: lint, typecheck, 193 Vitest / 36 files, 9 Python geographic tests, original/human GLBs, regional/district/sound assets, build",
   "playwright": {
     "passed": 10,
     "duration": "15.5m",
@@ -48,5 +48,6 @@
       }
     ]
   },
-  "scope": "Preparation only; runtime source and public assets unchanged. No new shore gameplay or video claimed."
+  "scope": "Preparation only; runtime source and public assets unchanged. No new shore gameplay or video claimed.",
+  "geographicReproducibility": "Pinned 61760 new canonical DEM samples, previous grid hashes unchanged; Windows + Linux Python 3.12/3.14; no runtime terrain changes."
 }

@@ -2,6 +2,8 @@
 
 Capture once from an explicitly downloaded bounded OSM response:
   python scripts/geography/prepare_district.py --capture source.osm
+This also curates new canonical DEM samples. Recurate only the pinned DEM with
+--capture-terrain; normal checks never resample floating-point input grids.
 Reproduce plan and map from sanitized versioned inputs (no network):
   python scripts/geography/prepare_district.py [--check]
 """
@@ -28,9 +30,15 @@ TAGS = {'name', 'highway', 'foot', 'bicycle', 'access', 'area', 'sidewalk',
         'water', 'waterway', 'building', 'building:levels', 'height', 'type',
         'leisure', 'landuse', 'bridge', 'tunnel', 'layer'}
 TERRAIN = ROOT / 'scripts/geography/district-terrain.png'
+DEM_SOURCE = ROOT / 'scripts/geography/district-dem.json'
 
 
-def terrain_sampler():
+def resampled_terrain():
+    """Explicit acquisition/preparation step only, never run during --check.
+
+    Like the existing Centro packer, curate a canonical source once so platform
+    libm differences cannot change a hash on a subsequent offline build.
+    """
     old = json.loads((ROOT/'scripts/geography/centro-source.json').read_bytes())['dem']
     if old['step'] != 4:
         raise ValueError('Canonical DEM spacing changed; revalidate district')
@@ -56,6 +64,43 @@ def terrain_sampler():
         return round((pixel(ix, iy)*(1-fx)+pixel(ix+1, iy)*fx)*(1-fy)
                      +(pixel(ix, iy+1)*(1-fx)+pixel(ix+1, iy+1)*fx)*fy, 6)
     return sample
+
+
+def terrain_sampler():
+    base = (ROOT/'scripts/geography/centro-source.json').read_bytes()
+    old = json.loads(base)['dem']
+    pinned = json.loads(DEM_SOURCE.read_bytes())
+    if (pinned['schema'] != 1 or pinned['step'] != 4 or old['step'] != 4
+            or pinned['tileSha256'] != hashlib.sha256(TERRAIN.read_bytes()).hexdigest()
+            or pinned['baseSha256'] != hashlib.sha256(base).hexdigest()):
+        raise ValueError('Canonical DEM source changed; recapture explicitly')
+    def sample(x, z):
+        if not math.isfinite(x) or not math.isfinite(z) or x % 4 or z % 4:
+            raise ValueError('Expected finite canonical 4m lattice point')
+        key = f'{int(x)}:{int(z)}'
+        value = old['heights'].get(key, pinned['heights'].get(key))
+        if value is None or not math.isfinite(value):
+            raise ValueError('Canonical DEM coverage missing; no silent resampling')
+        return value
+    return sample
+
+
+def capture_terrain():
+    sample = resampled_terrain()
+    probe, _ = prepare(sample)
+    base = (ROOT/'scripts/geography/centro-source.json').read_bytes()
+    old = json.loads(base)['dem']['heights']
+    heights = {}
+    for cell in probe['cells']['combined']:
+        for (x, z), value in terrain_grid(cell, sample).items():
+            key = f'{x}:{z}'
+            if key not in old:
+                heights[key] = value
+    DEM_SOURCE.write_bytes(encoded({'schema': 1, 'step': 4, 'heights': heights,
+        'tileSha256': hashlib.sha256(TERRAIN.read_bytes()).hexdigest(),
+        'baseSha256': hashlib.sha256(base).hexdigest(),
+        'cells': probe['cells']['combined'],
+        'note': 'Canonical bilinear Terrarium samples captured explicitly; old heights remain authoritative. Same datum/source attribution as the pinned PNG. Not runtime payloads or survey data.'}))
 
 
 def terrain_grid(cell, sample):
@@ -240,7 +285,7 @@ def activation_gates(projection, land_mask, access, spatial_support=False):
     return {'enabled': all(checks.values()), 'checks': checks}
 
 
-def prepare():
+def prepare(prepared_sampler=None):
     source_bytes = SOURCE.read_bytes()
     source = json.loads(source_bytes)
     start, access_end, shore = '6310949237', '2534401254', '8461367292'
@@ -284,7 +329,7 @@ def prepare():
     max_distance = max(abs(math.hypot(*local(p))-geodesic(ORIGIN, p)) for p in audit)
     max_pair_error = max(abs(math.dist(local(a), local(b))-geodesic(a, b)) for a in audit for b in audit)
     hydro = hydrography(source)
-    sample = terrain_sampler()
+    sample = prepared_sampler or terrain_sampler()
     terrain_manifests = []
     for cell in combined:
         grid = terrain_grid(cell, sample)
@@ -347,8 +392,10 @@ def prepare():
                      'source': 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/1495/2374.png',
                      'file': str(TERRAIN.relative_to(ROOT)).replace('\\', '/'),
                      'sha256': hashlib.sha256(TERRAIN.read_bytes()).hexdigest(), 'bytes': TERRAIN.stat().st_size,
+                     'canonicalFile': str(DEM_SOURCE.relative_to(ROOT)).replace('\\', '/'),
+                     'canonicalSha256': hashlib.sha256(DEM_SOURCE.read_bytes()).hexdigest() if DEM_SOURCE.exists() else None,
                      'newCoverageReady': True, 'grids': terrain_manifests,
-                     'note': 'Preflight only, no runtime payload. Global canonical lattice; old heights preserved exactly, same bilinear Terrarium resampling outside. Shared halo samples identical. Coarse DEM is not a sidewalk survey or a land/water classifier.'},
+                     'note': 'Preflight only, no runtime payload. Global canonical lattice; old heights preserved exactly, explicitly captured bilinear Terrarium samples outside. Check reads pinned heights, never re-resamples using platform libm. Shared halo samples identical. Coarse DEM is not a sidewalk survey or a land/water classifier.'},
              'runtimeCatalogSha256': hashlib.sha256(catalog_path.read_bytes()).hexdigest()}
     return value, map_svg(value, source)
 
@@ -388,6 +435,9 @@ def map_svg(plan, source):
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == '--capture':
         capture(sys.argv[2])
+        capture_terrain()
+    elif '--capture-terrain' in sys.argv:
+        capture_terrain()
     value, svg = prepare()
     files = {'plan.json': encoded(value), 'map.svg': svg}
     for name, data in files.items():
