@@ -11,6 +11,8 @@ import json
 import math
 import sys
 import xml.etree.ElementTree as ET
+from difflib import unified_diff
+from itertools import islice
 from datetime import datetime, UTC
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -392,6 +394,11 @@ def main():
         path = OUT/name
         if '--check' in sys.argv:
             if not path.exists() or path.read_bytes() != data:
+                print(sys.version)
+                if path.exists() and name.endswith('.json'):
+                    expected = json.dumps(json.loads(path.read_bytes()), sort_keys=True, indent=2).splitlines()
+                    actual = json.dumps(json.loads(data), sort_keys=True, indent=2).splitlines()
+                    print('\n'.join(islice(unified_diff(expected, actual, fromfile='versioned', tofile='generated', n=2), 80)))
                 raise SystemExit('District preflight differs: '+name)
         else:
             OUT.mkdir(parents=True, exist_ok=True)
