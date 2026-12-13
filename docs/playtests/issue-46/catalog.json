@@ -1,0 +1,72 @@
+{
+  "node": "v24.15.0",
+  "sourceSha256": "d6fd8892f9203d8272282cc5965b53385bcf6a7fdb3c9c53a2fdd9d35ccd1f27",
+  "decision": "Keep exhaustive selection unchanged. Cache experiment rejected: slower at proposed scale; no runtime index justified.",
+  "method": "25 measured batches after 5 warm-up, 128 same route positions/batch; timings are batch means, not per-frame p95. No GPU. Synthetic 4096 exceeds runtime parser limits; no enlarged map.",
+  "rows": [
+    {
+      "name": "homologated",
+      "regions": 12,
+      "before": {
+        "meanMs": 0.0012460312500000015,
+        "p95BatchMeanMs": 0.0014921875000002416,
+        "checksum": 5010
+      },
+      "after": {
+        "meanMs": 0.0026556562499999714,
+        "p95BatchMeanMs": 0.0026039062500000654,
+        "checksum": 5010
+      },
+      "exhaustiveRankEvaluations": 1878,
+      "cachedRankEvaluations": 1536
+    },
+    {
+      "name": "proposed",
+      "regions": 22,
+      "before": {
+        "meanMs": 0.002703312500000017,
+        "p95BatchMeanMs": 0.00419843749999993,
+        "checksum": 16140
+      },
+      "after": {
+        "meanMs": 0.003752000000000031,
+        "p95BatchMeanMs": 0.006528124999999996,
+        "checksum": 16140
+      },
+      "exhaustiveRankEvaluations": 4190,
+      "cachedRankEvaluations": 2816
+    },
+    {
+      "name": "parser-limit",
+      "regions": 64,
+      "before": {
+        "meanMs": 0.00588128124999999,
+        "p95BatchMeanMs": 0.007557031249999735,
+        "checksum": 15630
+      },
+      "after": {
+        "meanMs": 0.00763575000000003,
+        "p95BatchMeanMs": 0.01142421874999977,
+        "checksum": 15630
+      },
+      "exhaustiveRankEvaluations": 9568,
+      "cachedRankEvaluations": 8192
+    },
+    {
+      "name": "synthetic-not-runtime",
+      "regions": 4096,
+      "before": {
+        "meanMs": 0.29705918750000015,
+        "p95BatchMeanMs": 0.3640257812499996,
+        "checksum": 17130
+      },
+      "after": {
+        "meanMs": 0.4144137812499997,
+        "p95BatchMeanMs": 0.44121953125000246,
+        "checksum": 17130
+      },
+      "exhaustiveRankEvaluations": 525848,
+      "cachedRankEvaluations": 524288
+    }
+  ]
+}

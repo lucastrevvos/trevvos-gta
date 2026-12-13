@@ -1,0 +1,87 @@
+{
+  "rows": [
+    {
+      "cycle": 0,
+      "name": "alfandega",
+      "resident": 4,
+      "unloaded": 3,
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 3 descarregadasRecursos estimados: 35.8 MiB (buffers + dados; não é VRAM). Pico: 6 regiões.0:0 ready 813ms · -1:0 ready 2889ms · 0:1 ready 1352ms · -1:1 ready 340ms",
+      "position": "-175.38 / -8.24 / 54.68"
+    },
+    {
+      "cycle": 0,
+      "name": "mercado",
+      "resident": 6,
+      "unloaded": 5,
+      "streaming": "6 / 6 regiões residentes · 0 pendentes · 5 descarregadasRecursos estimados: 19.8 MiB (buffers + dados; não é VRAM). Pico: 6 regiões.-1:0 ready 2889ms · -1:1 ready 340ms · -2:0 ready 472ms · -2:1 ready 191ms · -1:-1 ready 171ms · -2:-1 ready 235ms",
+      "position": "-367.47 / -6.72 / 2.52"
+    },
+    {
+      "cycle": 0,
+      "name": "returned-plaza",
+      "resident": 6,
+      "unloaded": 10,
+      "streaming": "6 / 6 regiões residentes · 0 pendentes · 10 descarregadasRecursos estimados: 40.9 MiB (buffers + dados; não é VRAM). Pico: 6 regiões.-1:0 ready 2889ms · -1:1 ready 340ms · 0:0 ready 1544ms · 0:1 ready 502ms · 0:-1 ready 259ms · 1:0 ready 348ms",
+      "position": "-0.19 / 0.21 / 0.07"
+    },
+    {
+      "cycle": 1,
+      "name": "alfandega",
+      "resident": 4,
+      "unloaded": 13,
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 13 descarregadasRecursos estimados: 35.8 MiB (buffers + dados; não é VRAM). Pico: 6 regiões.-1:0 ready 2889ms · -1:1 ready 340ms · 0:0 ready 1544ms · 0:1 ready 502ms",
+      "position": "-175.45 / -8.24 / 54.61"
+    },
+    {
+      "cycle": 1,
+      "name": "mercado",
+      "resident": 6,
+      "unloaded": 15,
+      "streaming": "6 / 6 regiões residentes · 0 pendentes · 15 descarregadasRecursos estimados: 19.8 MiB (buffers + dados; não é VRAM). Pico: 6 regiões.-1:0 ready 2889ms · -1:1 ready 340ms · -2:0 ready 455ms · -2:1 ready 129ms · -1:-1 ready 193ms · -2:-1 ready 275ms",
+      "position": "-367.84 / -6.70 / 2.10"
+    },
+    {
+      "cycle": 1,
+      "name": "returned-plaza",
+      "resident": 6,
+      "unloaded": 20,
+      "streaming": "6 / 6 regiões residentes · 0 pendentes · 20 descarregadasRecursos estimados: 40.9 MiB (buffers + dados; não é VRAM). Pico: 6 regiões.-1:0 ready 2889ms · -1:1 ready 340ms · 0:0 ready 1069ms · 0:1 ready 359ms · 0:-1 ready 193ms · 1:0 ready 312ms",
+      "position": "-0.04 / 0.22 / 0.02"
+    }
+  ],
+  "resources": [
+    40.9,
+    40.9
+  ],
+  "requests": [
+    "http://127.0.0.1:5182/data/graphics-lab/regions/catalog.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/0_0.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-1_0.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/0_-1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/0_1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/1_0.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-1_1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-1_-1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-2_0.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-2_1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-1_-1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-2_-1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/0_0.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/0_1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/0_-1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-1_-1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/1_0.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-1_-1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-2_0.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-2_1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-1_-1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-2_-1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/0_0.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/0_1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/0_-1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/-1_-1.json",
+    "http://127.0.0.1:5182/data/graphics-lab/regions/1_0.json"
+  ],
+  "navigations": 1,
+  "errors": []
+}

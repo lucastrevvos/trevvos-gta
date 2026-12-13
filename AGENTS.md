@@ -94,6 +94,20 @@ explícito do mantenedor.
   ECEF/ENU no recorte; o catálogo rejeita expansão além de 1.500 m por eixo.
   Reprojetar/revalidar antes de ir além. Grade DEM de 4 m é reamostragem de uma
   fonte grosseira, não uma alegação de precisão de 4 m. Preserve amostras/halos.
+- L4.0 (#46) entrega preparação, sem ativar expansão. Consulte
+  `docs/graphics-lab/district-46.md` e seu plano/mapa gerados. Não copie o plano
+  de 22 células para o catálogo runtime: células costeiras ainda precisam de
+  máscara de terra/água e catálogos irregulares precisam de guardas nas lacunas,
+  inclusive nos sweeps de bicicleta. Fallback de altura da região vizinha não
+  constitui suporte físico. Preserve o catálogo homologado de 12 regiões.
+  A auditoria do corredor passa em 1 m horizontal; isso não mede acurácia OSM/DEM.
+  O controle futuro da ponte excede o limite de eixo, que permanece em 1.500 m.
+  `test:geography` e `asset:district:check` verificam preparação offline, direitos,
+  hashes, topologia costeira aberta, DEM/halos e bloqueios de ativação. Não feche
+  costa com segmentos inventados nem altere alturas para fabricar terra firme.
+- Playtest #015 aceitou #43 com ressalvas (8/15, 5/10): passos aprovados;
+  aparência/animações/comportamento dos NPCs permanecem dívida na #45. #29 e #36
+  também permanecem em Backlog. Não tratar essa aceitação como aprovação visual integral.
 - Paleta/texturas são emprestadas às regiões; libere só buffers, instâncias e
   materiais privados ao descarregar. O pool libera mapas ao encerrar a sessão.
   Aborts/respostas tardias não podem reativar leases. Teste repetição/falha/retry,

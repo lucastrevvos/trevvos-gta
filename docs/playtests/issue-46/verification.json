@@ -1,0 +1,52 @@
+{
+  "baseCommit": "273dee9235f8639153fd04d0dbea699acce118e0",
+  "check": "passed: lint, typecheck, 193 Vitest / 36 files, 8 Python geographic tests, original/human GLBs, regional/district/sound assets, build",
+  "playwright": {
+    "passed": 10,
+    "duration": "15.5m",
+    "command": "npm run test:e2e -- e2e/streaming.spec.ts e2e/bicycle.spec.ts e2e/pedestrians.spec.ts e2e/environment.spec.ts e2e/sound.spec.ts e2e/graphics-lab.spec.ts e2e/map.spec.ts --grep 'two continuous|failed neighbor|bicycle envelope|original avatar and static|pedestrians walk|simulated controls|opt-in real audio|geografia real,|falha de dados e GLB|renderiza ruas reais'",
+    "cases": [
+      {
+        "test": "e2e\\bicycle.spec.ts:278:1 › bicycle envelope remains outside a failed region and retry resumes safely",
+        "duration": "1.7m"
+      },
+      {
+        "test": "e2e\\bicycle.spec.ts:321:1 › original avatar and static snapshot preserve cycling, profiles and safe dismount",
+        "duration": "7.0s"
+      },
+      {
+        "test": "e2e\\environment.spec.ts:39:1 › simulated controls preserve mounted player, parked bicycle, session and local-only conditions",
+        "duration": "57.5s"
+      },
+      {
+        "test": "e2e\\graphics-lab.spec.ts:450:1 › geografia real, câmera independente, walk/run, colisão mapeada e comparação preservada",
+        "duration": "23.3s"
+      },
+      {
+        "test": "e2e\\graphics-lab.spec.ts:584:1 › falha de dados e GLB permite recuperação, sem duplicar instâncias",
+        "duration": "4.6s"
+      },
+      {
+        "test": "e2e\\map.spec.ts:9:1 › renderiza ruas reais, ocupa a tela e permite zoom, pan e rotação sem GPS",
+        "duration": "8.1s"
+      },
+      {
+        "test": "e2e\\pedestrians.spec.ts:12:1 › pedestrians walk, pause, obey density/weather and coexist with foot/bicycle without session reset",
+        "duration": "19.8s"
+      },
+      {
+        "test": "e2e\\sound.spec.ts:14:1 › opt-in real audio, distance steps, bicycle, mute, volumes, focus and disposal preserve session",
+        "duration": "13.3s"
+      },
+      {
+        "test": "e2e\\streaming.spec.ts:14:1 › two continuous Praça XV–Mercado round trips stream bounded regions without reload or retained growth",
+        "duration": "8.5m"
+      },
+      {
+        "test": "e2e\\streaming.spec.ts:87:1 › failed neighbor stays physically closed, retry opens it without teleport or page reload",
+        "duration": "2.9m"
+      }
+    ]
+  },
+  "scope": "Preparation only; runtime source and public assets unchanged. No new shore gameplay or video claimed."
+}
