@@ -1,0 +1,51 @@
+{
+  "viewport": "1280x800 DPR1",
+  "profile": "balanced; simulated clear 14h paused; idle human; NPCs off to isolate architecture",
+  "observationPresetSHA256": "bef714a7bb84ab08fb77383780b7752d5d662a4aabcf45e49cb01315bd1dfc8f",
+  "errors": [],
+  "externalRequests": [],
+  "views": [
+    {
+      "view": "newsstand",
+      "camera": {
+        "label": "Banca Praça XV",
+        "x": 18,
+        "z": -45,
+        "yaw": -0.57,
+        "pitch": 0.14,
+        "distance": 6
+      },
+      "position": "18.00 / 3.24 / -45.00",
+      "geographic": "-27.5970939 / -48.5495677 / 16.74",
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "view": "police",
+      "camera": {
+        "label": "Posto PM · exterior",
+        "x": 66,
+        "z": -42,
+        "yaw": -0.53,
+        "pitch": 0.14,
+        "distance": 6
+      },
+      "position": "66.00 / 5.12 / -42.00",
+      "geographic": "-27.5971210 / -48.5490815 / 18.62",
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "view": "florist",
+      "camera": {
+        "label": "Floricultura · exterior",
+        "x": 48,
+        "z": -26,
+        "yaw": -0.57,
+        "pitch": 0.14,
+        "distance": 6
+      },
+      "position": "48.00 / 3.77 / -26.00",
+      "geographic": "-27.5972654 / -48.5492638 / 17.27",
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ]
+}

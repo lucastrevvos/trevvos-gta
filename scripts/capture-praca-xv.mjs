@@ -15,7 +15,9 @@ if (!['before', 'after'].includes(label))
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
   args:
-    process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu'] : []
+    process.platform === 'win32'
+      ? ['--use-angle=d3d11', '--enable-gpu']
+      : []
 })
 try {
   const page = await browser.newPage({
@@ -30,8 +32,14 @@ try {
     if (new URL(request.url()).origin !== new URL(url).origin)
       external.push(request.url())
   })
-  for (const [view, camera] of Object.entries(REFERENCE_VIEWS)) {
-    await page.goto(`${url}/graphics-lab?view=${view}`)
+  for (const [view, camera] of Object.entries(REFERENCE_VIEWS).filter(
+    ([key]) =>
+      !process.env.TREVVOS_CAPTURE_VIEWS ||
+      process.env.TREVVOS_CAPTURE_VIEWS.split(',').includes(key)
+  )) {
+    await page.goto(
+      `${url}/graphics-lab?view=${view}&clock=paused&hour=14&weather=clear&pedestrians=off`
+    )
     await expect(
       page.getByRole('status', { name: 'Estado do Graphics Lab' })
     ).toContainText('Cenário pronto', { timeout: 30_000 })
@@ -41,7 +49,9 @@ try {
     views.push({
       view,
       camera,
-      position: await page.getByLabel('Posição local do jogador').textContent(),
+      position: await page
+        .getByLabel('Posição local do jogador')
+        .textContent(),
       geographic: await page
         .getByLabel('Posição geográfica do jogador')
         .textContent(),
@@ -55,9 +65,12 @@ try {
     JSON.stringify(
       {
         viewport: '1280x800 DPR1',
-        profile: 'balanced; solar on; idle; fixed lights unchanged',
+        profile:
+          'balanced; simulated clear 14h paused; idle human; NPCs off to isolate architecture',
         observationPresetSHA256: createHash('sha256')
-          .update(await readFile('src/features/graphics-lab/referenceViews.ts'))
+          .update(
+            await readFile('src/features/graphics-lab/referenceViews.ts')
+          )
           .digest('hex'),
         errors,
         externalRequests: external,

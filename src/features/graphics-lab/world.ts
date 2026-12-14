@@ -35,6 +35,7 @@ import {
   type Point
 } from './geography'
 import { createMaterials } from './materials'
+import { createEquipmentModel } from './equipment'
 import { regionResources, type WorldMaterials } from './regionResources'
 import { decorateHarborLandmark, HARBOR_IDS } from './harborLandmarks'
 import {
@@ -558,6 +559,31 @@ function* buildWorld(
             bounds: box
           })
           if (!owns(entity.id, center)) continue
+          const equipment = createEquipmentModel(
+            entity.id,
+            rings[0],
+            data.ground,
+            materials
+          )
+          if (equipment) {
+            equipment.userData.geo = data.coordinates.toGeo({
+              x: center.x,
+              y: equipment.position.y,
+              z: center.z
+            })
+            root.add(equipment)
+            entityRoots.set(entity.id, equipment)
+            equipment.traverse((object) => {
+              if (object instanceof Mesh) obstacles.push(object)
+            })
+            places.push({
+              id: entity.id,
+              name: tags.name,
+              point: center,
+              kind: 'exterior referenciado; medidas estimadas'
+            })
+            continue
+          }
           const height = buildingHeight(tags),
             base =
               Math.min(...rings[0].map((p) => data.ground(p.x, p.z))) - 0.2

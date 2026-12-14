@@ -1,0 +1,216 @@
+{
+  "hardware": "AMD Ryzen 7 5700U / integrated AMD Radeon, Windows, ANGLE D3D11",
+  "browser": "Chromium 160.0.8195.19",
+  "conditions": "1280x800 DPR1, balanced, clear 14h paused, coastal pilot, streaming/LOD/audio/NPCs on, 120 warmup + 480 measured ticks, same fixed 60Hz replay; one pair per scene; no capture or heavy tests concurrently",
+  "caveat": "Single matched pair, not statistical attribution; native GPU samples non-disjoint. Heap is JS, not VRAM; regional estimate excludes shared resources. Time variance and startup hitches remain. 60FPS not guaranteed.",
+  "rows": [
+    {
+      "scene": "local",
+      "phase": "before",
+      "raw": "before-local-world.json",
+      "fpsFromMeanRaf": 59.30538567042354,
+      "raf": {
+        "samples": 480,
+        "meanMs": 16.861874999975164,
+        "p95Ms": 23.5,
+        "p99Ms": 31.69999998807907,
+        "maxMs": 122.39999997615814
+      },
+      "cpuRender": {
+        "samples": 480,
+        "meanMs": 5.636458334947625,
+        "p95Ms": 8.100000023841858,
+        "p99Ms": 9.100000023841858,
+        "maxMs": 110.90000003576279
+      },
+      "gpu": {
+        "samples": 480,
+        "meanMs": 6.170580541666664,
+        "p95Ms": 11.80362,
+        "p99Ms": 27.82842,
+        "maxMs": 108.60836
+      },
+      "calls": 573,
+      "triangles": 433661,
+      "meanWork": {
+        "callsMean": 570.4541666666667,
+        "callsP95": 573,
+        "trianglesMean": 430165.4,
+        "trianglesP95": 433661
+      },
+      "physicsMeanMs": 0.072,
+      "physicsP95Ms": 0.2,
+      "loadMs": 3267,
+      "heapBytes": 157000000,
+      "regionBytes": 34909148,
+      "peakRegions": 4,
+      "longTasks": [
+        {
+          "start": 8528.800000011921,
+          "ms": 112
+        }
+      ],
+      "largestWarmupTaskMs": 1393,
+      "errors": []
+    },
+    {
+      "scene": "local",
+      "phase": "after",
+      "raw": "after-local-world.json",
+      "fpsFromMeanRaf": 57.67359150284013,
+      "raf": {
+        "samples": 480,
+        "meanMs": 17.338958333308497,
+        "p95Ms": 26.69999998807907,
+        "p99Ms": 39,
+        "maxMs": 123.19999998807907
+      },
+      "cpuRender": {
+        "samples": 481,
+        "meanMs": 6.07692307531214,
+        "p95Ms": 9.099999964237213,
+        "p99Ms": 11,
+        "maxMs": 99.80000001192093
+      },
+      "gpu": {
+        "samples": 480,
+        "meanMs": 8.243297354166664,
+        "p95Ms": 20.30823,
+        "p99Ms": 28.03733,
+        "maxMs": 99.99413
+      },
+      "calls": 565,
+      "triangles": 429949,
+      "meanWork": {
+        "callsMean": 562.4594594594595,
+        "callsP95": 565,
+        "trianglesMean": 426460.66735966736,
+        "trianglesP95": 429949
+      },
+      "physicsMeanMs": 0.082,
+      "physicsP95Ms": 0.2,
+      "loadMs": 4101,
+      "heapBytes": 139000000,
+      "regionBytes": 34893596,
+      "peakRegions": 4,
+      "longTasks": [
+        {
+          "start": 8956,
+          "ms": 100
+        }
+      ],
+      "largestWarmupTaskMs": 1863,
+      "errors": []
+    },
+    {
+      "scene": "dense",
+      "phase": "before",
+      "raw": "before-dense-world.json",
+      "fpsFromMeanRaf": 55.61413062384293,
+      "raf": {
+        "samples": 480,
+        "meanMs": 17.981041666616996,
+        "p95Ms": 35.89999997615814,
+        "p99Ms": 51.60000002384186,
+        "maxMs": 109.60000002384186
+      },
+      "cpuRender": {
+        "samples": 480,
+        "meanMs": 8.14833333293597,
+        "p95Ms": 12,
+        "p99Ms": 13.700000047683716,
+        "maxMs": 98.59999996423721
+      },
+      "gpu": {
+        "samples": 479,
+        "meanMs": 8.1078807098121,
+        "p95Ms": 16.80365,
+        "p99Ms": 27.54709,
+        "maxMs": 37.35872
+      },
+      "calls": 572,
+      "triangles": 514512,
+      "meanWork": {
+        "callsMean": 580.3041666666667,
+        "callsP95": 661,
+        "trianglesMean": 549758.2166666667,
+        "trianglesP95": 717576
+      },
+      "physicsMeanMs": 0.148,
+      "physicsP95Ms": 0.3,
+      "loadMs": 3712,
+      "heapBytes": 123000000,
+      "regionBytes": 42692093,
+      "peakRegions": 5,
+      "longTasks": [
+        {
+          "start": 8899.5,
+          "ms": 100
+        },
+        {
+          "start": 9377.199999988079,
+          "ms": 88
+        },
+        {
+          "start": 9547.599999964237,
+          "ms": 58
+        }
+      ],
+      "largestWarmupTaskMs": 1885,
+      "errors": []
+    },
+    {
+      "scene": "dense",
+      "phase": "after",
+      "raw": "after-dense-world.json",
+      "fpsFromMeanRaf": 56.62981795896996,
+      "raf": {
+        "samples": 480,
+        "meanMs": 17.65854166659216,
+        "p95Ms": 31.399999976158142,
+        "p99Ms": 42.30000001192093,
+        "maxMs": 120.80000001192093
+      },
+      "cpuRender": {
+        "samples": 480,
+        "meanMs": 7.370208331321677,
+        "p95Ms": 11.100000023841858,
+        "p99Ms": 13.600000023841858,
+        "maxMs": 91.39999997615814
+      },
+      "gpu": {
+        "samples": 479,
+        "meanMs": 8.357661356993745,
+        "p95Ms": 20.02243,
+        "p99Ms": 30.01554,
+        "maxMs": 37.48656
+      },
+      "calls": 572,
+      "triangles": 514512,
+      "meanWork": {
+        "callsMean": 581.0708333333333,
+        "callsP95": 661,
+        "trianglesMean": 549948.9416666667,
+        "trianglesP95": 717576
+      },
+      "physicsMeanMs": 0.103,
+      "physicsP95Ms": 0.2,
+      "loadMs": 3568,
+      "heapBytes": 148000000,
+      "regionBytes": 42676541,
+      "peakRegions": 5,
+      "longTasks": [
+        {
+          "start": 8476.699999988079,
+          "ms": 93
+        },
+        {
+          "start": 8904.800000011921,
+          "ms": 112
+        }
+      ],
+      "largestWarmupTaskMs": 1662,
+      "errors": []
+    }
+  ]
+}
