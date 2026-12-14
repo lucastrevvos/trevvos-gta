@@ -1,0 +1,328 @@
+{
+  "commit": "71bf9362b747ae41b4c1e60b955a2328dd921206",
+  "sourceHashes": {
+    "world.ts": "b2c5e320cf4272e7c8c9729df0606b793618228667dd25581980026c781d571b",
+    "physics.ts": "2453130021bba7bdbcf1ff6e660b7e01fde5b5d7a37701a11284186f3c073f19",
+    "player.ts": "bac515e0afd7ffb66d2c29401e21f856ce7ab7d52ac0e97f695a7c8017186ba9",
+    "session.ts": "f5f26258e1f0c73fd155825aee70e525146f14b08fc1a74599a52c2c9c6a9de4",
+    "worldRendering.ts": "14dd2ffeed8a251b403ea7f973e0b57107671deb03d05108a60e3c1dd89c3ae8",
+    "spatialIndex.ts": "392acc41908c8d524d86c15950ba1b7fb6155c40ab6285c30fcd99a4f236958b",
+    "environment.ts": "37a401d4347fc34b0784318102bd9a04a160bf6815a52dec3a37bbaba314c257",
+    "environmentVisual.ts": "227a4384bd8b2541db05b2b10672e0ed88b7582f95f7101e8fec0a13526503e6",
+    "soundscape.ts": "d88b634e08b825a410bdb50740586772cb71eec67cc1f8d8c1a373b3c1e318b6",
+    "soundAssets.ts": "1278a2a9661406efd78b9e7cc981b796521658a773ee98acbc1e9ca1c0138aaf",
+    "soundModel.ts": "d8b0868757933807b720dbe683bc0acb50ce9c29be1ebb11719ff8fb2f9392ab",
+    "pedestrians.ts": "80f49bc52e27b0b092d99997e71af7466548ff83d0caf2e799ec8ffe4f2af635",
+    "pedestrianGraph.ts": "ac696d5172eea03a7095ab100ed24186484087c9363e177c3101df83e6d59c76",
+    "pedestrianSession.ts": "eb00f3099d10d1f9646312600cff7f2129955b1a068cc05c0b08f1088b555f1e",
+    "pedestrianVisual.ts": "47ef6518cd49751ca799ec4afaebcb897cdf4d8efc3108bf839dcffee2e20090",
+    "coast.ts": "0c91a7477b12f2068f8440fdc95a8aeb5aabb9a2934f0507684f059760e6d726",
+    "sea.ts": "3f37e392bf3758396c63ba9ad17715c44d052daf6edc5b17b50c4e473ea1cab0",
+    "streamedWorld.ts": "faec1b7a96c13667d97221b77374fe6855c869119f1b057c3f6ef45b42da2eaf",
+    "regionData.ts": "fdb1c3063a4ea196d2ad045bb3a969061158d0578da111c06a336f592eddcde3"
+  },
+  "sourceDirty": false,
+  "browser": "160.0.8195.19",
+  "origin": "http://127.0.0.1:5173",
+  "mode": "on",
+  "coast": "pilot",
+  "sea": "reduced",
+  "hour": "14",
+  "weather": "clear",
+  "fadeAblation": false,
+  "audio": "on",
+  "pedestrians": "on",
+  "warmupTicks": 120,
+  "bicycle": false,
+  "measuredTicks": 480,
+  "method": "Vite observational route instrumentation, no app files changed; fixed 60Hz simulation; warm-up/measured tick counts configured below (30 extra ticks to mount bicycle), native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.",
+  "errors": [],
+  "assets": {
+    "public/models/human/casual-walker.glb": {
+      "bytes": 1789516,
+      "sha256": "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7"
+    },
+    "public/models/human/locomotion.json": {
+      "bytes": 79076,
+      "sha256": "75e3de8b6d1c56a850600c67da9ef178a5ca509f9c6e3b1fbd0918d1ef22e487"
+    },
+    "public/data/graphics-lab/praca-xv.json": {
+      "bytes": 197029,
+      "sha256": "013dbea33a7918928c2f1b7993d068c54415a8fbf9abe5069905d74391bb7396"
+    },
+    "public/data/graphics-lab/terrain.json": {
+      "bytes": 2350,
+      "sha256": "4f3e1984ed6242aed3429a8c00e4f0c131a9baf90879abe18d533451ff1079fd"
+    },
+    "public/data/graphics-lab/coastal/catalog.json": {
+      "bytes": 5334,
+      "sha256": "8497e5fed457edb6b7ba38211af5061f80a11155842dfda680b5e8630d184ec9"
+    },
+    "public/data/graphics-lab/coastal/mask.json": {
+      "bytes": 20296,
+      "sha256": "cb957f405ff8fa29e28312ff5b47399101475488e4ca34c49a622fa93a84c6f1"
+    }
+  },
+  "samples": [
+    {
+      "view": "coast",
+      "profile": "balanced",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameIntervals": {
+          "samples": 480,
+          "meanMs": 16.79666666674117,
+          "p95Ms": 18.5,
+          "p99Ms": 19.399999976158142,
+          "maxMs": 112.80000001192093
+        },
+        "frameMs": "16.67",
+        "p95Ms": "16.70",
+        "physicsMs": "0.100",
+        "physicsP95Ms": "0.200",
+        "loadMs": "2132",
+        "heap": "123000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": -379.94287,
+          "y": -8.51708902668173,
+          "z": -1208.548648,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            -379.94287,
+            -6.648815782948213,
+            -1202.5917961848768
+          ],
+          "quaternion": [
+            -0.059964006479444824,
+            0,
+            0,
+            0.9982005399352042
+          ]
+        },
+        "calls": 46,
+        "triangles": 75964,
+        "geometries": 28,
+        "textures": 10,
+        "candidatesPerFrame": 1.5645833333333334,
+        "surfaceCandidatesPerFrame": 59.225,
+        "cpuRender": {
+          "samples": 480,
+          "meanMs": 1.6370833326131105,
+          "p95Ms": 2.100000023841858,
+          "p99Ms": 2.700000047683716,
+          "maxMs": 97.5
+        },
+        "environmentCpu": {
+          "samples": 480,
+          "meanMs": 0.047708333532015486,
+          "p95Ms": 0.19999998807907104,
+          "p99Ms": 0.20000004768371582,
+          "maxMs": 1.399999976158142
+        },
+        "audioCpu": {
+          "samples": 160,
+          "meanMs": 0.056249997764825824,
+          "p95Ms": 0.19999998807907104,
+          "p99Ms": 0.30000001192092896,
+          "maxMs": 0.5
+        },
+        "audio": "Orla norte · 6/9 fontes · 24 nós · 3.90 MiB PCM · 0 passos · CPU áudio 0.000 ms",
+        "pedestrians": {
+          "enabled": true,
+          "density": 1,
+          "target": 16,
+          "active": 13,
+          "visible": 0,
+          "rendered": 12,
+          "bufferBytes": 72576,
+          "batches": 17,
+          "capacity": 24,
+          "mixers": 0,
+          "preparing": false,
+          "walking": 9,
+          "waiting": 1,
+          "observing": 3,
+          "leaving": 0,
+          "distance": 32.10852508567269,
+          "spawned": 13,
+          "retired": 0,
+          "plans": 9,
+          "decisions": 99,
+          "neighborCandidates": 60,
+          "nodes": 73,
+          "estimated": 0,
+          "joins": 0,
+          "cpuMs": 0,
+          "animationMs": 0.19999998807907104,
+          "graphMs": 0,
+          "graphPeakMs": 2.699999988079071,
+          "purposes": [
+            "ped-1: Observar Caminho público OSM",
+            "ped-2: Percorrer Caminho público OSM",
+            "ped-3: Passear até Caminho público OSM"
+          ]
+        },
+        "npcCpu": {
+          "samples": 480,
+          "meanMs": 0.1404166673620542,
+          "p95Ms": 0.6000000238418579,
+          "p99Ms": 0.8999999761581421,
+          "maxMs": 1.5
+        },
+        "npcAnimation": {
+          "samples": 480,
+          "meanMs": 0.1666666681567828,
+          "p95Ms": 0.30000001192092896,
+          "p99Ms": 0.40000003576278687,
+          "maxMs": 0.5
+        },
+        "npcGraph": {
+          "samples": 480,
+          "meanMs": 0.000625000149011612,
+          "p95Ms": 0,
+          "p99Ms": 0,
+          "maxMs": 0.10000002384185791
+        },
+        "workload": {
+          "callsMean": 37.49583333333333,
+          "callsP95": 46,
+          "trianglesMean": 72047.6,
+          "trianglesP95": 75964
+        },
+        "longTasks": [
+          {
+            "start": 5805.100000023842,
+            "ms": 98
+          }
+        ],
+        "warmupLongTasks": [
+          {
+            "start": 520.6999999880791,
+            "ms": 532
+          },
+          {
+            "start": 1071.9000000357628,
+            "ms": 188
+          },
+          {
+            "start": 1303,
+            "ms": 100
+          },
+          {
+            "start": 1490.199999988079,
+            "ms": 218
+          },
+          {
+            "start": 1962.199999988079,
+            "ms": 97
+          },
+          {
+            "start": 2129.900000035763,
+            "ms": 478
+          },
+          {
+            "start": 2664.699999988079,
+            "ms": 54
+          },
+          {
+            "start": 3236.300000011921,
+            "ms": 246
+          }
+        ],
+        "environment": "14:00 · Limpo · simulado",
+        "environmentResources": "0 gotas · 1 luzes locais sem sombras · CPU ambiente 0.000 ms",
+        "gpuTime": {
+          "samples": 480,
+          "meanMs": 2.866311208333334,
+          "p95Ms": 9.1118,
+          "p99Ms": 9.19603,
+          "maxMs": 13.40141
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Group",
+            "triangles": 161300
+          },
+          {
+            "name": "Group",
+            "triangles": 120072
+          },
+          {
+            "name": "Group",
+            "triangles": 83580
+          },
+          {
+            "name": "Group",
+            "triangles": 4475
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 112,
+          "far": 86,
+          "transitions": 0
+        },
+        "streaming": {
+          "states": [
+            {
+              "id": "-1:-5",
+              "state": "ready",
+              "ms": 656.6999999880791
+            },
+            {
+              "id": "-2:-5",
+              "state": "ready",
+              "ms": 767.4000000357628
+            },
+            {
+              "id": "-1:-4",
+              "state": "ready",
+              "ms": 351.39999997615814
+            },
+            {
+              "id": "-2:-4",
+              "state": "ready",
+              "ms": 899.6999999880791
+            }
+          ],
+          "resident": 4,
+          "pending": 0,
+          "failed": 0,
+          "unloaded": 0,
+          "cancelled": 0,
+          "peak": 4,
+          "bytes": 9012603,
+          "loads": [
+            {
+              "id": "-1:-5",
+              "ms": 656.6999999880791,
+              "bytes": 2980084
+            },
+            {
+              "id": "-2:-5",
+              "ms": 767.4000000357628,
+              "bytes": 604466
+            },
+            {
+              "id": "-1:-4",
+              "ms": 351.39999997615814,
+              "bytes": 2739353
+            },
+            {
+              "id": "-2:-4",
+              "ms": 899.6999999880791,
+              "bytes": 2688700
+            }
+          ],
+          "maxResident": 6
+        }
+      }
+    }
+  ]
+}

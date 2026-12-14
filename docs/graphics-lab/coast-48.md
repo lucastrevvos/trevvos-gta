@@ -120,3 +120,66 @@ Permanece o aviso conhecido de chunks acima de 500 kB; sem supressão.
 da versão histórica. `/` preserva MapLibre e `streaming=off` o recorte estático.
 #29/#36/#45 continuam fora do escopo. Sem natação, ponte, tráfego, novos bairros
 ou serviços pagos.
+
+## Desempenho medido
+
+Código `71bf936`, árvore de código limpa e hashes em cada JSON. Windows, AMD Ryzen 7 5700U / Radeon integrada, Chromium 160.0.8195.19, ANGLE D3D11, 1280×800/DPR1. Mesmo harness da #46: replay de simulação a 60 Hz, física 120 Hz, 120 ticks de aquecimento + 480 medidos, streaming/NPCs/áudio ligados. Nenhum outro teste, captura ou codificação junto. CPU render não é GPU; heap não é VRAM. Uma repetição por cenário, sem significância estatística.
+
+| Cenário | FPS pela média RAF | RAF média/p95/p99/máx ms | CPU render média/p95 ms | GPU válida média/p95 ms | Calls / triângulos |
+|---|---:|---|---|---|---:|
+| Centro: catálogo anterior | 55,43 | 18,04 / 32,40 / 52,30 / 106,90 | 6,87 / 9,80 | 8,37 / 17,36 | 478 / 501738 |
+| Centro: piloto | 53,78 | 18,59 / 33,50 / 68,30 / 157,30 | 7,19 / 10,90 | 8,74 / 20,87 | 572 / 514512 |
+| Orla: dia | 59,49 | 16,81 / 18,50 / 24,50 / 113,70 | 1,68 / 2,20 | 6,34 / 9,23 | 46 / 75964 |
+| Orla: pôr do sol | 59,41 | 16,83 / 18,40 / 22,90 / 118,50 | 1,70 / 2,10 | 3,94 / 9,18 | 52 / 75276 |
+| Orla: noite | 59,60 | 16,78 / 18,00 / 20,20 / 101,90 | 1,26 / 1,60 | 3,24 / 7,87 | 23 / 41311 |
+| Orla: chuva | 59,52 | 16,80 / 17,90 / 18,70 / 106,80 | 1,65 / 2,10 | 3,03 / 9,14 | 37 / 70908 |
+| Orla: ondas desligadas | 59,54 | 16,80 / 18,50 / 19,40 / 112,80 | 1,64 / 2,10 | 2,87 / 9,11 | 46 / 75964 |
+| Orla: perfil leve | 59,77 | 16,73 / 18,00 / 18,80 / 76,30 | 1,26 / 1,60 | 2,42 / 6,49 | 23 / 41951 |
+
+| Cenário | CPU física média/p95 ms¹ | Carga ready ms | Heap MB² | Regiões / MiB estimados | Long task máx: medição / início ms |
+|---|---|---:|---:|---|---:|
+| Centro: catálogo anterior | 0,10 / 0,20 | 3231 | 139,00 | 5 / 38,71 | 93 / 1580 |
+| Centro: piloto | 0,11 / 0,20 | 3641 | 157,00 | 5 / 40,71 | 148 / 1619 |
+| Orla: dia | 0,07 / 0,20 | 2109 | 123,00 | 4 / 8,60 | 99 / 541 |
+| Orla: pôr do sol | 0,06 / 0,20 | 2330 | 123,00 | 4 / 8,60 | 104 / 602 |
+| Orla: noite | 0,08 / 0,20 | 2079 | 123,00 | 4 / 8,60 | 87 / 588 |
+| Orla: chuva | 0,08 / 0,20 | 2221 | 123,00 | 4 / 8,60 | 92 / 569 |
+| Orla: ondas desligadas | 0,10 / 0,20 | 2132 | 123,00 | 4 / 8,60 | 98 / 532 |
+| Orla: perfil leve | 0,07 / 0,20 | 2390 | 123,00 | 4 / 8,60 | 62 / 815 |
+
+¹ Janela móvel final de 120 amostras, como na #46. ² Heap reportado pelo navegador é aproximado/quantizado. A carga ready não significa que todo primeiro uso de shader/upload terminou. GPUs: 480 amostras válidas por cenário, zero disjoint. JSONs incluem candidatos físicos/superfícies, recursos, poses, NPCs e long tasks.
+
+**GPU dentro de 12/24 ms média/p95 em todos os casos. CPU render média excede a meta de 6 ms no Centro em ambos os catálogos**; p95 permanece abaixo de 12 ms. Não garantimos 60 FPS. No controle contemporâneo, piloto: CPU +4,7%, GPU média +4,4%, calls +19,7%, triângulos +2,5%. Mesmas cinco regiões e 12 NPCs/11 desenhados; há 26 nós LOD adicionais nos dados costeiros. Isso registra o aumento de trabalho; não prova causalidade isolada de cada componente.
+
+O histórico homologado da #46 mediu CPU 5,42/GPU 8,19 ms; o controle contemporâneo mediu 6,87/8,37 ms com os mesmos 478 calls/501738 triângulos. Há variabilidade entre sessões; não atribuímos toda a diferença à expansão. Nenhum orçamento foi aumentado.
+
+Na vista costeira, desligar ondas manteve 46 calls/75964 triângulos: GPU média 6,34 → 2,87 ms nesta repetição, p95 quase igual. É uma observação, não ganho universal. Perfil leve: 23 calls/41951 triângulos. Noite/chuva mudam luz, visibilidade e população, portanto não isolam apenas o shader marítimo.
+
+**Picos de carregamento continuam:** long tasks iniciais até 1.619 ms e durante medição até 148 ms. Primeiro uso/compilação/upload ainda pode interromper brevemente a fluidez, embora o percurso nativo tenha completado com suporte seguro. Não implementamos preparação assíncrona de shaders nem alegamos resolver esse gargalo. Os testes de movimento agora aguardam deslocamento observado, sem esconder os números de carga.
+
+[JSON diurno](../playtests/issue-48/coast-day-world.json); demais `*-world.json` no mesmo diretório. Para repetir, configure os valores abaixo e varie ONLY=collision/COAST=off para controle, HOUR=17.5/22, WEATHER=rain, SEA=reduced e PROFILE=low.
+
+```powershell
+$env:TREVVOS_BENCH_OUTPUT="docs/playtests/issue-48"
+$env:TREVVOS_BENCH_ONLY="coast"
+$env:TREVVOS_BENCH_COAST="pilot"
+$env:TREVVOS_BENCH_STREAMING="on"
+$env:TREVVOS_BENCH_ENV="simulated"
+$env:TREVVOS_BENCH_HOUR="14"
+$env:TREVVOS_BENCH_WEATHER="clear"
+$env:TREVVOS_BENCH_NPCS="on"
+$env:TREVVOS_BENCH_AUDIO="on"
+$env:TREVVOS_BENCH_FRAMES="480"
+node scripts/benchmark-world.mjs http://127.0.0.1:5173 repeticao on
+node scripts/capture-coast.mjs
+```
+
+## Evidências e cobertura
+
+[Dia](../playtests/issue-48/sea-day.png) · [Pôr do sol](../playtests/issue-48/sea-sunset.png) · [Noite](../playtests/issue-48/sea-night.png) · [Chuva](../playtests/issue-48/sea-rain.png). Mesma posição/câmera; NPCs e ondas são dinâmicos. Capturas reais inspecionadas, sem edição artística.
+
+[Vídeo ambiental com áudio nativo](../playtests/issue-48/coastal-environment.webm): canvas + mix final Web Audio, sem microfone/trilha importada; não é benchmark. [Percurso contínuo a 16×](../playtests/issue-48/coastal-journey-16x.webm): gravação nativa completa condensada, sem cortes/teleporte, sem áudio. Original integral de 22 min/240,5 MB preservado localmente em `$env:TEMP/trevvos48-native-complete.webm`; hash no manifesto de vídeo.
+
+**11 cenários Playwright únicos aprovados:** percurso completo; água/efeitos/máscara-falha/retry; bicicleta-borda-falha/retry; estático/fallback/desmonte; ambiente; câmera/geografia/colisão; recuperação catálogo/GLB; MapLibre; pedestres; áudio; região indisponível/retry. A primeira seleção teve duas falhas: checkbox controlado com feedback atrasado (corrigido) e espera fixa de 700 ms durante compilação inicial (trocada por deslocamento observado). Reexecução 2/2 aprovada; outros oito já aprovados. [Comandos/cobertura](../playtests/issue-48/verification.json).
+
+Omitidos: percurso ciclável até a orla (não homologado), repetição integral de polimento/perfis antigos, celulares físicos e distribuição de frame times de toda a ida/volta. O percurso longo comprova funcionalidade/streaming; desempenho foi medido em vistas/replays comparáveis, sem o custo da gravação. Limitações do DEM, calçadas estimadas, áreas fora do catálogo fechadas e dívidas #29/#36/#45 permanecem.

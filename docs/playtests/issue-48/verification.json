@@ -1,0 +1,84 @@
+{
+  "sourceCommit": "71bf936",
+  "commands": {
+    "npm ci": "pass, 0 vulnerabilities",
+    "npm audit --audit-level=high": "pass, 0 vulnerabilities",
+    "npm run check": {
+      "result": "pass",
+      "vitestTests": 206,
+      "vitestFiles": 39,
+      "pythonGeographicTests": 9,
+      "nodeTopologyTests": 3,
+      "assets": [
+        "original GLB",
+        "human GLB/run",
+        "legacy regions",
+        "district preflight",
+        "coastal regions/mask",
+        "10 sound buffers"
+      ],
+      "build": "pass; existing large chunk warning"
+    }
+  },
+  "playwright": {
+    "native": {
+      "command": "npm run test:e2e -- e2e/coast.spec.ts",
+      "passed": 1,
+      "durationMinutes": 22.5,
+      "distanceMeters": 3295.868,
+      "pageNavigations": 1,
+      "javascriptErrors": 0,
+      "peakLeases": 6,
+      "unloads": 24
+    },
+    "regressions": {
+      "command": "npm run test:e2e -- e2e/coastal-safety.spec.ts e2e/streaming.spec.ts e2e/bicycle.spec.ts e2e/environment.spec.ts e2e/pedestrians.spec.ts e2e/sound.spec.ts e2e/graphics-lab.spec.ts e2e/map.spec.ts --grep 'native coast blocks|failed neighbor stays|bicycle envelope remains|original avatar and static|simulated controls preserve|pedestrians walk, pause|opt-in real audio|geografia real, câmera independente|falha de dados e GLB|renderiza ruas reais'",
+      "initialPassed": 8,
+      "initialFailed": 2,
+      "minutes": 7.5,
+      "fixed": [
+        "immediate controlled sea checkbox snapshot",
+        "wait for observed displacement through cold shader first-use, instead of fixed 700ms"
+      ],
+      "rerunCommand": "npm run test:e2e -- e2e/coastal-safety.spec.ts e2e/graphics-lab.spec.ts --grep 'native coast blocks|geografia real, câmera independente'",
+      "rerunPassed": 2,
+      "rerunSeconds": 53
+    },
+    "uniqueScenariosPassed": 11
+  },
+  "performance": {
+    "cases": [
+      "legacy-core",
+      "coastal-core",
+      "coast-day",
+      "coast-sunset",
+      "coast-night",
+      "coast-rain",
+      "coast-reduced",
+      "coast-low"
+    ],
+    "sourceDirty": false,
+    "gpuMeanP95BudgetMs": [
+      12,
+      24
+    ],
+    "cpuRenderMeanP95BudgetMs": [
+      6,
+      12
+    ],
+    "violation": "CPU render mean in both central collision controls; cold first-use hitches remain",
+    "regionalBudgetLeases": 6,
+    "regionalBudgetBytes": 67108864
+  },
+  "omitted": [
+    "coastal cycling route not homologated",
+    "physical mobile hardware",
+    "exhaustive old visual/profile cases",
+    "whole-journey frame-time distribution"
+  ],
+  "preservedBacklog": [
+    29,
+    36,
+    45
+  ]
+}
