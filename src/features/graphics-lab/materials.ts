@@ -96,6 +96,49 @@ export function createMaterials() {
     tile = texture('tile'),
     foliage = texture('foliage')
   const materials = {
+    equipmentMetal: new MeshStandardMaterial({
+      color: '#c1c8c6',
+      metalness: 0.2,
+      roughness: 0.43,
+      side: DoubleSide
+    }),
+    equipmentCanopy: new MeshStandardMaterial({
+      color: '#63b7ab',
+      metalness: 0.08,
+      roughness: 0.36,
+      side: DoubleSide
+    }),
+    equipmentStucco: new MeshStandardMaterial({
+      color: '#dbd4ba',
+      roughness: 0.86,
+      side: DoubleSide
+    }),
+    equipmentBrown: new MeshStandardMaterial({
+      color: '#665345',
+      roughness: 0.79,
+      side: DoubleSide
+    }),
+    equipmentGlass: new MeshStandardMaterial({
+      color: '#38565b',
+      map: glass,
+      emissive: '#162529',
+      emissiveIntensity: 0.12,
+      metalness: 0.12,
+      roughness: 0.24,
+      side: DoubleSide
+    }),
+    equipmentAccent: new MeshStandardMaterial({
+      color: '#a33b31',
+      roughness: 0.58
+    }),
+    equipmentPaper: new MeshStandardMaterial({
+      color: '#ded4ae',
+      roughness: 0.9
+    }),
+    equipmentFoliage: new MeshStandardMaterial({
+      color: '#467144',
+      roughness: 0.95
+    }),
     lamp: new MeshStandardMaterial({
       color: '#e4dbc6',
       emissive: '#ffd699',

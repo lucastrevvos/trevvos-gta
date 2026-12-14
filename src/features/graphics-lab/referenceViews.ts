@@ -9,6 +9,30 @@ const COAST_VIEW = {
 // Fixed observation points, in the existing local metre frame. They do not move
 // geographic entities. Shared by before/after capture and the inspection selector.
 export const REFERENCE_VIEWS = {
+  newsstand: {
+    label: 'Banca Praça XV',
+    x: 18,
+    z: -45,
+    yaw: -0.57,
+    pitch: 0.14,
+    distance: 6
+  },
+  police: {
+    label: 'Posto PM · exterior',
+    x: 66,
+    z: -42,
+    yaw: -0.53,
+    pitch: 0.14,
+    distance: 6
+  },
+  florist: {
+    label: 'Floricultura · exterior',
+    x: 48,
+    z: -26,
+    yaw: -0.57,
+    pitch: 0.14,
+    distance: 6
+  },
   plaza: {
     label: 'Praça XV · início',
     x: 0,

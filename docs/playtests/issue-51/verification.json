@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-14",
+  "baseline": "3e26843f5def11054865e9029f3cefb1425b71d0 plus observation presets/harness; before production model changes",
+  "productionSha256": {
+    "src/features/graphics-lab/equipment.ts": "374fba5360f5b8f9c51b38f42d4af1c4edc0d927438cae9a2dccbb7aa94ab5a2",
+    "src/features/graphics-lab/materials.ts": "1ea8a18d5774f21e2664b948b03b920a6624004fa1172821e9dc645b8660f53b",
+    "src/features/graphics-lab/world.ts": "2d2e5ee080af8a9981affcbc711b69edc13c339b5359866b092c2287fd29d7c6",
+    "src/features/graphics-lab/referenceViews.ts": "ccdcc175510177597c619e10ea59ebd54bd5e016f1c988b54438671b50c2f6e0",
+    "scripts/geography/inventory-praca-xv.py": "36d76e247152ca5025f6f9c0bc89a04118901fe1345bf10a0cd3d781804c48bc",
+    "scripts/geography/praca-xv-references.json": "44423ba475dee3caaa7a44fa8e0c700605cb664bd5edc6b9fe99cc5f6761f528"
+  },
+  "checks": {
+    "npm run check": "PASS: lint, typecheck, 209 Vitest / 40 files, 9 Python + 3 Node geographic tests, original GLB, human animation, regions/district/coast/inventory/sound assets, production build",
+    "final targeted repeat": "PASS: typecheck + 3 equipment tests after stronger exactly-once geometry disposal assertions; inventory check after explicit pending flowerbed entry",
+    "Playwright": "5/5 PASS in 5.8 min; equipment collision/inspection/same camera, bicycle failed neighbor/retry, original avatar/static/profile/dismount, MapLibre navigation, foot streaming failed neighbor/retry with environment/audio/NPC preservation",
+    "captures": "3 before + 3 after, same camera/player positions, no external requests/page errors",
+    "video": "equipment-gameplay.webm, 26.28 seconds, 960x600, native real-time Playwright capture, local inspection sequences separated by presets"
+  },
+  "warnings": [
+    "Vite chunks >500kB remain; no dependency changes",
+    "No physical mobile test or full 22-minute coastal round trip repeated; no affected contract changes",
+    "Visual fidelity/current state subject to PO; historical police reference and probable florist association",
+    "GPU/local p95 and load time worse in this single pair; no 60 FPS guarantee"
+  ]
+}

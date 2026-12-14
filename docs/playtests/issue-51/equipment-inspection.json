@@ -1,0 +1,21 @@
+{
+  "rows": [
+    {
+      "view": "newsstand",
+      "position": "22.26 / 3.94 / -51.65",
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 0 descarregadasRecursos estimados: 33.3 MiB (buffers + dados; não é VRAM). Pico: 4 regiões.0:0 ready 1259ms · 0:-1 ready 456ms · 1:0 ready 1159ms · 1:-1 ready 2440ms"
+    },
+    {
+      "view": "police",
+      "position": "70.04 / 5.35 / -48.90",
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 0 descarregadasRecursos estimados: 33.3 MiB (buffers + dados; não é VRAM). Pico: 4 regiões.0:0 ready 946ms · 1:0 ready 1273ms · 0:-1 ready 1176ms · 1:-1 ready 1422ms"
+    },
+    {
+      "view": "florist",
+      "position": "51.70 / 4.16 / -31.82",
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 0 descarregadasRecursos estimados: 33.3 MiB (buffers + dados; não é VRAM). Pico: 4 regiões.0:0 ready 862ms · 1:0 ready 1181ms · 0:-1 ready 1213ms · 1:-1 ready 1579ms"
+    }
+  ],
+  "errors": [],
+  "comparison": "same observation coordinates/camera/DPR/profile/environment; no real photos copied"
+}

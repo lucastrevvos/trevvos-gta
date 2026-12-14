@@ -7,6 +7,20 @@ explícito do mantenedor.
 
 ## Direção do produto e Graphics Lab
 
+- Playtest #017 aceitou #48 tecnicamente com ressalvas (8/15, imersão 4/10),
+  sem aprovação da qualidade visual. L4.2 congela expansão: estudar pequenos
+  trechos reais antes de modelar. Inventário em `docs/graphics-lab/praca-xv/`,
+  reproduzido por `asset:inventory:check`; lacunas não recebem posições inventadas.
+  A #51 limita implementação aos três equipamentos registrados em `equipment.ts`.
+  Demais itens ficam inventariados, sem modelagem nesta entrega. Fotos servem à
+  observação, com links/data/confiança; não viram texturas/assets sem licença.
+  Estado histórico não confirma aparência/operação atual. Não reproduzir pessoas,
+  interiores/rotinas de polícia, marcas oficiais ou alegar parceria comercial.
+  Substitua o visual por ID antes da construção genérica, preservando owners,
+  footprints/colisores e materiais compartilhados. Ajustes de assentamento são
+  locais ao modelo, nunca alterações do DEM. Não repetir o percurso integral de
+  22 min quando streaming/física não mudarem; escolha regressões pertinentes.
+
 - O produto é um jogo geográfico de exploração urbana. O antigo gerenciador de
   afazeres foi abandonado; não executar a antiga #7 nem inferir aprovação do backlog
   antigo. Preserve issues até reorganização explícita.

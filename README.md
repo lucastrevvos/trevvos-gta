@@ -19,6 +19,16 @@ arquitetônico. Veja [fontes e decisões](docs/graphics-lab/refinement-25.md) e
 
 ## Graphics Lab
 
+**L4.2.1 / #51 — Praça XV em pequenos trechos:** inventário georreferenciado e
+estudos autorais do exterior do posto PM, Banca Praça XV e floricultura. Use os
+três pontos de observação em **Laboratório e fontes** para inspecionar em escala
+humana. A referência do posto é histórica (2018); dimensões verticais e partes
+ocultas não são levantamento. A associação Florabel/Velha Figueira é provável.
+[Inventário, referências reais, mapa, antes/depois e limites](docs/graphics-lab/praca-xv-51.md).
+O Playtest #017 aceitou a #48 tecnicamente (8/15, imersão 4/10), com qualidade
+visual considerada insuficiente. A expansão está congelada; mar e corredor são
+preservados, com refinamento costeiro adiado na #50. #29/#36/#45 seguem Backlog.
+
 **L4.1 / #48 — mar e corredor piloto:** máscara costeira real, recorte de terra,
 guardas físicas para água/lacunas e mar animado acompanham os dados preparados
 na [L4.0](docs/graphics-lab/district-46.md). O plano conecta Praça XV à orla norte

@@ -179,6 +179,7 @@ await page.route('**/src/features/graphics-lab/*.ts*', async (route) => {
   await route.fulfill({ response, body })
 })
 const cases = [
+  { view: 'newsstand', profile: 'balanced', walk: false },
   { view: 'coast', profile: 'balanced', walk: false },
   ...['plaza', 'cathedral', 'palace', 'figueira'].map((view) => ({
     view,
@@ -193,21 +194,25 @@ const cases = [
   { view: 'plaza', profile: 'balanced', walk: true },
   { view: 'figueira', profile: 'balanced', walk: true, collision: true }
 ].filter((scenario) =>
-  process.env.TREVVOS_BENCH_ONLY === 'coast'
-    ? scenario.view === 'coast'
-    : scenario.view === 'coast'
+  process.env.TREVVOS_BENCH_ONLY === 'equipment'
+    ? scenario.view === 'newsstand'
+    : scenario.view === 'newsstand'
       ? false
-      : process.env.TREVVOS_BENCH_ONLY === 'locomotion'
-        ? scenario.view === 'plaza' &&
-          scenario.profile === 'balanced' &&
-          scenario.walk
-        : process.env.TREVVOS_BENCH_ONLY === 'collision'
-          ? scenario.collision
-          : process.env.TREVVOS_BENCH_ONLY === 'plaza'
+      : process.env.TREVVOS_BENCH_ONLY === 'coast'
+        ? scenario.view === 'coast'
+        : scenario.view === 'coast'
+          ? false
+          : process.env.TREVVOS_BENCH_ONLY === 'locomotion'
             ? scenario.view === 'plaza' &&
               scenario.profile === 'balanced' &&
-              !scenario.walk
-            : true
+              scenario.walk
+            : process.env.TREVVOS_BENCH_ONLY === 'collision'
+              ? scenario.collision
+              : process.env.TREVVOS_BENCH_ONLY === 'plaza'
+                ? scenario.view === 'plaza' &&
+                  scenario.profile === 'balanced' &&
+                  !scenario.walk
+                : true
 )
 const samples = []
 try {

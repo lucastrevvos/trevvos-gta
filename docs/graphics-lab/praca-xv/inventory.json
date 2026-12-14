@@ -1,0 +1,2702 @@
+{
+  "accessed": "2026-12-14",
+  "elements": [
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.549982,
+        -27.5977203
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          -48.549982,
+          -27.5977203
+        ],
+        "type": "Point"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "node/5055011571",
+      "implementation": "inventory-only",
+      "name": "árvore",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "árvore",
+      "version": 1,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.549814,
+        -27.5975702
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "específico procedural aproximado existente",
+      "gameNow": "específico procedural aproximado existente",
+      "geometry": {
+        "coordinates": [
+          -48.549814,
+          -27.5975702
+        ],
+        "type": "Point"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "node/5711754286",
+      "implementation": "inventory-only",
+      "name": "Velha Figueira",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "árvore",
+      "version": 6,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5496709,
+        -27.5973421
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          -48.5496709,
+          -27.5973421
+        ],
+        "type": "Point"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "node/6310957845",
+      "implementation": "inventory-only",
+      "name": "Cruz e Souza",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "busto",
+      "version": 2,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5497546,
+        -27.5974582
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          -48.5497546,
+          -27.5974582
+        ],
+        "type": "Point"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "node/6310957846",
+      "implementation": "inventory-only",
+      "name": "Victor Meirelles",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "busto",
+      "version": 2,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5498117,
+        -27.5972623
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          -48.5498117,
+          -27.5972623
+        ],
+        "type": "Point"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "node/6310957847",
+      "implementation": "inventory-only",
+      "name": "José Boiteux",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "busto",
+      "version": 2,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5498955,
+        -27.5973784
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          -48.5498955,
+          -27.5973784
+        ],
+        "type": "Point"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "node/6310957848",
+      "implementation": "inventory-only",
+      "name": "Jerônimo Coelho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "busto",
+      "version": 2,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5494121,
+        -27.5970692
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          -48.5494121,
+          -27.5970692
+        ],
+        "type": "Point"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "node/9113972647",
+      "implementation": "inventory-only",
+      "name": "árvore",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "árvore",
+      "version": 1,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5493055,
+        -27.5971215
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          -48.5493055,
+          -27.5971215
+        ],
+        "type": "Point"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "node/9113972650",
+      "implementation": "inventory-only",
+      "name": "árvore",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "árvore",
+      "version": 1,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5497694,
+        -27.59751055
+      ],
+      "dimensions": {
+        "edgeLengthsM": [
+          3.257,
+          146.792,
+          82.721,
+          5.632,
+          5.179,
+          136.598,
+          16.307,
+          41.045
+        ],
+        "estimate": null,
+        "footprintAreaM2": 10515.269,
+        "known": null,
+        "source": "cálculo métrico sobre footprint OSM, sem precisão cadastral certificada"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -48.5505516,
+              -27.5979812
+            ],
+            [
+              -48.550545,
+              -27.5979524
+            ],
+            [
+              -48.5497311,
+              -27.5968438
+            ],
+            [
+              -48.549019,
+              -27.5972372
+            ],
+            [
+              -48.5489872,
+              -27.5972794
+            ],
+            [
+              -48.5489982,
+              -27.5973251
+            ],
+            [
+              -48.5500404,
+              -27.5981359
+            ],
+            [
+              -48.5501989,
+              -27.5981773
+            ],
+            [
+              -48.5505516,
+              -27.5979812
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/130549883",
+      "implementation": "inventory-only",
+      "name": "Praça XV de Novembro",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "praça/piso",
+      "version": 13,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5492922,
+        -27.5964308
+      ],
+      "dimensions": {
+        "edgeLengthsM": [
+          23.42,
+          14.114,
+          5.181,
+          13.192,
+          4.306,
+          9.351,
+          7.341,
+          4.123,
+          12.804,
+          18.555,
+          14.856,
+          7.021,
+          38.724
+        ],
+        "estimate": null,
+        "footprintAreaM2": 1343.775,
+        "known": null,
+        "source": "cálculo métrico sobre footprint OSM, sem precisão cadastral certificada"
+      },
+      "gameBefore": "específico procedural aproximado existente",
+      "gameNow": "específico procedural aproximado existente",
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -48.5495221,
+              -27.5965951
+            ],
+            [
+              -48.5493055,
+              -27.5966813
+            ],
+            [
+              -48.5492467,
+              -27.5965652
+            ],
+            [
+              -48.5491988,
+              -27.5965843
+            ],
+            [
+              -48.5491438,
+              -27.5964758
+            ],
+            [
+              -48.549104,
+              -27.5964917
+            ],
+            [
+              -48.549065,
+              -27.5964148
+            ],
+            [
+              -48.5491329,
+              -27.5963878
+            ],
+            [
+              -48.5491157,
+              -27.5963539
+            ],
+            [
+              -48.5490623,
+              -27.5962486
+            ],
+            [
+              -48.5492339,
+              -27.5961803
+            ],
+            [
+              -48.5492958,
+              -27.5963025
+            ],
+            [
+              -48.5493607,
+              -27.5962766
+            ],
+            [
+              -48.5495221,
+              -27.5965951
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/131337293",
+      "implementation": "inventory-only",
+      "name": "Catedral Metropolitana",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "entorno",
+      "version": 20,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5501469,
+        -27.5968879
+      ],
+      "dimensions": {
+        "edgeLengthsM": [
+          8.396,
+          16.9,
+          13.858,
+          13.873,
+          17.503,
+          8.678,
+          11.52,
+          10.532,
+          5.022,
+          24.783,
+          6.141,
+          9.505,
+          13.245
+        ],
+        "estimate": null,
+        "footprintAreaM2": 893.134,
+        "known": null,
+        "source": "cálculo métrico sobre footprint OSM, sem precisão cadastral certificada"
+      },
+      "gameBefore": "específico procedural aproximado existente",
+      "gameNow": "específico procedural aproximado existente",
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -48.5502623,
+              -27.5970774
+            ],
+            [
+              -48.5502159,
+              -27.5970139
+            ],
+            [
+              -48.550072,
+              -27.5970965
+            ],
+            [
+              -48.5499954,
+              -27.5969917
+            ],
+            [
+              -48.5499187,
+              -27.5968868
+            ],
+            [
+              -48.5500677,
+              -27.5968012
+            ],
+            [
+              -48.5500197,
+              -27.5967356
+            ],
+            [
+              -48.5501178,
+              -27.5966793
+            ],
+            [
+              -48.5501761,
+              -27.5967589
+            ],
+            [
+              -48.5501333,
+              -27.5967834
+            ],
+            [
+              -48.5502703,
+              -27.5969708
+            ],
+            [
+              -48.5503226,
+              -27.5969408
+            ],
+            [
+              -48.5503751,
+              -27.5970127
+            ],
+            [
+              -48.5502623,
+              -27.5970774
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/150819853",
+      "implementation": "inventory-only",
+      "name": "Palácio Cruz e Sousa",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "entorno",
+      "version": 17,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.54918475,
+        -27.59728185
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5492056,
+            -27.5973104
+          ],
+          [
+            -48.5491639,
+            -27.5972533
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/667937560",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 2,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.54937165,
+        -27.596842
+      ],
+      "dimensions": {
+        "edgeLengthsM": [
+          3.273,
+          46.494,
+          3.273,
+          46.494
+        ],
+        "estimate": null,
+        "footprintAreaM2": 152.163,
+        "known": null,
+        "source": "cálculo métrico sobre footprint OSM, sem precisão cadastral certificada"
+      },
+      "gameBefore": "sem modelo específico",
+      "gameNow": "sem modelo específico",
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -48.5495732,
+              -27.5967326
+            ],
+            [
+              -48.5495885,
+              -27.5967588
+            ],
+            [
+              -48.5491701,
+              -27.5969514
+            ],
+            [
+              -48.5491548,
+              -27.5969252
+            ],
+            [
+              -48.5495732,
+              -27.5967326
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673890683",
+      "implementation": "inventory-only",
+      "name": "Espaço de Feira e Artesanato de Florianópolis",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "temporário; área mapeada, arranjo variável",
+      "references": [
+        "osm"
+      ],
+      "type": "feira temporária",
+      "version": 2,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5491201,
+        -27.597193349999998
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5491438,
+            -27.5972258
+          ],
+          [
+            -48.5490964,
+            -27.5971609
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673890689",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 8,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.549334,
+        -27.597085800000002
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5489462,
+            -27.5973311
+          ],
+          [
+            -48.5492056,
+            -27.5973104
+          ],
+          [
+            -48.5493033,
+            -27.5973553
+          ],
+          [
+            -48.5493924,
+            -27.5972919
+          ],
+          [
+            -48.5494378,
+            -27.5972772
+          ],
+          [
+            -48.5495126,
+            -27.5972613
+          ],
+          [
+            -48.5495488,
+            -27.5972391
+          ],
+          [
+            -48.5495849,
+            -27.5972169
+          ],
+          [
+            -48.5496431,
+            -27.5971711
+          ],
+          [
+            -48.5496565,
+            -27.5971471
+          ],
+          [
+            -48.5496757,
+            -27.5971003
+          ],
+          [
+            -48.5496918,
+            -27.5970388
+          ],
+          [
+            -48.5496955,
+            -27.5970034
+          ],
+          [
+            -48.549718,
+            -27.5968967
+          ],
+          [
+            -48.5497218,
+            -27.5968615
+          ],
+          [
+            -48.5497128,
+            -27.5968163
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673890695",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 5,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.549538850000005,
+        -27.597189200000003
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5493139,
+            -27.59704
+          ],
+          [
+            -48.5493675,
+            -27.5971209
+          ],
+          [
+            -48.5494324,
+            -27.5971156
+          ],
+          [
+            -48.5495112,
+            -27.5971185
+          ],
+          [
+            -48.5495775,
+            -27.5971346
+          ],
+          [
+            -48.5496431,
+            -27.5971711
+          ],
+          [
+            -48.5497638,
+            -27.5973384
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673890696",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 5,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5498293,
+        -27.5975651
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5497215,
+            -27.5975725
+          ],
+          [
+            -48.5497286,
+            -27.5976005
+          ],
+          [
+            -48.5497479,
+            -27.5976287
+          ],
+          [
+            -48.5497769,
+            -27.5976494
+          ],
+          [
+            -48.5498121,
+            -27.5976602
+          ],
+          [
+            -48.5498475,
+            -27.5976601
+          ],
+          [
+            -48.549881,
+            -27.5976498
+          ],
+          [
+            -48.5499089,
+            -27.5976305
+          ],
+          [
+            -48.5499283,
+            -27.5976043
+          ],
+          [
+            -48.5499371,
+            -27.5975738
+          ],
+          [
+            -48.5499346,
+            -27.5975435
+          ],
+          [
+            -48.5499214,
+            -27.5975154
+          ],
+          [
+            -48.549899,
+            -27.5974924
+          ],
+          [
+            -48.5498653,
+            -27.597479
+          ],
+          [
+            -48.5498358,
+            -27.59747
+          ],
+          [
+            -48.5498014,
+            -27.5974731
+          ],
+          [
+            -48.5497774,
+            -27.5974816
+          ],
+          [
+            -48.5497563,
+            -27.597495
+          ],
+          [
+            -48.549736,
+            -27.5975173
+          ],
+          [
+            -48.5497241,
+            -27.5975439
+          ],
+          [
+            -48.5497215,
+            -27.5975725
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892313",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 4,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.54978,
+        -27.59735955
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5497888,
+            -27.5973242
+          ],
+          [
+            -48.549803,
+            -27.5973439
+          ],
+          [
+            -48.5498199,
+            -27.5973674
+          ],
+          [
+            -48.5497949,
+            -27.5973815
+          ],
+          [
+            -48.5497713,
+            -27.5973949
+          ],
+          [
+            -48.5497544,
+            -27.5973715
+          ],
+          [
+            -48.5497401,
+            -27.5973518
+          ],
+          [
+            -48.5497638,
+            -27.5973384
+          ],
+          [
+            -48.5497888,
+            -27.5973242
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892314",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 3,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.54915385,
+        -27.597239549999998
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5491639,
+            -27.5972533
+          ],
+          [
+            -48.5491438,
+            -27.5972258
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892316",
+      "implementation": "inventory-only",
+      "name": "degraus",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "degraus",
+      "version": 4,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5498469,
+        -27.59731905
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.549803,
+            -27.5973439
+          ],
+          [
+            -48.5498908,
+            -27.5972942
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892317",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 3,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5500275,
+        -27.59725435
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5501659,
+            -27.5973596
+          ],
+          [
+            -48.5500892,
+            -27.5973937
+          ],
+          [
+            -48.5500137,
+            -27.5973929
+          ],
+          [
+            -48.5499581,
+            -27.5973682
+          ],
+          [
+            -48.5499183,
+            -27.5973318
+          ],
+          [
+            -48.5498908,
+            -27.5972942
+          ],
+          [
+            -48.549891,
+            -27.5972629
+          ],
+          [
+            -48.5498891,
+            -27.5972325
+          ],
+          [
+            -48.5499098,
+            -27.5971913
+          ],
+          [
+            -48.5499268,
+            -27.5971686
+          ],
+          [
+            -48.5499885,
+            -27.597115
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892318",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 3,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5497824,
+        -27.5971664
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5498891,
+            -27.5972325
+          ],
+          [
+            -48.549813,
+            -27.5971627
+          ],
+          [
+            -48.5497239,
+            -27.5971159
+          ],
+          [
+            -48.5496757,
+            -27.5971003
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892319",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 3,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5498301,
+        -27.597430250000002
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5498653,
+            -27.597479
+          ],
+          [
+            -48.5498421,
+            -27.5974468
+          ],
+          [
+            -48.5497949,
+            -27.5973815
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892320",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 3,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5495137,
+        -27.5973324
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5493675,
+            -27.5971209
+          ],
+          [
+            -48.5493363,
+            -27.5971601
+          ],
+          [
+            -48.5493033,
+            -27.5973553
+          ],
+          [
+            -48.5493147,
+            -27.5973852
+          ],
+          [
+            -48.54933,
+            -27.5974164
+          ],
+          [
+            -48.5493854,
+            -27.5974793
+          ],
+          [
+            -48.549483,
+            -27.5975208
+          ],
+          [
+            -48.549598,
+            -27.5975276
+          ],
+          [
+            -48.5496498,
+            -27.5975306
+          ],
+          [
+            -48.5497241,
+            -27.5975439
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892321",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 5,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5496317,
+        -27.597378149999997
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5497563,
+            -27.597495
+          ],
+          [
+            -48.549717,
+            -27.5974529
+          ],
+          [
+            -48.5496804,
+            -27.5974134
+          ],
+          [
+            -48.549622,
+            -27.5973853
+          ],
+          [
+            -48.5495664,
+            -27.5973598
+          ],
+          [
+            -48.5495312,
+            -27.5973352
+          ],
+          [
+            -48.5495071,
+            -27.5972974
+          ],
+          [
+            -48.5495126,
+            -27.5972613
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892322",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 6,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5492972,
+        -27.59746895
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.54933,
+            -27.5974164
+          ],
+          [
+            -48.5493052,
+            -27.5974698
+          ],
+          [
+            -48.5492644,
+            -27.5975215
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892323",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 3,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5494696,
+        -27.59759825
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.549483,
+            -27.5975208
+          ],
+          [
+            -48.5494904,
+            -27.5975832
+          ],
+          [
+            -48.5494811,
+            -27.597629
+          ],
+          [
+            -48.5494488,
+            -27.5976757
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892324",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 4,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5496647,
+        -27.59770085
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5497286,
+            -27.5976005
+          ],
+          [
+            -48.549705,
+            -27.5976576
+          ],
+          [
+            -48.5496813,
+            -27.5977146
+          ],
+          [
+            -48.5496171,
+            -27.5977837
+          ],
+          [
+            -48.5496008,
+            -27.5978012
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892325",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 4,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.55018065,
+        -27.59798505
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5497891,
+            -27.5979456
+          ],
+          [
+            -48.5499009,
+            -27.5979577
+          ],
+          [
+            -48.5499667,
+            -27.5979511
+          ],
+          [
+            -48.550019,
+            -27.5979484
+          ],
+          [
+            -48.5501028,
+            -27.597944
+          ],
+          [
+            -48.5501872,
+            -27.5979396
+          ],
+          [
+            -48.5502484,
+            -27.5979404
+          ],
+          [
+            -48.5503096,
+            -27.5979412
+          ],
+          [
+            -48.5505722,
+            -27.5980305
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892327",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 5,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5497174,
+        -27.59739245
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5497544,
+            -27.5973715
+          ],
+          [
+            -48.5496804,
+            -27.5974134
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892328",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 5,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5501602,
+        -27.59801815
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5502366,
+            -27.5977988
+          ],
+          [
+            -48.5501872,
+            -27.5979396
+          ],
+          [
+            -48.5501657,
+            -27.5980015
+          ],
+          [
+            -48.5501256,
+            -27.5981172
+          ],
+          [
+            -48.5500838,
+            -27.5982375
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892329",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 6,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5501248,
+        -27.597769749999998
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5499667,
+            -27.5979511
+          ],
+          [
+            -48.5499686,
+            -27.5978895
+          ],
+          [
+            -48.5499704,
+            -27.5978279
+          ],
+          [
+            -48.5500297,
+            -27.5977573
+          ],
+          [
+            -48.550089,
+            -27.5976866
+          ],
+          [
+            -48.5501484,
+            -27.5976572
+          ],
+          [
+            -48.5501904,
+            -27.5976365
+          ],
+          [
+            -48.5502829,
+            -27.5975884
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892331",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 5,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.5501162,
+        -27.59778585
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5503096,
+            -27.5979412
+          ],
+          [
+            -48.5503235,
+            -27.5979084
+          ],
+          [
+            -48.5503066,
+            -27.5978541
+          ],
+          [
+            -48.5502366,
+            -27.5977988
+          ],
+          [
+            -48.5501807,
+            -27.5977563
+          ],
+          [
+            -48.5501422,
+            -27.5977271
+          ],
+          [
+            -48.550089,
+            -27.5976866
+          ],
+          [
+            -48.5499089,
+            -27.5976305
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892332",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 5,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.550062499999996,
+        -27.59759
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5501904,
+            -27.5976365
+          ],
+          [
+            -48.5501292,
+            -27.5975783
+          ],
+          [
+            -48.5500474,
+            -27.5975496
+          ],
+          [
+            -48.5499346,
+            -27.5975435
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892334",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 3,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.55003055,
+        -27.597471249999998
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5500137,
+            -27.5973929
+          ],
+          [
+            -48.5500329,
+            -27.5974541
+          ],
+          [
+            -48.5500474,
+            -27.5975496
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892335",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 3,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.549847,
+        -27.59780155
+      ],
+      "dimensions": {
+        "estimate": null,
+        "known": null,
+        "source": "sem levantamento dimensional"
+      },
+      "gameBefore": "genérico",
+      "gameNow": "genérico",
+      "geometry": {
+        "coordinates": [
+          [
+            -48.5499704,
+            -27.5978279
+          ],
+          [
+            -48.5499176,
+            -27.5977992
+          ],
+          [
+            -48.5498545,
+            -27.5977774
+          ],
+          [
+            -48.5497837,
+            -27.5977752
+          ],
+          [
+            -48.5497236,
+            -27.5977788
+          ]
+        ],
+        "type": "LineString"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673892337",
+      "implementation": "inventory-only",
+      "name": "acesso/caminho",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "acesso/caminho",
+      "version": 2,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "não verificada"
+      },
+      "coordinate": [
+        -48.54977985,
+        -27.59735915
+      ],
+      "dimensions": {
+        "edgeLengthsM": [
+          3.354,
+          3.62,
+          3.36,
+          3.611
+        ],
+        "estimate": null,
+        "footprintAreaM2": 12.139,
+        "known": null,
+        "source": "cálculo métrico sobre footprint OSM, sem precisão cadastral certificada"
+      },
+      "gameBefore": "sem modelo específico",
+      "gameNow": "sem modelo específico",
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -48.5497843,
+              -27.5973373
+            ],
+            [
+              -48.5497556,
+              -27.5973535
+            ],
+            [
+              -48.5497754,
+              -27.597381
+            ],
+            [
+              -48.5498041,
+              -27.5973647
+            ],
+            [
+              -48.5497843,
+              -27.5973373
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673893583",
+      "implementation": "inventory-only",
+      "name": "Monumento em Honra aos Heróis Mortos na Guerra do Paraguai",
+      "nextTask": "pesquisar/vistoriar antes de modelar; fora da #51",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm"
+      ],
+      "type": "monumento",
+      "version": 5,
+      "visual": "Aparência específica não levantada nesta entrega."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "média; associação com Florabel provável"
+      },
+      "coordinate": [
+        -48.5492088,
+        -27.59717825
+      ],
+      "dimensions": {
+        "edgeLengthsM": [
+          7.655,
+          12.03,
+          7.659,
+          12.045
+        ],
+        "estimate": {
+          "heightM": 3.3,
+          "source": "comparação visual, não medida em campo",
+          "uncertaintyM": 0.5
+        },
+        "footprintAreaM2": 92.166,
+        "known": null,
+        "source": "cálculo métrico sobre footprint OSM, sem precisão cadastral certificada"
+      },
+      "gameBefore": "genérico 9 m, fachada/telhado aleatórios",
+      "gameNow": "exterior autoral referenciado; identidade comercial atual a confirmar",
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -48.5491364,
+              -27.5971792
+            ],
+            [
+              -48.5491792,
+              -27.5972368
+            ],
+            [
+              -48.5492812,
+              -27.5971774
+            ],
+            [
+              -48.5492385,
+              -27.5971197
+            ],
+            [
+              -48.5491364,
+              -27.5971792
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673893584",
+      "implementation": "implemented-exterior",
+      "name": "Floricultura Velha Figueira",
+      "nextTask": "homologação visual e fotos atuais",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm",
+        "florist-photo",
+        "florist-location"
+      ],
+      "type": "equipamento",
+      "version": 2,
+      "visual": "Friso e cantos arredondados claros, pilares castanhos, copa vegetal sobre a cobertura e vasos no atendimento. Disposição dos vasos estimada dentro do envelope."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "alta para tipologia observada; medidas aproximadas"
+      },
+      "coordinate": [
+        -48.549504,
+        -27.59701245
+      ],
+      "dimensions": {
+        "edgeLengthsM": [
+          5.563,
+          9.969,
+          5.554,
+          9.963
+        ],
+        "estimate": {
+          "heightM": 3.2,
+          "source": "comparação visual, não medida em campo",
+          "uncertaintyM": 0.4
+        },
+        "footprintAreaM2": 55.396,
+        "known": null,
+        "source": "cálculo métrico sobre footprint OSM, sem precisão cadastral certificada"
+      },
+      "gameBefore": "genérico 9 m, fachada/telhado aleatórios",
+      "gameNow": "exterior autoral referenciado",
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -48.5494462,
+              -27.5970157
+            ],
+            [
+              -48.5494769,
+              -27.5970578
+            ],
+            [
+              -48.5495618,
+              -27.5970091
+            ],
+            [
+              -48.5495311,
+              -27.5969671
+            ],
+            [
+              -48.5494462,
+              -27.5970157
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/673893585",
+      "implementation": "implemented-exterior",
+      "name": "Banca Praça XV",
+      "nextTask": "homologação visual e fotos atuais",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm",
+        "bank-photo"
+      ],
+      "type": "equipamento",
+      "version": 3,
+      "visual": "Estrutura cinza, cobertura curva verde, perfis e nervuras, módulos envidraçados, atendimento recuado e expositores abstratos. Sem marcas ou capas copiadas."
+    },
+    {
+      "confidence": {
+        "currentState": "sem vistoria atual",
+        "geometry": "registro OSM, sem precisão cadastral",
+        "visual": "média histórica / baixa para estado atual"
+      },
+      "coordinate": [
+        -48.5490238,
+        -27.5970445
+      ],
+      "dimensions": {
+        "edgeLengthsM": [
+          8.545,
+          3.751,
+          8.545,
+          3.751
+        ],
+        "estimate": {
+          "heightM": 3.35,
+          "source": "comparação visual, não medida em campo",
+          "uncertaintyM": 0.5
+        },
+        "footprintAreaM2": 32.048,
+        "known": null,
+        "source": "cálculo métrico sobre footprint OSM, sem precisão cadastral certificada"
+      },
+      "gameBefore": "genérico 9 m, fachada/telhado aleatórios",
+      "gameNow": "exterior autoral baseado em referência histórica; atualidade pendente",
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              -48.5490514,
+              -27.5970104
+            ],
+            [
+              -48.5489768,
+              -27.5970495
+            ],
+            [
+              -48.5489962,
+              -27.5970786
+            ],
+            [
+              -48.5490708,
+              -27.5970395
+            ],
+            [
+              -48.5490514,
+              -27.5970104
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "geometrySource": "OSM snapshot 2026-12-12",
+      "id": "way/985862702",
+      "implementation": "implemented-exterior",
+      "name": "Posto da Polícia Militar",
+      "nextTask": "homologação visual e fotos atuais",
+      "permanence": "fixo no snapshot; presença atual não vistoriada",
+      "references": [
+        "osm",
+        "police-photo"
+      ],
+      "type": "equipamento",
+      "version": 3,
+      "visual": "Fachada térrea clara, faixa inferior marrom, platibanda e acesso de vidro. Sem pessoas, marcas, interiores ou detalhes operacionais."
+    },
+    {
+      "confidence": {
+        "currentState": "não certificado",
+        "geometry": "desconhecida",
+        "visual": "tipo visível; posições individuais não levantadas"
+      },
+      "coordinate": null,
+      "dimensions": {
+        "estimate": null,
+        "known": null
+      },
+      "gameBefore": "distribuição genérica/artística; não equivale a inventário real",
+      "gameNow": "inalterado",
+      "geometry": null,
+      "geometrySource": null,
+      "id": "survey/benches",
+      "implementation": "pending-survey",
+      "name": "Bancos",
+      "nextTask": "confirmar presença, posições e fotografias; não implementar nesta issue",
+      "permanence": "não determinado por item",
+      "references": [
+        "bank-photo"
+      ],
+      "type": "lacuna do levantamento",
+      "visual": "tipo visível; posições individuais não levantadas"
+    },
+    {
+      "confidence": {
+        "currentState": "não certificado",
+        "geometry": "desconhecida",
+        "visual": "tipo visível; posições individuais não levantadas"
+      },
+      "coordinate": null,
+      "dimensions": {
+        "estimate": null,
+        "known": null
+      },
+      "gameBefore": "distribuição genérica/artística; não equivale a inventário real",
+      "gameNow": "inalterado",
+      "geometry": null,
+      "geometrySource": null,
+      "id": "survey/lamps",
+      "implementation": "pending-survey",
+      "name": "Postes ornamentais",
+      "nextTask": "confirmar presença, posições e fotografias; não implementar nesta issue",
+      "permanence": "não determinado por item",
+      "references": [
+        "bank-photo"
+      ],
+      "type": "lacuna do levantamento",
+      "visual": "tipo visível; posições individuais não levantadas"
+    },
+    {
+      "confidence": {
+        "currentState": "não certificado",
+        "geometry": "desconhecida",
+        "visual": "tipo visível; trechos individuais não levantados"
+      },
+      "coordinate": null,
+      "dimensions": {
+        "estimate": null,
+        "known": null
+      },
+      "gameBefore": "distribuição genérica/artística; não equivale a inventário real",
+      "gameNow": "inalterado",
+      "geometry": null,
+      "geometrySource": null,
+      "id": "survey/railings",
+      "implementation": "pending-survey",
+      "name": "Grades e muretes de canteiros",
+      "nextTask": "confirmar presença, posições e fotografias; não implementar nesta issue",
+      "permanence": "não determinado por item",
+      "references": [
+        "bank-photo"
+      ],
+      "type": "lacuna do levantamento",
+      "visual": "tipo visível; trechos individuais não levantados"
+    },
+    {
+      "confidence": {
+        "currentState": "não certificado",
+        "geometry": "desconhecida",
+        "visual": "vegetação visível; limites individuais dos canteiros não levantados"
+      },
+      "coordinate": null,
+      "dimensions": {
+        "estimate": null,
+        "known": null
+      },
+      "gameBefore": "distribuição genérica/artística; não equivale a inventário real",
+      "gameNow": "inalterado",
+      "geometry": null,
+      "geometrySource": null,
+      "id": "survey/flowerbeds",
+      "implementation": "pending-survey",
+      "name": "Canteiros e jardins",
+      "nextTask": "confirmar presença, posições e fotografias; não implementar nesta issue",
+      "permanence": "não determinado por item",
+      "references": [
+        "bank-photo"
+      ],
+      "type": "lacuna do levantamento",
+      "visual": "vegetação visível; limites individuais dos canteiros não levantados"
+    },
+    {
+      "confidence": {
+        "currentState": "não certificado",
+        "geometry": "desconhecida",
+        "visual": "visíveis; desenho exato e autoria não levantados"
+      },
+      "coordinate": null,
+      "dimensions": {
+        "estimate": null,
+        "known": null
+      },
+      "gameBefore": "distribuição genérica/artística; não equivale a inventário real",
+      "gameNow": "inalterado",
+      "geometry": null,
+      "geometrySource": null,
+      "id": "survey/mosaics",
+      "implementation": "pending-survey",
+      "name": "Mosaicos e pavimentos",
+      "nextTask": "confirmar presença, posições e fotografias; não implementar nesta issue",
+      "permanence": "não determinado por item",
+      "references": [
+        "bank-photo"
+      ],
+      "type": "lacuna do levantamento",
+      "visual": "visíveis; desenho exato e autoria não levantados"
+    },
+    {
+      "confidence": {
+        "currentState": "não certificado",
+        "geometry": "desconhecida",
+        "visual": "posição e presença específicas não confirmadas"
+      },
+      "coordinate": null,
+      "dimensions": {
+        "estimate": null,
+        "known": null
+      },
+      "gameBefore": "distribuição genérica/artística; não equivale a inventário real",
+      "gameNow": "inalterado",
+      "geometry": null,
+      "geometrySource": null,
+      "id": "survey/bins",
+      "implementation": "pending-survey",
+      "name": "Lixeiras",
+      "nextTask": "confirmar presença, posições e fotografias; não implementar nesta issue",
+      "permanence": "não determinado por item",
+      "references": [
+        "osm"
+      ],
+      "type": "lacuna do levantamento",
+      "visual": "posição e presença específicas não confirmadas"
+    },
+    {
+      "confidence": {
+        "currentState": "não certificado",
+        "geometry": "desconhecida",
+        "visual": "não confirmado; não confundir com chafariz do entorno/Miramar"
+      },
+      "coordinate": null,
+      "dimensions": {
+        "estimate": null,
+        "known": null
+      },
+      "gameBefore": "distribuição genérica/artística; não equivale a inventário real",
+      "gameNow": "inalterado",
+      "geometry": null,
+      "geometrySource": null,
+      "id": "survey/fountain",
+      "implementation": "pending-survey",
+      "name": "Chafariz na Praça XV",
+      "nextTask": "confirmar presença, posições e fotografias; não implementar nesta issue",
+      "permanence": "não determinado por item",
+      "references": [
+        "osm"
+      ],
+      "type": "lacuna do levantamento",
+      "visual": "não confirmado; não confundir com chafariz do entorno/Miramar"
+    },
+    {
+      "confidence": {
+        "currentState": "não certificado",
+        "geometry": "desconhecida",
+        "visual": "estado atual e localização não confirmados"
+      },
+      "coordinate": null,
+      "dimensions": {
+        "estimate": null,
+        "known": null
+      },
+      "gameBefore": "distribuição genérica/artística; não equivale a inventário real",
+      "gameNow": "inalterado",
+      "geometry": null,
+      "geometrySource": null,
+      "id": "survey/bandstand",
+      "implementation": "pending-survey",
+      "name": "Coreto/pergolados",
+      "nextTask": "confirmar presença, posições e fotografias; não implementar nesta issue",
+      "permanence": "não determinado por item",
+      "references": [
+        "osm"
+      ],
+      "type": "lacuna do levantamento",
+      "visual": "estado atual e localização não confirmados"
+    },
+    {
+      "confidence": {
+        "currentState": "não certificado",
+        "geometry": "desconhecida",
+        "visual": "temporárias; não presumir layout ou agenda atuais"
+      },
+      "coordinate": null,
+      "dimensions": {
+        "estimate": null,
+        "known": null
+      },
+      "gameBefore": "distribuição genérica/artística; não equivale a inventário real",
+      "gameNow": "inalterado",
+      "geometry": null,
+      "geometrySource": null,
+      "id": "survey/stalls",
+      "implementation": "pending-survey",
+      "name": "Barracas e feira",
+      "nextTask": "confirmar presença, posições e fotografias; não implementar nesta issue",
+      "permanence": "temporário",
+      "references": [
+        "fairs"
+      ],
+      "type": "lacuna do levantamento",
+      "visual": "temporárias; não presumir layout ou agenda atuais"
+    },
+    {
+      "confidence": {
+        "currentState": "não certificado",
+        "geometry": "desconhecida",
+        "visual": "levantamento de placas, rampas e degraus incompleto"
+      },
+      "coordinate": null,
+      "dimensions": {
+        "estimate": null,
+        "known": null
+      },
+      "gameBefore": "distribuição genérica/artística; não equivale a inventário real",
+      "gameNow": "inalterado",
+      "geometry": null,
+      "geometrySource": null,
+      "id": "survey/signs",
+      "implementation": "pending-survey",
+      "name": "Sinalização e acessibilidade",
+      "nextTask": "confirmar presença, posições e fotografias; não implementar nesta issue",
+      "permanence": "não determinado por item",
+      "references": [
+        "osm"
+      ],
+      "type": "lacuna do levantamento",
+      "visual": "levantamento de placas, rampas e degraus incompleto"
+    }
+  ],
+  "license": "Base derivada OSM/ODbL-1.0; observações originais MIT; fotografias só por links, direitos separados. Não é levantamento certificado/exaustivo.",
+  "references": {
+    "bank-photo": {
+      "date": "publicação junho/2026; captura não declarada",
+      "image": "https://cotidiano.sites.ufsc.br/wp-content/uploads/2026/06/Foto-Maria-Eduarda-de-Souza-30.jpg",
+      "rights": "Maria Eduarda de Souza / Cotidiano UFSC; observação somente, sem arquivo ou textura no projeto",
+      "scope": "nome visível Banca Praça XV; cobertura curva verde, perfis metálicos cinza, vãos de atendimento e expositores",
+      "url": "https://cotidiano.sites.ufsc.br/dona-solange-e-a-resistencia-de-uma-das-bancas-de-jornais-mais-antigas-de-florianopolis%EF%BF%BC/"
+    },
+    "fairs": {
+      "date": "consulta 2026-12-14",
+      "rights": "Prefeitura/Fundação Franklin Cascaes; apenas referência",
+      "scope": "Feira Magiarte na Praça XV e Feira da Catedral; atividade temporária, sem posições fixas de barracas ou agenda garantida no jogo",
+      "url": "https://floripa.sc.gov.br/entidades/franklincascaes/index.php?cms=informacoes+gerais&menu=9&submenuid=dyn-2808"
+    },
+    "florist-location": {
+      "date": "consulta 2026-12-14; diretório sem vistoria",
+      "rights": "link de conferência, não incorporado",
+      "scope": "coordenada publicada -27.5972003/-48.5492409 a cerca de 4 m do centro do footprint OSM; associação Florabel/Velha Figueira é provável, não renomeia OSM",
+      "url": "https://www.benditoguia.com.br/empresa/florabel-arte-floral-servicos-centro-florianopolis-sc"
+    },
+    "florist-photo": {
+      "date": "página consultada em 2026; data da captura não informada (arquivo em pasta 2025/09)",
+      "image": "https://img.nsctotal.com.br/wp-content/uploads/2025/09/IMG_0027.jpeg",
+      "rights": "PMF, Divulgação / NSC; observação somente, sem licença de redistribuição presumida",
+      "scope": "legenda Florabel: friso arredondado claro, pilares castanhos, cobertura com vegetação, atendimento aberto e vasos",
+      "url": "https://www.nsctotal.com.br/colunista/renato-igor/veja-os-528-pontos-que-vao-a-concessao-em-florianopolis"
+    },
+    "osm": {
+      "date": "snapshot 2026-12-12",
+      "rights": "OSM/ODbL-1.0; source sanitizado versionado",
+      "scope": "geometria e tags; não confirma aparência ou operação atual",
+      "url": "https://www.openstreetmap.org/way/130549883"
+    },
+    "police-photo": {
+      "date": "reportagem junho/2018; referência histórica",
+      "image": "https://s02.video.glbimg.com/x720/6818199.jpg",
+      "rights": "NSC/Globo; observação somente, sem arquivo ou textura no projeto",
+      "scope": "exterior junto ao Largo da Catedral: volume térreo, platibanda clara, faixa inferior escura, porta envidraçada; trechos ocultos não levantados",
+      "url": "https://globoplay.globo.com/v/6818199/"
+    },
+    "rejected": {
+      "date": "2025",
+      "rights": "não incorporado",
+      "scope": "foto de floricultura explicitamente na Praça Getúlio Vargas, descartada para os equipamentos da Praça XV",
+      "url": "https://theblogofdimi.com/florianopolis-ilha-santa-catarina-one-week-itinerary/"
+    }
+  },
+  "schema": 1,
+  "scope": "way/130549883",
+  "sourceSha256": "6133feba7bd22781e0564ee7f49075e3c3ecafa8bbc981e6a357a98b5ea1473c"
+}

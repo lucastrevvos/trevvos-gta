@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-104.138 -97.715 204.445 197.769" role="img" aria-label="Inventário georreferenciado da Praça XV; norte acima">
+<rect x="-104.13789920010059" y="-97.71548501321884" width="204.44527134392155" height="197.76912414655555" fill="#edf2e6"/>
+<polyline points="-79.138,53.323 -78.486,50.132 1.866,-72.715 72.168,-29.122 75.307,-24.445 74.221,-19.381 -28.670,70.466 -44.318,75.054 -79.138,53.323" fill="#6d8092" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>Praça XV de Novembro</title></polyline>
+<circle cx="-22.904" cy="24.412" r="1.1" fill="#60836b"><title>árvore</title></circle>
+<circle cx="-6.318" cy="7.779" r="1.1" fill="#60836b"><title>Velha Figueira</title></circle>
+<circle cx="7.809" cy="-17.497" r="1.1" fill="#6d8092"><title>Cruz e Souza</title></circle>
+<circle cx="-0.454" cy="-4.632" r="1.1" fill="#6d8092"><title>Victor Meirelles</title></circle>
+<circle cx="-6.091" cy="-26.340" r="1.1" fill="#6d8092"><title>José Boiteux</title></circle>
+<circle cx="-14.364" cy="-13.475" r="1.1" fill="#6d8092"><title>Jerônimo Coelho</title></circle>
+<circle cx="33.359" cy="-47.738" r="1.1" fill="#60836b"><title>árvore</title></circle>
+<circle cx="43.883" cy="-41.943" r="1.1" fill="#60836b"><title>árvore</title></circle>
+<polyline points="22.499,-100.275 43.883,-90.723 49.688,-103.588 54.417,-101.471 59.847,-113.495 63.776,-111.733 67.627,-120.254 60.923,-123.246 62.621,-127.003 67.893,-138.671 50.952,-146.240 44.841,-132.699 38.434,-135.569 22.499,-100.275" fill="#6d8092" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>Catedral Metropolitana</title></polyline>
+<polyline points="-50.577,-46.830 -45.996,-53.866 -31.789,-44.713 -24.227,-56.326 -16.655,-67.951 -31.365,-77.436 -26.626,-84.705 -36.311,-90.944 -42.067,-82.124 -37.841,-79.409 -51.367,-58.642 -56.530,-61.967 -61.713,-53.999 -50.577,-46.830" fill="#6d8092" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>Palácio Cruz e Sousa</title></polyline>
+<polyline points="53.746,-21.010 57.863,-27.338" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="17.455,-85.038 15.944,-82.135 57.251,-60.792 58.761,-63.695 17.455,-85.038" fill="#6d8092" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>Espaço de Feira e Artesanato de Florianópolis</title></polyline>
+<polyline points="59.847,-30.385 64.527,-37.577" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="79.355,-18.716 53.746,-21.010 44.100,-16.035 35.304,-23.060 30.822,-24.689 23.437,-26.451 19.863,-28.911 16.299,-31.371 10.554,-36.446 9.231,-39.106 7.335,-44.292 5.746,-51.107 5.381,-55.030 3.159,-66.853 2.784,-70.754 3.673,-75.763" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="43.054,-50.974 37.762,-42.009 31.355,-42.597 23.576,-42.275 17.030,-40.491 10.554,-36.446 -1.362,-17.907" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="2.814,8.034 2.113,11.137 0.207,14.262 -2.656,16.555 -6.131,17.752 -9.626,17.741 -12.933,16.600 -15.687,14.461 -17.603,11.558 -18.471,8.178 -18.225,4.820 -16.921,1.707 -14.710,-0.842 -11.383,-2.327 -8.471,-3.324 -5.074,-2.981 -2.705,-2.039 -0.622,-0.554 1.382,1.917 2.557,4.865 2.814,8.034" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-3.831,-19.481 -5.232,-17.298 -6.901,-14.694 -4.433,-13.131 -2.103,-11.646 -0.434,-14.239 0.977,-16.422 -1.362,-17.907 -3.831,-19.481" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="57.863,-27.338 59.847,-30.385" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>degraus</title></polyline>
+<polyline points="-5.232,-17.298 -13.900,-22.805" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-41.060,-15.558 -33.487,-11.779 -26.034,-11.868 -20.545,-14.605 -16.615,-18.639 -13.900,-22.805 -13.920,-26.274 -13.733,-29.642 -15.776,-34.208 -17.455,-36.723 -23.546,-42.663" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-13.733,-29.642 -6.220,-37.377 2.577,-42.563 7.335,-44.292" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-11.383,-2.327 -9.093,-5.895 -4.433,-13.131" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="37.762,-42.009 40.843,-37.665 44.100,-16.035 42.975,-12.721 41.464,-9.264 35.995,-2.294 26.360,2.305 15.006,3.058 9.892,3.391 2.557,4.865" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-0.622,-0.554 3.258,-5.219 6.871,-9.596 12.637,-12.710 18.126,-15.536 21.601,-18.262 23.980,-22.451 23.437,-26.451" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="41.464,-9.264 43.913,-3.347 47.941,2.382" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="26.360,2.305 25.629,9.220 26.547,14.295 29.736,19.470" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="2.113,11.137 4.443,17.464 6.782,23.780 13.121,31.438 14.730,33.377" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-3.860,49.378 -14.898,50.719 -21.394,49.988 -26.557,49.689 -34.830,49.201 -43.163,48.713 -49.205,48.802 -55.246,48.891 -81.172,58.786" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-0.434,-14.239 6.871,-9.596" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-48.040,33.111 -43.163,48.713 -41.040,55.573 -37.081,68.394 -32.954,81.725" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-21.394,49.988 -21.581,43.162 -21.759,36.336 -27.613,28.512 -33.468,20.678 -39.332,17.420 -43.478,15.126 -52.611,9.796" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-55.246,48.891 -56.619,45.256 -54.950,39.239 -48.040,33.111 -42.521,28.401 -38.720,25.166 -33.468,20.678 -15.687,14.461" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-43.478,15.126 -37.436,8.677 -29.361,5.496 -18.225,4.820" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-26.034,-11.868 -27.929,-5.086 -29.361,5.496" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-21.759,36.336 -16.546,33.155 -10.317,30.740 -3.327,30.496 2.606,30.895" fill="none" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>acesso/caminho</title></polyline>
+<polyline points="-3.386,-18.029 -0.553,-16.234 -2.508,-13.187 -5.341,-14.993 -3.386,-18.029" fill="#6d8092" fill-opacity="0.23" stroke="#6d8092" stroke-width="0.5"><title>Monumento em Honra aos Heróis Mortos na Guerra do Paraguai</title></polyline>
+<polyline points="60.578,-35.549 56.352,-29.166 46.282,-35.748 50.498,-42.142 60.578,-35.549" fill="#b05b2f" fill-opacity="0.23" stroke="#b05b2f" stroke-width="0.5"><title>Floricultura Velha Figueira</title></polyline>
+<text x="53.430" y="-35.654" font-size="4" fill="#512d19">3</text>
+<polyline points="29.993,-53.667 26.962,-49.002 18.580,-54.398 21.611,-59.052 29.993,-53.667" fill="#b05b2f" fill-opacity="0.23" stroke="#b05b2f" stroke-width="0.5"><title>Banca Praça XV</title></polyline>
+<text x="24.286" y="-54.027" font-size="4" fill="#512d19">2</text>
+<polyline points="68.969,-54.254 76.334,-49.921 74.419,-46.697 67.054,-51.029 68.969,-54.254" fill="#b05b2f" fill-opacity="0.23" stroke="#b05b2f" stroke-width="0.5"><title>Posto da Polícia Militar</title></polyline>
+<text x="71.694" y="-50.475" font-size="4" fill="#512d19">1</text>
+<text x="-101.13789920010059" y="-90.71548501321884" font-size="4">N ↑ · OSM · 1 PM / 2 Banca / 3 Floricultura</text>
+<path d="M -101.13789920010059 92.05363913333672 h 20" stroke="#213c35" stroke-width="1"/><text x="-101.13789920010059" y="98.05363913333672" font-size="3">20 m · dimensões aproximadas; sem pontos inventados</text>
+</svg>
