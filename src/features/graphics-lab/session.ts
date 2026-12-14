@@ -1,3 +1,5 @@
+import { createSea } from './sea'
+import type { CoastalDomain } from './coast'
 import {
   ACESFilmicToneMapping,
   Color,
@@ -28,7 +30,7 @@ import { attachLabInput, type Orbit } from './input'
 import { createThirdPersonCamera } from './camera'
 import { createGameLoop, type FrameMetrics } from './gameLoop'
 import { referenceView } from './referenceViews'
-import { catalogData, loadCatalog } from './regionData'
+import { catalogData, loadCatalog, loadCoastalDomain } from './regionData'
 import { createStreamingWorld } from './streamedWorld'
 import type { StreamingSnapshot } from './streaming'
 import {
@@ -62,6 +64,7 @@ export type GraphicsProfile = 'balanced' | 'low' | 'high'
 export interface LabSnapshot {
   pedestrians?: PedestrianDiagnostics
   pedestriansUnavailable?: boolean
+  sea?: { motion: boolean; bytes: number }
   audio?: SoundSnapshot
   environment?: EnvironmentSnapshot & {
     drops: number
@@ -109,6 +112,7 @@ export interface LabSnapshot {
 export interface LabController {
   pedestrians?: (command: PedestrianCommand) => void
   retryPedestrians?: () => void
+  seaMotion?: (value: boolean) => void
   audio?: (command: Partial<SoundSettings>) => void
   environment?: (command: EnvironmentCommand) => void
   interactTransport?: () => void
@@ -149,6 +153,8 @@ export function mountGraphicsLab(
   let visual: CharacterVisual | undefined
   let environmentVisual:
     ReturnType<typeof createEnvironmentVisual> | undefined
+  let sea: ReturnType<typeof createSea> | undefined
+  let coastalDomain: CoastalDomain | null = null
   let sound: ReturnType<typeof createSoundscape> | undefined
   let pedestrians: ReturnType<typeof createPedestrianSession> | undefined
   let pedestriansLoading = false,
@@ -281,6 +287,7 @@ export function mountGraphicsLab(
     abort.abort()
     loop?.dispose()
     input?.dispose()
+    sea?.dispose()
     sound?.dispose()
     pedestrians?.dispose()
     observer?.disconnect()
@@ -379,10 +386,62 @@ export function mountGraphicsLab(
           ) !== 'off'
         )
       scene.add(world.root)
+      if (catalog?.dataset === 'coastal') {
+        coastalDomain = await loadCoastalDomain(catalog, abort.signal)
+        if (disposed || failed) return
+        if (coastalDomain) {
+          sea = createSea(coastalDomain, catalog.altitude)
+          scene.add(sea.root)
+        }
+      }
       void loadPedestrians()
       sound = createSoundscape({
-        anchors: () =>
-          world ? loadedSoundAnchors(world.places, world.surface) : [],
+        anchors: () => {
+          if (!world) return []
+          const anchors = loadedSoundAnchors(world.places, world.surface)
+          let best: { x: number; z: number } | undefined,
+            minimum = 120
+          for (const [a, b] of coastalDomain?.coast ?? []) {
+            const dx = b[0] - a[0],
+              dz = b[1] - a[1],
+              t = Math.max(
+                0,
+                Math.min(
+                  1,
+                  ((camera.position.x - a[0]) * dx +
+                    (camera.position.z - a[1]) * dz) /
+                    (dx * dx + dz * dz || 1)
+                )
+              ),
+              p = { x: a[0] + t * dx, z: a[1] + t * dz },
+              distance = Math.hypot(
+                p.x - camera.position.x,
+                p.z - camera.position.z
+              )
+            // Landward sample must belong to a ready resident lease. No anchor
+            // remains pinned after that lease leaves streaming residency.
+            if (
+              distance < minimum &&
+              Number.isFinite(
+                world.surface(
+                  p.x + dz / (Math.hypot(dx, dz) || 1),
+                  p.z - dx / (Math.hypot(dx, dz) || 1)
+                )
+              )
+            ) {
+              minimum = distance
+              best = p
+            }
+          }
+          if (best)
+            anchors.push({
+              id: 'coast/resident',
+              area: 'coast',
+              ...best,
+              y: -catalog!.altitude + 1
+            })
+          return anchors
+        },
         changed: () => {
           if (currentSnapshot && sound && !disposed && !failed)
             publishSnapshot({ ...currentSnapshot, audio: sound.snapshot() })
@@ -494,7 +553,8 @@ export function mountGraphicsLab(
         if (physicsTimes.length > 120) physicsTimes.shift()
         const riding = mobility.mode === 'bicycle',
           bike = mobility.bicycle
-        bicycleVisual.update(bike, riding)
+        bicycleVisual.model.visible = riding || bike.grounded
+        if (bicycleVisual.model.visible) bicycleVisual.update(bike, riding)
         visual?.update(
           {
             ...player,
@@ -544,6 +604,7 @@ export function mountGraphicsLab(
             delta
           )
         }
+        sea?.update(readEnvironment(environment), delta, profile)
         environmentMs = performance.now() - environmentStart
         sound?.update(
           {
@@ -592,6 +653,14 @@ export function mountGraphicsLab(
         retryPedestrians: () => {
           void loadPedestrians()
         },
+        seaMotion: (value) => {
+          sea?.setMotion(value)
+          if (currentSnapshot && sea)
+            publishSnapshot({
+              ...currentSnapshot,
+              sea: { motion: sea.motion, bytes: sea.bytes }
+            })
+        },
         audio: (command) => {
           void sound?.configure(command)
         },
@@ -633,6 +702,7 @@ export function mountGraphicsLab(
             pedestrians: pedestrians?.snapshot(),
             pedestriansUnavailable,
             audio: sound?.snapshot(),
+            sea: sea ? { motion: sea.motion, bytes: sea.bytes } : undefined,
             environment: environmentSnapshot(),
             transport: {
               mode: mobility.mode,
@@ -655,15 +725,21 @@ export function mountGraphicsLab(
             collisionName: player.collision
               ? player.collision.startsWith('art/')
                 ? 'mobiliário de composição'
-                : player.collision.startsWith('stream/')
-                  ? 'região ainda indisponível — aguarde ou tente novamente'
-                  : (world.places.find(
-                      (place) => place.id === player.collision
-                    )?.name ??
-                    data.geography.features.find(
-                      (f) => f.id === player.collision
-                    )?.tags.name ??
-                    'obstáculo OSM sem nome')
+                : player.collision.startsWith('coast/')
+                  ? 'água — circulação terrestre encerrada'
+                  : player.collision.startsWith('access/')
+                    ? mobility.mode === 'bicycle'
+                      ? 'passeio de pedestres — estacione e continue a pé'
+                      : 'ciclovia — utilize o passeio de pedestres'
+                    : player.collision.startsWith('stream/')
+                      ? 'região ainda indisponível — aguarde ou tente novamente'
+                      : (world.places.find(
+                          (place) => place.id === player.collision
+                        )?.name ??
+                        data.geography.features.find(
+                          (f) => f.id === player.collision
+                        )?.tags.name ??
+                        'obstáculo OSM sem nome')
               : null,
             metrics: {
               ...metrics,
@@ -707,6 +783,7 @@ export function mountGraphicsLab(
     loop?.dispose()
     input?.dispose()
     visual?.dispose()
+    sea?.dispose()
     environmentVisual?.dispose()
     sound?.dispose()
     pedestrians?.dispose()

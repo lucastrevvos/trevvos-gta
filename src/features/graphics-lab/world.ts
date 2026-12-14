@@ -1,4 +1,10 @@
 import {
+  clipCoastalGeometry,
+  coastalColliders,
+  cutAccessCrossings,
+  onLand
+} from './coast'
+import {
   BoxGeometry,
   Color,
   BufferGeometry,
@@ -308,7 +314,10 @@ function* buildWorld(
           triangle(polygon[0], polygon[k], polygon[k + 1])
       }
       flat.dispose()
-      return geometry(vertices, options.regional ? bounds : undefined)
+      return clipCoastalGeometry(
+        geometry(vertices, options.regional ? bounds : undefined),
+        data.coast
+      )
     }
     function ribbon(
       a: Point,
@@ -336,7 +345,10 @@ function* buildWorld(
             points[k].z
           )
       }
-      return geometry(vertices, options.regional ? bounds : undefined)
+      return clipCoastalGeometry(
+        geometry(vertices, options.regional ? bounds : undefined),
+        data.coast
+      )
     }
     function kerb(a: Point, b: Point, lateral: number, low: number) {
       const length = Math.hypot(b.x - a.x, b.z - a.z),
@@ -358,7 +370,10 @@ function* buildWorld(
           : [0, 1, 2, 1, 3, 2])
           vertices.push(...points[index])
       }
-      return geometry(vertices, options.regional ? bounds : undefined)
+      return clipCoastalGeometry(
+        geometry(vertices, options.regional ? bounds : undefined),
+        data.coast
+      )
     }
     const terrain = new PlaneGeometry(
       bounds.maxX - bounds.minX,
@@ -380,9 +395,64 @@ function* buildWorld(
       terrain.attributes.uv.setXY(i, x / 4, z / 4)
     }
     terrain.computeVertexNormals()
-    const ground = new Mesh(terrain, materials.ground)
+    const ground = new Mesh(
+      clipCoastalGeometry(terrain, data.coast),
+      materials.ground
+    )
     ground.receiveShadow = true
     root.add(ground)
+
+    // Close the visible cut at actual water boundaries, without changing any
+    // terrain heights. Vertical section/material are procedural estimates.
+    if (data.coast) {
+      const vertices: number[] = []
+      for (const polygon of data.coast.land)
+        for (const ring of polygon)
+          for (let i = 1; i < ring.length; i++) {
+            const a = ring[i - 1],
+              b = ring[i],
+              len = Math.hypot(b[0] - a[0], b[1] - a[1])
+            if (
+              !len ||
+              (a[0] === b[0] &&
+                (a[0] === bounds.minX || a[0] === bounds.maxX)) ||
+              (a[1] === b[1] &&
+                (a[1] === bounds.minZ || a[1] === bounds.maxZ))
+            )
+              continue
+            const p = {
+                x: (a[0] + b[0]) / 2 + ((b[1] - a[1]) / len) * 0.01,
+                z: (a[1] + b[1]) / 2 - ((b[0] - a[0]) / len) * 0.01
+              },
+              index = data.coast.water.findIndex(
+                (poly) =>
+                  insideRing(
+                    p,
+                    poly[0].map((v) => ({ x: v[0], z: v[1] }))
+                  ) &&
+                  !poly.slice(1).some((r) =>
+                    insideRing(
+                      p,
+                      r.map((v) => ({ x: v[0], z: v[1] }))
+                    )
+                  )
+              )
+            if (index < 0) continue
+            const level =
+                (data.coast.waterLevels?.[index] ?? 0) -
+                data.elevation.originAltitude,
+              av = [a[0], data.ground(a[0], a[1]) + 0.18, a[1]],
+              bv = [b[0], data.ground(b[0], b[1]) + 0.18, b[1]],
+              al = [a[0], level, a[1]],
+              bl = [b[0], level, b[1]]
+            vertices.push(...av, ...bv, ...al, ...bv, ...bl, ...al)
+          }
+      if (vertices.length) {
+        const wall = new Mesh(geometry(vertices), materials.curb)
+        wall.name = 'Seção costeira estimada'
+        root.add(wall)
+      }
+    }
 
     let processed = 0
     for (const entity of data.geography.features) {
@@ -1114,6 +1184,53 @@ function* buildWorld(
     // Ensure materials with no mapped instances still participate in deterministic disposal.
     root.userData.materials = materials
     root.updateMatrixWorld(true)
+    if (data.coast) colliders.push(...coastalColliders(data.coast))
+    const footRestrictions: Collider[] = [],
+      bikeRestrictions: Collider[] = []
+    for (const entity of data.geography.features) {
+      if (!entity.tags.highway || entity.geometry.type !== 'LineString')
+        continue
+      const denyFoot = entity.tags.foot === 'no',
+        denyBike = entity.tags.bicycle === 'no'
+      if (!denyFoot && !denyBike) continue
+      const ps = localPoints(data, entity.geometry.coordinates),
+        half = roadWidth(entity) / 2
+      for (let i = 1; i < ps.length; i++) {
+        const a = ps[i - 1],
+          b = ps[i],
+          len = Math.hypot(b.x - a.x, b.z - a.z)
+        if (!len) continue
+        const nx = (-(b.z - a.z) / len) * half,
+          nz = ((b.x - a.x) / len) * half
+        const restriction: Collider = {
+          id: `access/${entity.id}/${i}`,
+          type: 'polygon',
+          rings: [
+            [
+              { x: a.x + nx, z: a.z + nz },
+              { x: b.x + nx, z: b.z + nz },
+              { x: b.x - nx, z: b.z - nz },
+              { x: a.x - nx, z: a.z - nz }
+            ]
+          ]
+        }
+        if (denyFoot) footRestrictions.push(restriction)
+        if (denyBike) bikeRestrictions.push(restriction)
+      }
+    }
+    colliders.forEach((c) => {
+      if (c.id.startsWith('coast/'))
+        c.id += `/${bounds.minX}:${bounds.minZ}`
+    })
+    const physicalColliders = [...colliders]
+    colliders.push(
+      ...cutAccessCrossings(footRestrictions, data.coast?.crossings ?? [])
+    )
+    const bicycleColliders = [...physicalColliders, ...bikeRestrictions],
+      bicycleIndex = new StaticSpatialIndex(
+        bicycleColliders,
+        colliderBounds
+      )
     const collisionIndex = new StaticSpatialIndex(colliders, colliderBounds)
     const areaIndex = new StaticSpatialIndex(areas, (area) =>
       polygonBounds(area.rings[0])
@@ -1145,6 +1262,15 @@ function* buildWorld(
               exhaustiveStats.collisions += colliders.length
               exhaustiveStats.collisionQueries++
               return colliders
+            }
+          },
+      bicycleCollisionSource: optimized
+        ? bicycleIndex
+        : {
+            query: () => {
+              exhaustiveStats.collisions += bicycleColliders.length
+              exhaustiveStats.collisionQueries++
+              return bicycleColliders
             }
           },
       obstacles,
@@ -1203,6 +1329,7 @@ function* buildWorld(
         return true
       },
       surface(x: number, z: number) {
+        if (data.coast && !onLand(data.coast, { x, z })) return NaN
         let offset = 0
         const box = { minX: x, maxX: x, minZ: z, maxZ: z }
         const areaCandidates = optimized ? areaIndex.query(box) : areas
@@ -1238,10 +1365,12 @@ function* buildWorld(
       queryStats() {
         if (!optimized) return { ...exhaustiveStats }
         return {
-          collisions: collisionIndex.stats.candidates,
+          collisions:
+            collisionIndex.stats.candidates + bicycleIndex.stats.candidates,
           surfaces:
             areaIndex.stats.candidates + surfaceIndex.stats.candidates,
-          collisionQueries: collisionIndex.stats.queries,
+          collisionQueries:
+            collisionIndex.stats.queries + bicycleIndex.stats.queries,
           surfaceQueries:
             areaIndex.stats.queries + surfaceIndex.stats.queries
         }
@@ -1281,6 +1410,7 @@ type LabWorldValue = {
   root: Group
   colliders: Collider[]
   collisionSource: { query: (box: Bounds) => Collider[] }
+  bicycleCollisionSource?: { query: (box: Bounds) => Collider[] }
   obstacles: Mesh[]
   entityRoots: Map<string, Group>
   landmarkRoots: Map<string, Group>

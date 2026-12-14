@@ -75,6 +75,11 @@ export function updatePlayer(
     surfaceGradient(ground, x, z)
 ) {
   state.physicsSteps = 0
+  if (!Number.isFinite(ground(state.x, state.z))) {
+    stopPlayer(state)
+    state.collision = 'stream/unsupported'
+    return
+  }
   if (!Number.isFinite(dt) || dt < 0 || dt > PLAYER_CONFIG.maxDelta) {
     stopPlayer(state)
     return
@@ -136,7 +141,9 @@ export function updatePlayer(
     const surfaceSpeed = Math.hypot(
       state.velocityX,
       state.velocityZ,
-      state.grounded ? state.velocityX * slope.x + state.velocityZ * slope.z : 0
+      state.grounded
+        ? state.velocityX * slope.x + state.velocityZ * slope.z
+        : 0
     )
     const ceiling = Math.max(targetSpeed, state.speed)
     if (surfaceSpeed > ceiling && surfaceSpeed > 0) {
@@ -154,7 +161,10 @@ export function updatePlayer(
     if (result.collision) state.collision = result.collision
     state.boundary ||= result.boundary
     for (const normal of result.normals) {
-      const velocity = slide({ x: state.velocityX, z: state.velocityZ }, normal)
+      const velocity = slide(
+        { x: state.velocityX, z: state.velocityZ },
+        normal
+      )
       state.velocityX = velocity.x
       state.velocityZ = velocity.z
     }
@@ -163,7 +173,8 @@ export function updatePlayer(
       (Math.atan(Math.hypot(nextSlope.x, nextSlope.z)) * 180) / Math.PI >
       PLAYER_CONFIG.maxSlopeDegrees
     const uphill =
-      (next.x - state.x) * nextSlope.x + (next.z - state.z) * nextSlope.z > 1e-9
+      (next.x - state.x) * nextSlope.x + (next.z - state.z) * nextSlope.z >
+      1e-9
     const tooHigh =
       ground(next.x, next.z) + PLAYER_CONFIG.groundClearance >
       state.y + (state.grounded ? PLAYER_CONFIG.maxStepHeight : 0)
@@ -207,7 +218,10 @@ export function updatePlayer(
                 -(next.z - state.z) /
                 (Math.hypot(next.x - state.x, next.z - state.z) || 1)
             }
-      const tangent = slide({ x: next.x - edge.x, z: next.z - edge.z }, normal)
+      const tangent = slide(
+        { x: next.x - edge.x, z: next.z - edge.z },
+        normal
+      )
       const candidate = moveWithCollisions(
         edge,
         tangent.x,
@@ -223,9 +237,17 @@ export function updatePlayer(
           Math.tan((PLAYER_CONFIG.maxSlopeDegrees * Math.PI) / 180)
           ? candidate
           : edge
-      const velocity = slide({ x: state.velocityX, z: state.velocityZ }, normal)
+      const velocity = slide(
+        { x: state.velocityX, z: state.velocityZ },
+        normal
+      )
       state.velocityX = velocity.x
       state.velocityZ = velocity.z
+    }
+    if (!Number.isFinite(ground(next.x, next.z))) {
+      stopPlayer(state)
+      state.collision = 'stream/unsupported'
+      return
     }
     const floor = ground(next.x, next.z) + PLAYER_CONFIG.groundClearance
     const heightDifference = floor - state.y
@@ -317,8 +339,10 @@ export function nearestEntity<T extends { point: Point }>(
       Math.hypot(candidate.point.x - point.x, candidate.point.z - point.z) <
         25 &&
       (!best ||
-        Math.hypot(candidate.point.x - point.x, candidate.point.z - point.z) <
-          Math.hypot(best.point.x - point.x, best.point.z - point.z))
+        Math.hypot(
+          candidate.point.x - point.x,
+          candidate.point.z - point.z
+        ) < Math.hypot(best.point.x - point.x, best.point.z - point.z))
         ? candidate
         : best,
     null

@@ -460,7 +460,11 @@ test('geografia real, câmera independente, walk/run, colisão mapeada e compara
   await enter(page)
   const start = await position(page)
   await page.keyboard.down('w')
-  await page.waitForTimeout(700)
+  // Neighbor shader first-use can delay startup frames. Assert observable
+  // movement; cold-load hitches are measured separately by the benchmark.
+  await expect
+    .poll(async () => (await position(page))[2], { timeout: 10000 })
+    .toBeLessThan(start[2] - 0.5)
   await page.keyboard.up('w')
   const walk = await position(page)
   expect(walk[2]).toBeLessThan(start[2] - 0.5)
@@ -584,14 +588,14 @@ test('benchmark desktop comparável: sombras/perfis, FPS, geometrias e memória'
 test('falha de dados e GLB permite recuperação, sem duplicar instâncias', async ({
   page
 }) => {
-  await page.route('**/data/graphics-lab/regions/catalog.json', (route) =>
+  await page.route('**/data/graphics-lab/*/catalog.json', (route) =>
     route.fulfill({ status: 503, body: 'unavailable' })
   )
   await page.goto('/graphics-lab')
   await expect(page.getByRole('alert')).toContainText(
     'Não foi possível preparar'
   )
-  await page.unroute('**/data/graphics-lab/regions/catalog.json')
+  await page.unroute('**/data/graphics-lab/*/catalog.json')
   await page.route('**/models/human/casual-walker.glb', (route) =>
     route.fulfill({ status: 404, body: 'missing human' })
   )

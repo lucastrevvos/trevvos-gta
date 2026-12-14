@@ -7,12 +7,16 @@ import {
 } from './geography'
 import { createCoordinateSystem } from './coordinates'
 import { regionBounds, type RegionSpec } from './streaming'
+import { parseCoastalMask, type CoastalDomain } from './coast'
 
 export interface CatalogRegion extends RegionSpec {
   file: string
   sha256: string
 }
 export interface RegionCatalog {
+  dataset?: 'coastal'
+  capturedAt?: string
+  coastalMask?: { bytes: number; sha256: string }
   schema: 1
   size: 256
   origin: [number, number]
@@ -26,6 +30,8 @@ export function parseCatalog(value: unknown): RegionCatalog {
     throw new Error('Catálogo inválido')
   const c = value as RegionCatalog
   if (
+    (c.dataset !== undefined && c.dataset !== 'coastal') ||
+    (c.capturedAt !== undefined && typeof c.capturedAt !== 'string') ||
     c.schema !== 1 ||
     c.size !== 256 ||
     !Array.isArray(c.origin) ||
@@ -77,6 +83,56 @@ export function parseCatalog(value: unknown): RegionCatalog {
     throw new Error('Referência regional ausente')
   return c
 }
+export async function loadCoastalDomain(
+  c: RegionCatalog,
+  signal: AbortSignal
+): Promise<CoastalDomain | null> {
+  if (c.dataset !== 'coastal') return null
+  const spec = c.coastalMask
+  if (
+    !spec ||
+    !Number.isSafeInteger(spec.bytes) ||
+    spec.bytes < 1 ||
+    spec.bytes > 500000 ||
+    !/^[a-f0-9]{64}$/.test(spec.sha256)
+  )
+    throw Error('Manifesto costeiro inválido')
+  const response = await fetch('/data/graphics-lab/coastal/mask.json', {
+    signal,
+    credentials: 'same-origin'
+  })
+  if (!response.ok) throw Error('Máscara costeira indisponível')
+  const bytes = await response.arrayBuffer(),
+    digest = Array.from(
+      new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+      (v) => v.toString(16).padStart(2, '0')
+    ).join('')
+  if (bytes.byteLength !== spec.bytes || digest !== spec.sha256)
+    throw Error('Integridade costeira inválida')
+  signal.throwIfAborted()
+  const value: unknown = JSON.parse(new TextDecoder().decode(bytes)),
+    mask = parseCoastalMask(value)
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('coast' in value) ||
+    !Array.isArray(value.coast) ||
+    value.coast.length > 10000 ||
+    !value.coast.every(
+      (e) =>
+        Array.isArray(e) &&
+        e.length === 2 &&
+        e.every(
+          (p) =>
+            Array.isArray(p) &&
+            p.length === 2 &&
+            p.every((n) => typeof n === 'number' && Number.isFinite(n))
+        )
+    )
+  )
+    throw Error('Costa dirigida inválida')
+  return { ...mask, coast: value.coast }
+}
 function validBounds(b: Bounds) {
   return (
     b &&
@@ -88,10 +144,17 @@ function validBounds(b: Bounds) {
   )
 }
 export async function loadCatalog(signal: AbortSignal) {
-  const response = await fetch('/data/graphics-lab/regions/catalog.json', {
-    signal,
-    credentials: 'same-origin'
-  })
+  const dataset =
+    new URLSearchParams(window.location.search).get('coast') === 'off'
+      ? 'regions'
+      : 'coastal'
+  const response = await fetch(
+    `/data/graphics-lab/${dataset}/catalog.json`,
+    {
+      signal,
+      credentials: 'same-origin'
+    }
+  )
   if (!response.ok) throw new Error('Catálogo indisponível')
   return parseCatalog(await response.json())
 }
@@ -101,7 +164,7 @@ export function catalogData(c: RegionCatalog): LabData {
       schema: 1,
       origin: c.origin,
       bbox: c.bbox,
-      capturedAt: '2026-12-12',
+      capturedAt: c.capturedAt ?? '2026-12-12',
       source: 'OSM regional snapshot',
       license: 'ODbL-1.0',
       features: []
@@ -127,10 +190,13 @@ export async function loadRegion(
   c: RegionCatalog,
   signal: AbortSignal
 ) {
-  const response = await fetch(`/data/graphics-lab/regions/${spec.file}`, {
-    signal,
-    credentials: 'same-origin'
-  })
+  const response = await fetch(
+    `/data/graphics-lab/${c.dataset === 'coastal' ? 'coastal' : 'regions'}/${spec.file}`,
+    {
+      signal,
+      credentials: 'same-origin'
+    }
+  )
   if (!response.ok) throw new Error('Região indisponível')
   const bytes = await response.arrayBuffer()
   if (bytes.byteLength !== spec.bytes)
@@ -171,5 +237,9 @@ export async function loadRegion(
     { ...geography, bbox: elevation.bbox },
     elevation
   )
-  return { ...base, geography, bounds: spec.bounds, ownedIds }
+  const coast =
+    c.dataset === 'coastal'
+      ? parseCoastalMask('coast' in value ? value.coast : null)
+      : undefined
+  return { ...base, geography, bounds: spec.bounds, ownedIds, coast }
 }

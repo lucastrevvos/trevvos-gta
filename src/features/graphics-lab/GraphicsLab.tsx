@@ -88,6 +88,28 @@ export function GraphicsLab() {
       ) : null}
       <details className="lab-settings">
         <summary>Laboratório e fontes</summary>
+        {snapshot?.sea ? (
+          <fieldset>
+            <legend>Mar e orla</legend>
+            <label>
+              <input
+                type="checkbox"
+                checked={snapshot.sea.motion}
+                onChange={(e) =>
+                  controller.current?.seaMotion?.(e.target.checked)
+                }
+              />{' '}
+              Ondulações do mar
+            </label>
+            <p>Sem natação. Respeite o passeio e os limites temporários.</p>
+            <a href="/data/graphics-lab/coastal/LICENSE.txt">
+              Fontes costeiras e licenças
+            </a>
+            <output aria-label="Recursos do mar">
+              {snapshot.sea.bytes} bytes de geometria compartilhada
+            </output>
+          </fieldset>
+        ) : null}
         <AudioPanel
           audio={snapshot?.audio}
           disabled={status !== 'ready'}

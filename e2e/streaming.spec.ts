@@ -24,7 +24,7 @@ test('two continuous Praça XV–Mercado round trips stream bounded regions with
     if (f === page.mainFrame()) navigations++
   })
   page.on('request', (r) => {
-    if (r.url().includes('/data/graphics-lab/regions/'))
+    if (/\/data\/graphics-lab\/(regions|coastal)\//.test(r.url()))
       requests.push(r.url())
   })
   await page.goto('/graphics-lab')
@@ -90,7 +90,7 @@ test('failed neighbor stays physically closed, retry opens it without teleport o
   test.setTimeout(300000)
   let failures = 0,
     retried = false
-  const pattern = '**/data/graphics-lab/regions/-1_0.json'
+  const pattern = '**/data/graphics-lab/*/-1_0.json'
   await page.route(pattern, (route) => {
     failures++
     return route.fulfill({ status: 503, body: 'unavailable' })

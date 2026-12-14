@@ -124,7 +124,7 @@ test('simulated controls preserve mounted player, parked bicycle, session and lo
     )
   ).toEqual([])
   expect(
-    requests.filter((u) => u.includes('/regions/0_0.json'))
+    requests.filter((u) => /\/(regions|coastal)\/0_0\.json$/.test(u))
   ).toHaveLength(1)
   await writeFile(
     info.outputPath('environment-integration.json'),

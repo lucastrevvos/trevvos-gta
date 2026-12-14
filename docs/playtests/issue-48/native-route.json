@@ -1,0 +1,19 @@
+{
+  "marks": [
+    {
+      "position": "-380.50 / -8.52 / -1208.34",
+      "resident": 4,
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 13 descarregadasRecursos estimados: 8.6 MiB (buffers + dados; não é VRAM). Pico: 6 regiões.-1:-4 ready 235ms · -1:-5 ready 726ms · -2:-5 ready 331ms · -2:-4 ready 229ms"
+    },
+    {
+      "position": "0.17 / 0.22 / 0.12",
+      "resident": 6,
+      "streaming": "6 / 6 regiões residentes · 0 pendentes · 24 descarregadasRecursos estimados: 44.7 MiB (buffers + dados; não é VRAM). Pico: 6 regiões.-1:-1 ready 466ms · 0:-1 ready 834ms · 0:0 ready 1494ms · -1:0 ready 806ms · 1:0 ready 486ms · 0:1 ready 384ms"
+    }
+  ],
+  "navigations": 1,
+  "errors": [],
+  "video": "Playwright native video; coast audio captured separately",
+  "position": "0.17 / 0.22 / 0.12",
+  "distance": 3295.868
+}

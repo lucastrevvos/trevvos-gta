@@ -9,7 +9,8 @@ export const SOUND_ASSETS = {
   bicycle: { seconds: 2, channels: 1 },
   step0: { seconds: 0.12, channels: 1 },
   step1: { seconds: 0.12, channels: 1 },
-  step2: { seconds: 0.12, channels: 1 }
+  step2: { seconds: 0.12, channels: 1 },
+  water: { seconds: 6, channels: 1 }
 } as const
 export const SOUND_SAMPLE_RATE = 22050
 export function synthesizeSound(kind: SoundKind, channel = 0) {
@@ -38,6 +39,11 @@ export function synthesizeSound(kind: SoundKind, channel = 0) {
     let value = 0
     if (kind === 'wind')
       value = low * (0.7 + 0.25 * Math.sin((2 * Math.PI * t) / 6 + channel))
+    else if (kind === 'water')
+      value =
+        damped *
+          (0.4 + 0.6 * (0.5 + 0.5 * Math.cos((2 * Math.PI * t) / 6)) ** 2) +
+        low * 0.015
     else if (kind === 'rain')
       value = high * 0.6 + n * 0.16 + (n > 0.996 ? 0.3 : 0)
     else if (kind === 'urban')

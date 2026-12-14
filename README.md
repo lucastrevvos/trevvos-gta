@@ -19,12 +19,17 @@ arquitetônico. Veja [fontes e decisões](docs/graphics-lab/refinement-25.md) e
 
 ## Graphics Lab
 
-**L4.0 / #46 — preparação do distrito central:** plano e dados reais para uma
-conexão pedonal de **1,61 km** até a orla norte, via Vidal Ramos, Osmar Cunha e
-Othon Gama d'Eça. **O corredor ainda não está ativado:** faltam máscara de
-terra/água e fronteiras físicas para um catálogo irregular. `/graphics-lab`
-preserva o recorte homologado Praça XV–Alfândega–Mercado.
-Veja [mapa, bloqueios, precisão, medições e homologação](docs/graphics-lab/district-46.md).
+**L4.1 / #48 — mar e corredor piloto:** máscara costeira real, recorte de terra,
+guardas físicas para água/lacunas e mar animado acompanham os dados preparados
+na [L4.0](docs/graphics-lab/district-46.md). O plano conecta Praça XV à orla norte
+próxima à Praça Esteves Júnior, via Vidal Ramos, Osmar Cunha e Othon Gama d'Eça:
+**1,61 km no grafo OSM**, somente 22 células no catálogo, seis residentes.
+Consulte [ativação, percurso validado, limitações, capturas e desempenho](docs/graphics-lab/coast-48.md).
+O passeio final proíbe bicicletas; a ciclovia adjacente proíbe pedestres.
+**Não há nova rota ciclável homologada**: estacione em trecho permitido e siga
+a pé. Mar sem natação, marés reais ou simulação oceânica. Em **Mar e orla**,
+reduza as ondulações; ative o áudio para ouvir a água conforme a proximidade.
+`?coast=off` preserva o catálogo anterior Praça XV–Alfândega–Mercado.
 O Playtest #015 aceitou a #43 com ressalvas (8/15, imersão 5/10); os novos passos
 foram aprovados e o refinamento dos NPCs permanece na #45, em Backlog.
 
@@ -89,7 +94,7 @@ Veja [decisões e proposta de regiões](docs/graphics-lab/optimization-32.md) e
 Depois de `npm ci` e `npm run dev`, abra <http://127.0.0.1:5173/graphics-lab>.
 O G6 ([issue #34](https://github.com/lucastrevvos/trevvos-gta/issues/34)) conecta
 Praça XV, Largo da Alfândega e Mercado Público com **streaming real de regiões**.
-O catálogo de 12 células de 256 m serve arquivos locais sob demanda; no máximo
+O catálogo serve arquivos locais de células de 256 m sob demanda; no máximo
 6 regiões ficam residentes. Pré-carregamento, cancelamento, descarte e retry
 preservam terreno/colisões a 120 Hz. Uma região indisponível fica temporariamente
 bloqueada, sem teletransporte. Consulte os estados e **Tentar regiões novamente**

@@ -38,6 +38,7 @@ export interface Bounds {
   maxZ: number
 }
 export interface LabData {
+  coast?: import('./coast').CoastalMask
   geography: Geography
   elevation: ElevationData
   coordinates: CoordinateSystem

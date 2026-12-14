@@ -160,7 +160,7 @@ describe('Web Audio session lifecycle', () => {
     expect(fake.nodes[2].gain.value).toBe(0.4)
     expect(fake.nodes[3].gain.value).toBe(0.3)
     expect(factory).toHaveBeenCalledTimes(1)
-    expect(fake.context.createBuffer).toHaveBeenCalledTimes(9)
+    expect(fake.context.createBuffer).toHaveBeenCalledTimes(10)
     sound.dispose()
     sound.dispose()
     expect(fake.context.close).toHaveBeenCalledTimes(1)
