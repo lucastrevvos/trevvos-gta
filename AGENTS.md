@@ -13,8 +13,9 @@ explícito do mantenedor.
 - `/` preserva a prova de conceito MapLibre homologada (#1–#6). `/graphics-lab`
   usa Three.js independente, direção principal aprovada pelo PO no Playtest #006
   (14/14, nota gráfica 7/10). Preserve a referência MapLibre; essa aprovação não
-  autoriza removê-la. A #34 autoriza somente o corredor delimitado Praça XV–Largo
-  da Alfândega–Mercado Público; não expandir a cidade por iniciativa própria.
+  autoriza removê-la. A #34 autoriza Praça XV–Largo da Alfândega–Mercado Público;
+  a #48 acrescenta somente o piloto pedonal da #46 até a orla norte. Não expandir
+  a cidade por iniciativa própria.
 - Refinamento urbano preserva IDs/footprints/âncoras e separa alturas tagueadas
   de estimativas visuais. Fotografias de referência não viram assets/texturas sem
   licença. Geometria e texturas originais têm procedência/aviso próprio.
@@ -94,17 +95,25 @@ explícito do mantenedor.
   ECEF/ENU no recorte; o catálogo rejeita expansão além de 1.500 m por eixo.
   Reprojetar/revalidar antes de ir além. Grade DEM de 4 m é reamostragem de uma
   fonte grosseira, não uma alegação de precisão de 4 m. Preserve amostras/halos.
-- L4.0 (#46) entrega preparação, sem ativar expansão. Consulte
-  `docs/graphics-lab/district-46.md` e seu plano/mapa gerados. Não copie o plano
-  de 22 células para o catálogo runtime: células costeiras ainda precisam de
-  máscara de terra/água e catálogos irregulares precisam de guardas nas lacunas,
-  inclusive nos sweeps de bicicleta. Fallback de altura da região vizinha não
-  constitui suporte físico. Preserve o catálogo homologado de 12 regiões.
-  A auditoria do corredor passa em 1 m horizontal; isso não mede acurácia OSM/DEM.
-  O controle futuro da ponte excede o limite de eixo, que permanece em 1.500 m.
-  `test:geography` e `asset:district:check` verificam preparação offline, direitos,
-  hashes, topologia costeira aberta, DEM/halos e bloqueios de ativação. Não feche
-  costa com segmentos inventados nem altere alturas para fabricar terra firme.
+- L4.0 (#46) preparou o piloto, sem ativá-lo. L4.1 (#48) materializa apenas suas
+  22 células em `coastal/`; preserve `regions/` com as 12 anteriores (`coast=off`)
+  e o recorte estático. Consulte `district-46.md` e `coast-48.md` antes de alterar.
+  `runtimeEnabled` só pode mudar após percurso real de ida/volta com teclado/mouse.
+  Guarde água, desconhecido, contorno, lacunas e regiões não prontas em todos os
+  sweeps, incluindo bicicleta/NPCs. Fallback de altura vizinha não é suporte.
+  Não feche costa com segmentos inventados nem altere DEM para fabricar terra.
+  Bordas de domínio são cortes computacionais, sem alegação de costa nova.
+  Travessias respeitam nós OSM compartilhados e mesmo nível; não criar conexões
+  por snap. Passeio final `bicycle=no`, ciclovia `foot=no`: não anunciar rota
+  ciclável sem validação separada. Larguras de gameplay não são levantamento.
+  A auditoria passa em 1 m horizontal; não mede acurácia OSM/DEM. O controle da
+  ponte excede a guarda de 1.500 m, que permanece inalterada.
+  `test:geography`, `asset:district:check` e `asset:coast:check` verificam topologia,
+  direitos, hashes, ownership e grades pinadas/halos sem reamostragem silenciosa.
+  Água visual não oferece apoio; seu datum é nominal. Material/malha marítimos
+  são compartilhados pela sessão; meça-os separadamente dos seis leases/64 MiB.
+  Áudio costeiro usa slot existente, fade e apoio costeiro residente, preservando
+  nove sons homologados e o limite de 7 loops + 2 impactos. Sem natação/marés reais.
 - Playtest #015 aceitou #43 com ressalvas (8/15, 5/10): passos aprovados;
   aparência/animações/comportamento dos NPCs permanecem dívida na #45. #29 e #36
   também permanecem em Backlog. Não tratar essa aceitação como aprovação visual integral.

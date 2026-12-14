@@ -1,6 +1,7 @@
 // Local auditory rules only: no Web Audio, React, Three or wall clock.
 import type { EnvironmentSnapshot } from './environment'
-export type SoundArea = 'plaza' | 'figueira' | 'customs' | 'market'
+export type SoundArea =
+  'plaza' | 'figueira' | 'customs' | 'market' | 'coast'
 export type SoundKind =
   | 'wind'
   | 'birds'
@@ -11,6 +12,7 @@ export type SoundKind =
   | 'step0'
   | 'step1'
   | 'step2'
+  | 'water'
 export interface SoundAnchor {
   id: string
   area: SoundArea
@@ -54,6 +56,14 @@ export interface SoundFrame {
   listener: { x: number; y: number; z: number }
   anchors: readonly SoundAnchor[]
 }
+const COAST_SOUND = {
+  place: 'coast/resident',
+  name: 'Orla norte',
+  radius: 120,
+  sound: 'water' as SoundKind,
+  gain: 0.13,
+  rate: 1
+}
 export const SOUND_AREAS = {
   plaza: {
     place: 'way/130549883',
@@ -94,8 +104,8 @@ export function loadedSoundAnchors(
 ): SoundAnchor[] {
   return (
     Object.entries(SOUND_AREAS) as [
-      SoundArea,
-      (typeof SOUND_AREAS)[SoundArea]
+      keyof typeof SOUND_AREAS,
+      (typeof SOUND_AREAS)[keyof typeof SOUND_AREAS]
     ][]
   ).flatMap(([area, spec]) => {
     const place = places.find((p) => p.id === spec.place)
@@ -150,7 +160,8 @@ export function soundPlan(
   }
   const locals = f.anchors
     .map((anchor) => {
-      const spec = SOUND_AREAS[anchor.area],
+      const spec =
+          anchor.area === 'coast' ? COAST_SOUND : SOUND_AREAS[anchor.area],
         distance = Math.hypot(
           f.listener.x - anchor.x,
           f.listener.y - anchor.y,
@@ -159,9 +170,11 @@ export function soundPlan(
       const gain =
         spec.gain *
         attenuation(distance, spec.radius) *
-        (spec.sound === 'birds'
-          ? day * (1 - rain * 0.95)
-          : (0.45 + day * 0.55) * (1 - rain * 0.35))
+        (spec.sound === 'water'
+          ? 0.8 + rain * 0.2
+          : spec.sound === 'birds'
+            ? day * (1 - rain * 0.95)
+            : (0.45 + day * 0.55) * (1 - rain * 0.35))
       return { ...anchor, sound: spec.sound, gain, rate: spec.rate }
     })
     .filter((p) => p.gain > 0.001)
@@ -206,6 +219,11 @@ export function soundPlan(
     layers,
     locals,
     steps,
-    area: locals[0] ? SOUND_AREAS[locals[0].area].name : 'Centro Histórico'
+    area: locals[0]
+      ? (locals[0].area === 'coast'
+          ? COAST_SOUND
+          : SOUND_AREAS[locals[0].area]
+        ).name
+      : 'Centro Histórico'
   }
 }

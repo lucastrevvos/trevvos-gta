@@ -11,7 +11,7 @@ import { createWorldAsync, type LabWorld } from './world'
 import {
   RegionStreamer,
   regionId,
-  distanceToRegion,
+  regionBounds,
   type RegionSpec
 } from './streaming'
 import { type Collider } from './physics'
@@ -28,21 +28,36 @@ export function unavailableColliders(
   ready: (id: string) => boolean,
   box: Bounds
 ): Collider[] {
-  return specs
-    .filter((s) => !ready(s.id) && intersects(s.bounds, box))
-    .map((s) => ({
-      id: `stream/${s.id}`,
+  const minX = Math.floor((box.minX + 128 - 1e-7) / 256),
+    maxX = Math.floor((box.maxX + 128) / 256),
+    minZ = Math.floor((box.minZ + 128 - 1e-7) / 256),
+    maxZ = Math.floor((box.maxZ + 128) / 256)
+  const guards: Collider[] = []
+  const add = (id: string, b: Bounds) =>
+    guards.push({
+      id: `stream/${id}`,
       type: 'polygon',
-      bounds: s.bounds,
+      bounds: b,
       rings: [
         [
-          { x: s.bounds.minX, z: s.bounds.minZ },
-          { x: s.bounds.maxX, z: s.bounds.minZ },
-          { x: s.bounds.maxX, z: s.bounds.maxZ },
-          { x: s.bounds.minX, z: s.bounds.maxZ }
+          { x: b.minX, z: b.minZ },
+          { x: b.maxX, z: b.minZ },
+          { x: b.maxX, z: b.maxZ },
+          { x: b.minX, z: b.maxZ }
         ]
       ]
-    }))
+    })
+  if ((maxX - minX + 1) * (maxZ - minZ + 1) > 4096) {
+    add('query-limit', box)
+    return guards
+  }
+  for (let x = minX; x <= maxX; x++)
+    for (let z = minZ; z <= maxZ; z++) {
+      const id = `${x}:${z}`,
+        spec = specs.find((s) => s.id === id)
+      if (!spec || !ready(id)) add(id, regionBounds(x, z))
+    }
+  return guards
 }
 export async function createStreamingWorld(
   c: RegionCatalog,
@@ -51,6 +66,8 @@ export async function createStreamingWorld(
   onData: (data: LabData) => void,
   optimized = true
 ): Promise<LabWorld> {
+  if (!c.regions.some((s) => s.id === regionId(initial)))
+    throw Error('Posição inicial fora do catálogo')
   const root = new Group(),
     palette = createMaterials(),
     metadata = catalogData(c)
@@ -178,21 +195,38 @@ export async function createStreamingWorld(
     throw error
   }
   const worldAt = (x: number, z: number) =>
-    active.get(regionId({ x, z }))?.world ??
-    [...active].sort(
-      (a, b) =>
-        distanceToRegion(
-          { x, z },
-          c.regions.find((r) => r.id === a[0])!.bounds
-        ) -
-        distanceToRegion(
-          { x, z },
-          c.regions.find((r) => r.id === b[0])!.bounds
-        )
-    )[0]?.[1].world
+    active.get(regionId({ x, z }))?.world
   const surface = (x: number, z: number) =>
-    worldAt(x, z)?.surface(x, z) ?? 0
+    x < c.bounds.minX ||
+    x > c.bounds.maxX ||
+    z < c.bounds.minZ ||
+    z > c.bounds.maxZ
+      ? NaN
+      : (worldAt(x, z)?.surface(x, z) ?? NaN)
   let last: Point = { x: Infinity, z: Infinity }
+  const sourceFor = (bicycle = false) => ({
+    query(box: Bounds) {
+      const colliders = new Map<string, Collider>()
+      for (const spec of c.regions)
+        if (intersects(spec.bounds, box)) {
+          const w = active.get(spec.id)?.world
+          for (const collider of (bicycle
+            ? (w?.bicycleCollisionSource ?? w?.collisionSource)
+            : w?.collisionSource
+          )?.query(box) ?? [])
+            colliders.set(collider.id, collider)
+        }
+      for (const collider of unavailableColliders(
+        c.regions,
+        (id) => manager.ready(id),
+        box
+      ))
+        colliders.set(collider.id, collider)
+      return [...colliders.values()].sort((a, b) =>
+        a.id.localeCompare(b.id)
+      )
+    }
+  })
   return {
     root,
     get lamps() {
@@ -204,26 +238,8 @@ export async function createStreamingWorld(
     landmarkRoots,
     colliders: [],
     playable: playableBounds(c.bounds),
-    collisionSource: {
-      query(box) {
-        const colliders = new Map<string, Collider>()
-        for (const spec of c.regions)
-          if (intersects(spec.bounds, box))
-            for (const collider of active
-              .get(spec.id)
-              ?.world.collisionSource.query(box) ?? [])
-              colliders.set(collider.id, collider)
-        for (const collider of unavailableColliders(
-          c.regions,
-          (id) => manager.ready(id),
-          box
-        ))
-          colliders.set(collider.id, collider)
-        return [...colliders.values()].sort((a, b) =>
-          a.id.localeCompare(b.id)
-        )
-      }
-    },
+    collisionSource: sourceFor(),
+    bicycleCollisionSource: sourceFor(true),
     surface,
     slope: (x, z) => worldAt(x, z)?.slope(x, z) ?? { x: 0, z: 0 },
     updateVisuals: (camera, height, profile, delta) => {

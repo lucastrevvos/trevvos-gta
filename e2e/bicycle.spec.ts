@@ -279,7 +279,7 @@ test('bicycle envelope remains outside a failed region and retry resumes safely'
   page
 }, info) => {
   test.setTimeout(200000)
-  const pattern = '**/data/graphics-lab/regions/-1_0.json'
+  const pattern = '**/data/graphics-lab/*/-1_0.json'
   let recovered = false
   await page.route(pattern, (r) =>
     r.fulfill({ status: 503, body: 'unavailable' })

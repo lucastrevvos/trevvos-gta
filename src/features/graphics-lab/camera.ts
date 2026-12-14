@@ -17,9 +17,11 @@ export function createThirdPersonCamera(
     if (!initialized) target.copy(nextTarget)
     else target.lerp(nextTarget, alpha)
     desired.set(
-      target.x + Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * orbit.distance,
+      target.x +
+        Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * orbit.distance,
       target.y + Math.sin(orbit.pitch) * orbit.distance,
-      target.z + Math.cos(orbit.yaw) * Math.cos(orbit.pitch) * orbit.distance
+      target.z +
+        Math.cos(orbit.yaw) * Math.cos(orbit.pitch) * orbit.distance
     )
     direction.copy(desired).sub(target)
     const distance = direction.length()
@@ -30,12 +32,18 @@ export function createThirdPersonCamera(
       desired
         .copy(target)
         .addScaledVector(direction, Math.max(0.5, hit.distance - 0.35))
-    desired.y = Math.max(desired.y, ground(desired.x, desired.z) + 0.5)
+    const floor = ground(desired.x, desired.z)
+    desired.y = Math.max(
+      desired.y,
+      Number.isFinite(floor) ? floor + 0.5 : player.y + 0.5
+    )
     if (!initialized || hit) camera.position.copy(desired)
     else camera.position.lerp(desired, alpha)
     camera.position.y = Math.max(
       camera.position.y,
-      ground(camera.position.x, camera.position.z) + 0.5
+      Number.isFinite(ground(camera.position.x, camera.position.z))
+        ? ground(camera.position.x, camera.position.z) + 0.5
+        : player.y + 0.5
     )
     camera.lookAt(target)
     initialized = true

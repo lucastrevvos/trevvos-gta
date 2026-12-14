@@ -10,7 +10,11 @@ import type { Point } from './geography'
 
 export type MobilityWorld = Pick<
   LabWorld,
-  'playable' | 'collisionSource' | 'surface' | 'slope'
+  | 'playable'
+  | 'collisionSource'
+  | 'surface'
+  | 'slope'
+  | 'bicycleCollisionSource'
 >
 export const BICYCLE_CONFIG = {
   maxSpeed: 6,
@@ -43,7 +47,10 @@ export function createBicycle(
   return {
     ...createPlayer(ground),
     ...point,
-    y: ground(point.x, point.z) + 0.03,
+    y: Number.isFinite(ground(point.x, point.z))
+      ? ground(point.x, point.z) + 0.03
+      : 0,
+    grounded: Number.isFinite(ground(point.x, point.z)),
     driveSpeed: 0,
     steer: 0,
     lean: 0,
@@ -64,6 +71,11 @@ export function updateBicycle(
   c = BICYCLE_CONFIG
 ) {
   b.physicsSteps = 0
+  if (!Number.isFinite(w.surface(b.x, b.z))) {
+    stopBicycle(b)
+    b.collision = 'stream/unsupported'
+    return
+  }
   if (!Number.isFinite(dt) || dt < 0 || dt > c.maxDelta) {
     stopBicycle(b)
     return
@@ -137,6 +149,11 @@ export function updateBicycle(
         support(next) > b.y + c.maxStepHeight ? 'step' : 'slope'
       next = { x: b.x, z: b.z }
       b.driveSpeed = 0
+    }
+    if (!Number.isFinite(support(next))) {
+      stopBicycle(b)
+      b.collision = 'stream/unsupported'
+      return
     }
     const floor = support(next)
     if (b.grounded && floor - b.y >= -c.groundSnap) {

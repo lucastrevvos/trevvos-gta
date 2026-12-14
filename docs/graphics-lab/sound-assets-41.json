@@ -5,7 +5,7 @@
   "origin": "Original deterministic synthesis in src/features/graphics-lab/soundAssets.ts; no external recordings, textures or samples",
   "format": "Float32 PCM generated locally on opt-in; no downloaded audio files",
   "sampleRate": 22050,
-  "totalPcmBytes": 3559752,
+  "totalPcmBytes": 4088952,
   "files": [
     {
       "id": "wind",
@@ -69,6 +69,13 @@
       "channels": 1,
       "pcmBytes": 10584,
       "sha256": "9c8a0fa477048f0d8315859d429defdda8fec6b5431c1afebd68bef106491a79"
+    },
+    {
+      "id": "water",
+      "seconds": 6,
+      "channels": 1,
+      "pcmBytes": 529200,
+      "sha256": "6f18c27e2fe8f6240ae4eb71011eaa428f7fc12e065fec828febfa0b7502dbeb"
     }
   ]
 }

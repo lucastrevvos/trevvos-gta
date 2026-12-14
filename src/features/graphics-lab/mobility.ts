@@ -35,6 +35,7 @@ function free(p: Point, radius: number, w: MobilityWorld) {
     },
     b = w.playable
   return (
+    Number.isFinite(w.surface(p.x, p.z)) &&
     box.minX >= b.minX &&
     box.maxX <= b.maxX &&
     box.minZ >= b.minZ &&
@@ -104,8 +105,14 @@ export function toggleTransport(
   if (
     Math.hypot(p.x - b.x, p.z - b.z) > 2.4 ||
     !p.grounded ||
+    !b.grounded ||
     p.speed > 0.4 ||
-    !free(b, BICYCLE_CONFIG.radius, w) ||
+    !free(b, BICYCLE_CONFIG.radius, {
+      playable: w.playable,
+      surface: w.surface,
+      slope: w.slope,
+      collisionSource: w.bicycleCollisionSource ?? w.collisionSource
+    }) ||
     !pathClear(p, b, w)
   ) {
     m.message =
@@ -132,13 +139,25 @@ export function updateMobility(
   dt: number,
   w: MobilityWorld
 ) {
+  if (m.mode === 'foot') {
+    const floor = w.surface(m.bicycle.x, m.bicycle.z)
+    m.bicycle.grounded = Number.isFinite(floor)
+    if (Number.isFinite(floor)) {
+      m.bicycle.y = floor + 0.03
+    }
+  }
   if (m.mode === 'bicycle') {
     const previousDistance = m.bicycle.distance
     updateBicycle(
       m.bicycle,
       m.dismountRequested ? { forward: -1, right: 0, run: false } : input,
       dt,
-      w
+      {
+        playable: w.playable,
+        surface: w.surface,
+        slope: w.slope,
+        collisionSource: w.bicycleCollisionSource ?? w.collisionSource
+      }
     )
     const b = m.bicycle
     Object.assign(p, {

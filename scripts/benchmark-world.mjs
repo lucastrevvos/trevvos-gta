@@ -179,6 +179,7 @@ await page.route('**/src/features/graphics-lab/*.ts*', async (route) => {
   await route.fulfill({ response, body })
 })
 const cases = [
+  { view: 'coast', profile: 'balanced', walk: false },
   ...['plaza', 'cathedral', 'palace', 'figueira'].map((view) => ({
     view,
     profile: 'balanced',
@@ -192,23 +193,27 @@ const cases = [
   { view: 'plaza', profile: 'balanced', walk: true },
   { view: 'figueira', profile: 'balanced', walk: true, collision: true }
 ].filter((scenario) =>
-  process.env.TREVVOS_BENCH_ONLY === 'locomotion'
-    ? scenario.view === 'plaza' &&
-      scenario.profile === 'balanced' &&
-      scenario.walk
-    : process.env.TREVVOS_BENCH_ONLY === 'collision'
-      ? scenario.collision
-      : process.env.TREVVOS_BENCH_ONLY === 'plaza'
+  process.env.TREVVOS_BENCH_ONLY === 'coast'
+    ? scenario.view === 'coast'
+    : scenario.view === 'coast'
+      ? false
+      : process.env.TREVVOS_BENCH_ONLY === 'locomotion'
         ? scenario.view === 'plaza' &&
           scenario.profile === 'balanced' &&
-          !scenario.walk
-        : true
+          scenario.walk
+        : process.env.TREVVOS_BENCH_ONLY === 'collision'
+          ? scenario.collision
+          : process.env.TREVVOS_BENCH_ONLY === 'plaza'
+            ? scenario.view === 'plaza' &&
+              scenario.profile === 'balanced' &&
+              !scenario.walk
+            : true
 )
 const samples = []
 try {
   for (const scenario of cases) {
     await page.goto(
-      `${origin}/graphics-lab?view=${scenario.view}&optimization=${mode}&streaming=${process.env.TREVVOS_BENCH_STREAMING ?? 'off'}&clock=paused&environment=${process.env.TREVVOS_BENCH_ENV ?? 'reference'}&hour=${process.env.TREVVOS_BENCH_HOUR ?? '14'}&weather=${process.env.TREVVOS_BENCH_WEATHER ?? 'clear'}&pedestrians=${process.env.TREVVOS_BENCH_NPCS ?? 'off'}`
+      `${origin}/graphics-lab?coast=${process.env.TREVVOS_BENCH_COAST ?? 'off'}&view=${scenario.view}&optimization=${mode}&streaming=${process.env.TREVVOS_BENCH_STREAMING ?? 'off'}&clock=paused&environment=${process.env.TREVVOS_BENCH_ENV ?? 'reference'}&hour=${process.env.TREVVOS_BENCH_HOUR ?? '14'}&weather=${process.env.TREVVOS_BENCH_WEATHER ?? 'clear'}&pedestrians=${process.env.TREVVOS_BENCH_NPCS ?? 'off'}`
     )
     await expect(
       page.getByRole('status', { name: 'Estado do Graphics Lab' })
@@ -226,6 +231,10 @@ try {
         process.env.TREVVOS_BENCH_PROFILE ??
           (scenario.profile === 'ambient-only' ? 'low' : scenario.profile)
       )
+    if (process.env.TREVVOS_BENCH_SEA === 'reduced')
+      await page
+        .getByRole('checkbox', { name: 'Ondulações do mar' })
+        .uncheck()
     if (scenario.profile === 'ambient-only')
       await page
         .getByRole('checkbox', { name: 'Luz solar de estudo' })
@@ -408,7 +417,13 @@ try {
     'public/models/human/casual-walker.glb',
     'public/models/human/locomotion.json',
     'public/data/graphics-lab/praca-xv.json',
-    'public/data/graphics-lab/terrain.json'
+    'public/data/graphics-lab/terrain.json',
+    ...(process.env.TREVVOS_BENCH_COAST === 'pilot'
+      ? [
+          'public/data/graphics-lab/coastal/catalog.json',
+          'public/data/graphics-lab/coastal/mask.json'
+        ]
+      : [])
   ])
     assets[file] = {
       bytes: (await stat(file)).size,
@@ -432,7 +447,11 @@ try {
     'pedestrians.ts',
     'pedestrianGraph.ts',
     'pedestrianSession.ts',
-    'pedestrianVisual.ts'
+    'pedestrianVisual.ts',
+    'coast.ts',
+    'sea.ts',
+    'streamedWorld.ts',
+    'regionData.ts'
   ]) {
     const bytes = await readFile(
       resolve(sourceRoot, 'src/features/graphics-lab', file)
@@ -462,6 +481,10 @@ try {
         browser: browser.version(),
         origin,
         mode,
+        coast: process.env.TREVVOS_BENCH_COAST ?? 'off',
+        sea: process.env.TREVVOS_BENCH_SEA ?? 'on',
+        hour: process.env.TREVVOS_BENCH_HOUR ?? '14',
+        weather: process.env.TREVVOS_BENCH_WEATHER ?? 'clear',
         fadeAblation: process.env.TREVVOS_BENCH_SNAP === '1',
         audio: process.env.TREVVOS_BENCH_AUDIO ?? 'off',
         pedestrians: process.env.TREVVOS_BENCH_NPCS ?? 'off',

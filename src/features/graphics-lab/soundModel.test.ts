@@ -31,6 +31,23 @@ const frame = (hour = 14, weather: 'clear' | 'rain' = 'clear') => ({
     z: number
   }[]
 })
+test('coastal water occupies an existing spatial slot, fades by distance and respects mute', () => {
+  const f = {
+      ...frame(),
+      anchors: [
+        { id: 'coast/resident', area: 'coast' as const, x: 0, y: 0, z: 0 }
+      ]
+    },
+    state = createSoundModel()
+  const near = soundPlan(state, f, 0.05, true)
+  expect(near.locals[0].sound).toBe('water')
+  expect(near.locals.length).toBeLessThanOrEqual(2)
+  expect(
+    soundPlan(state, { ...f, listener: { x: 500, y: 0, z: 0 } }, 0.05, true)
+      .locals
+  ).toHaveLength(0)
+  expect(soundPlan(state, f, 0.05, false).locals).toHaveLength(0)
+})
 
 test('day/night/rain layers are bounded and respond to actual environmental blends', () => {
   const s = createSoundModel(),

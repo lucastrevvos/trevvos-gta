@@ -1,0 +1,46 @@
+{
+  "captured": "2026-12-14T04:22:43.149Z",
+  "browser": "160.0.8195.19",
+  "viewport": "1280x800 DPR1",
+  "position": "-379.94 / -8.52 / -1208.55",
+  "mimeType": "video/webm;codecs=vp9,opus",
+  "audioTracks": 1,
+  "videoTracks": 1,
+  "bytes": 3634168,
+  "samples": [
+    {
+      "id": "day",
+      "time": "14:00",
+      "weather": "clear",
+      "rms": 0.006638541529507267,
+      "audio": "Orla norte · 6/9 fontes · 24 nós · 3.90 MiB PCM · 0 passos · CPU áudio 0.000 ms",
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 0 descarregadasRecursos estimados: 8.6 MiB (buffers + dados; não é VRAM). Pico: 4 regiões.-1:-5 ready 634ms · -2:-5 ready 754ms · -1:-4 ready 354ms · -2:-4 ready 878ms"
+    },
+    {
+      "id": "sunset",
+      "time": "17:30",
+      "weather": "clear",
+      "rms": 0.007622487771124936,
+      "audio": "Orla norte · 6/9 fontes · 24 nós · 3.90 MiB PCM · 0 passos · CPU áudio 0.000 ms",
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 0 descarregadasRecursos estimados: 8.6 MiB (buffers + dados; não é VRAM). Pico: 4 regiões.-1:-5 ready 634ms · -2:-5 ready 754ms · -1:-4 ready 354ms · -2:-4 ready 878ms"
+    },
+    {
+      "id": "night",
+      "time": "22:00",
+      "weather": "clear",
+      "rms": 0.009091399514631917,
+      "audio": "Orla norte · 6/9 fontes · 24 nós · 3.90 MiB PCM · 0 passos · CPU áudio 0.000 ms",
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 0 descarregadasRecursos estimados: 8.6 MiB (buffers + dados; não é VRAM). Pico: 4 regiões.-1:-5 ready 634ms · -2:-5 ready 754ms · -1:-4 ready 354ms · -2:-4 ready 878ms"
+    },
+    {
+      "id": "rain",
+      "time": "14:00",
+      "weather": "rain",
+      "rms": 0.019285475483613177,
+      "audio": "Orla norte · 6/9 fontes · 24 nós · 3.90 MiB PCM · 0 passos · CPU áudio 0.000 ms",
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 0 descarregadasRecursos estimados: 8.6 MiB (buffers + dados; não é VRAM). Pico: 4 regiões.-1:-5 ready 634ms · -2:-5 ready 754ms · -1:-4 ready 354ms · -2:-4 ready 878ms"
+    }
+  ],
+  "errors": [],
+  "note": "Real native canvas + final Web Audio mix; no microphone or imported soundtrack. Fixed coast inspection preset, not journey proof. HUD only in screenshots; this recording is not a performance benchmark."
+}

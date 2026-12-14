@@ -1,0 +1,35 @@
+{
+  "videos": [
+    {
+      "name": "coastal-journey-16x.webm",
+      "bytes": 4594071,
+      "sha256": "9c1d070427941eae237f720c95adbc6b3871a5b56bb307e7ce463a33469fcd6c",
+      "width": 960,
+      "height": 600,
+      "duration": 82.7
+    },
+    {
+      "name": "coastal-environment.webm",
+      "bytes": 3634168,
+      "sha256": "bc1072c99951bbc32ede2da134703cb304b74c4612fa1283d8f2ef51c3fb34e9",
+      "width": 1280,
+      "height": 800,
+      "duration": "streamed metadata"
+    }
+  ],
+  "audio": {
+    "duration": 29.76,
+    "channels": 2,
+    "sampleRate": 48000,
+    "rms": 0.013498094655147327,
+    "peak": 0.11106813699007034
+  },
+  "original": {
+    "local": "$env:TEMP/trevvos48-native-complete.webm",
+    "bytes": 240535257,
+    "sha256": "1fbfdfd77dda1620e06ed7247c721b7f568c0597645b9400b114742bcf363fb1"
+  },
+  "journeySpeed": 16,
+  "journeyAudio": false,
+  "environmentAudio": "native Web Audio final mix"
+}

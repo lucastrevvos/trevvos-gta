@@ -1,0 +1,146 @@
+Living City Lab L4.1 / #48
+
+22-cell derived OSM / canonical DEM dataset. Existing core features retain their original IDs/geometry/owners. Additional source: scripts/geography/district-source.json; canonical samples: district-dem.json. All geographic database contributions: ODbL-1.0, © OpenStreetMap contributors.
+
+Sea shader, vertical shore sections and water PCM synthesis: original Trevvos code, MIT. Ocean visual datum is nominal 0m in the existing DEM reference; it is not a tide measurement. Inland isolated water datum is estimated from coarse DEM.
+
+Trevvos Graphics Lab - geographic data and asset attribution
+
+praca-xv.json: © OpenStreetMap contributors, Open Database License 1.0 (ODbL).
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+This extract/derived database is offered under ODbL 1.0, including attribution
+and share-alike obligations. It may be used commercially. Preserve this notice
+and the license when storing, adapting or redistributing the database.
+The JSON file served next to this notice is the editable geographic database.
+Provenance, bbox, capture time and input hash are included. OSM contributor/user
+metadata, contact information and unrelated tags were omitted by the importer.
+
+terrain.json: a small resampled grid from one public Mapzen/Tilezen Terrarium
+tile on AWS Open Data (no AWS account or service provisioned).
+Mapzen / Tilezen; global SRTM and GMTED2010 courtesy USGS, ETOPO1 courtesy NOAA.
+Provider attribution and regional data rights:
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+https://registry.opendata.aws/terrain-tiles/
+https://www.mapzen.com/rights/
+USGS SRTM global data is openly distributed/public domain:
+https://data.usgs.gov/datacatalog/data/USGS%3AEROS5e83a3ee1af480c5
+No per-pixel source lineage is supplied by the PNG. This is a compiled coarse
+DEM, not a cadastral/1m survey. Retain attribution when distributing the grid.
+Native precision must not be inferred from resampling or decimal storage.
+
+Original procedural urban textures, facade/roof/vegetation/furniture geometry
+and their generator code are authored by Codex for Trevvos under the MIT license
+below. Geographic positioning/footprints remain ODbL where derived from OSM.
+The original Trevvos Citizen GLB has its own MIT notice in /models/LICENSE.txt.
+Three.js, including its Sky addon, is an independent MIT dependency. No GTA or
+other proprietary game assets, photography or third-party texture packs are used.
+
+Issue #25 adds original procedural Cathedral/Palace/Figueira models, urban
+details and generated plaster/bark/tile/foliage/mosaic textures under the same
+MIT asset license below. Visual references are listed in repository document
+docs/graphics-lab/refinement-25.md. Reference photographs were observed only:
+they are not bundled, traced into textures or redistributed by this project.
+Historical sculptures, coats of arms and exact paving designs are not reproduced.
+
+MIT License (original procedural assets/generator only)
+Copyright (c) 2026 Trevvos GTA contributors
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+G6 / issue #34 — regional derived database (2026-12-12 UTC)
+
+regions/catalog.json and regions/*.json extend the original snapshot to the
+bounded Centro Historico corridor: Praca XV, Largo da Alfandega, Mercado Publico.
+OSM geometry, IDs, tags and the derived regional database remain ODbL 1.0,
+© OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+Editable regional files are served with this application; the reproducible,
+sanitized input is scripts/geography/centro-source.json in the public repository:
+https://github.com/lucastrevvos/trevvos-gta
+The code and original procedural models/materials have a separate MIT license.
+
+Elevation in the regional payloads comes from the same public Terrarium PNG
+credited in this file. Canonical 4m resampling/128m halos do not imply 4m survey accuracy.
+The old snapshot's samples remain the input for the old core, with the extension
+sampled from the same DEM source. No municipal cadastral/MDT data was copied.
+Heritage photographs were consulted only as visual references; none is included
+or used as a texture. Alfandega/Mercado facade detail and untagged heights are
+original artistic estimates, not a measured architectural reconstruction.
+
+
+Third-party polygon-clipping
+The MIT License (MIT)
+
+Copyright (c) 2018 Mike Fogel <mike@fogel.ca> - covers everything not specially attributed to others below.
+
+Copyright (c) 2016 Alexander Milevski <info@w8r.name> - covers all portions originally part of github:w8r/martinez, from which this project was forked on Febuary 2, 2018.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+Third-party robust-predicates
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <http://unlicense.org>
+
+
+Third-party splaytree
+## License
+
+The MIT License (MIT)
+
+Copyright (c) 2019 Alexander Milevski <info@w8r.name>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

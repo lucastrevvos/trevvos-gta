@@ -1,0 +1,11 @@
+{
+  "preservedOriginalAssets": 9,
+  "newAsset": {
+    "id": "water",
+    "seconds": 6,
+    "channels": 1,
+    "pcmBytes": 529200,
+    "sha256": "6f18c27e2fe8f6240ae4eb71011eaa428f7fc12e065fec828febfa0b7502dbeb"
+  },
+  "totalPcmBytes": 4088952
+}
