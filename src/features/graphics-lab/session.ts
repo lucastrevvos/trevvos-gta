@@ -162,6 +162,7 @@ export function mountGraphicsLab(
     currentData: LabData | undefined
   const audioForward = new Vector3()
   const environmentParams = new URLSearchParams(window.location.search)
+  const summer = environmentParams.get('art') === 'summer'
   const referenceEnvironment =
     environmentParams.get('environment') === 'reference'
   const environment = createEnvironment({
@@ -228,7 +229,7 @@ export function mountGraphicsLab(
     gpu = 'indisponível'
   let failed = false
   const view = referenceView(
-    new URLSearchParams(window.location.search).get('view')
+    environmentParams.get('view') ?? (summer ? 'newsstand' : null)
   )
   const orbit: Orbit = {
     yaw: view.yaw,
@@ -265,7 +266,7 @@ export function mountGraphicsLab(
     }
     loop?.resetMetrics()
     physicsTimes.length = 0
-    const size = next === 'high' ? 2048 : 1024
+    const size = next === 'high' || summer ? 2048 : 1024
     if (sun.shadow.mapSize.x !== size) {
       sun.shadow.map?.dispose()
       sun.shadow.map = null
@@ -358,6 +359,11 @@ export function mountGraphicsLab(
       sun.shadow.camera.updateProjectionMatrix()
       sun.shadow.bias = -0.00015
       sun.shadow.normalBias = 0.035
+      if (summer) {
+        // Keep the original caster volume, including off-camera buildings.
+        sun.shadow.normalBias = 0.018
+        sun.shadow.radius = 3
+      }
       scene.add(sun, sun.target)
       const sky = new Sky()
       sky.scale.setScalar(10000)
@@ -376,14 +382,16 @@ export function mountGraphicsLab(
           publishData,
           new URLSearchParams(window.location.search).get(
             'optimization'
-          ) !== 'off'
+          ) !== 'off',
+          summer
         )
       else
         world = createWorld(
           data,
           new URLSearchParams(window.location.search).get(
             'optimization'
-          ) !== 'off'
+          ) !== 'off',
+          { summer }
         )
       scene.add(world.root)
       if (catalog?.dataset === 'coastal') {
@@ -453,7 +461,8 @@ export function mountGraphicsLab(
           renderer,
           sun,
           hemisphere,
-          world
+          world,
+          summer
         )
       avatar = await (dependencies?.avatar ?? loadLabAvatar)(
         abort.signal,

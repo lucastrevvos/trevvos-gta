@@ -14,6 +14,15 @@ import { AudioPanel } from './AudioPanel'
 import { PedestrianPanel } from './PedestrianPanel'
 
 export function GraphicsLab() {
+  const summer =
+    new URLSearchParams(window.location.search).get('art') === 'summer'
+  const comparison = new URLSearchParams(window.location.search)
+  comparison.set(
+    'view',
+    comparison.get('view') ?? (summer ? 'newsstand' : 'plaza')
+  )
+  if (summer) comparison.delete('art')
+  else comparison.set('art', 'summer')
   const container = useRef<HTMLDivElement>(null),
     controller = useRef<LabController | null>(null)
   const [attempt, setAttempt] = useState(0),
@@ -49,11 +58,22 @@ export function GraphicsLab() {
     >
       <div className="lab-canvas" ref={container} />
       <header className="lab-header">
-        <p className="lab-eyebrow">Trevvos / Living City Lab</p>
-        <h1>Centro Histórico</h1>
-        <p>Florianópolis · Graphics Lab experimental</p>
+        <p className="lab-eyebrow">
+          {summer
+            ? 'Trevvos / Art Direction Lab'
+            : 'Trevvos / Living City Lab'}
+        </p>
+        <h1>{summer ? 'Summer Floripa' : 'Centro Histórico'}</h1>
+        <p>
+          {summer
+            ? 'Praça XV · estudo artístico de 30 × 30 m'
+            : 'Florianópolis · Graphics Lab experimental'}
+        </p>
       </header>
       <nav className="lab-navigation" aria-label="Comparar experiências">
+        <a href={`/graphics-lab?${comparison.toString()}`}>
+          {summer ? 'Versão convencional' : 'Summer Floripa'}
+        </a>
         <a href="/">Comparar com MapLibre</a>
         <button
           type="button"

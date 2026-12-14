@@ -36,6 +36,8 @@ import {
 } from './geography'
 import { createMaterials } from './materials'
 import { createEquipmentModel } from './equipment'
+import { createSummerNewsstand, createSummerTree } from './summer'
+import { inSummerSlice } from './summerMaterials'
 import { regionResources, type WorldMaterials } from './regionResources'
 import { decorateHarborLandmark, HARBOR_IDS } from './harborLandmarks'
 import {
@@ -186,6 +188,7 @@ function clipSegment(a: Point, b: Point, bounds: Bounds) {
 }
 
 interface WorldOptions {
+  summer?: boolean
   ownedIds?: ReadonlySet<string>
   palette?: WorldMaterials
   regional?: boolean
@@ -230,7 +233,7 @@ function* buildWorld(
   options: WorldOptions
 ): Generator<void, LabWorldValue, void> {
   const root = new Group(),
-    materials = options.palette ?? createMaterials()
+    materials = options.palette ?? createMaterials(options.summer)
   const lamps: { x: number; y: number; z: number }[] = []
   const lod = new WorldLod()
   const colliders: Collider[] = [],
@@ -251,6 +254,7 @@ function* buildWorld(
   const bounds = data.bounds,
     playable = playableBounds(bounds)
   let artisticFurniture = 0
+  let summerTrees = 0
   let completed = false
   try {
     const owns = (id: string, point: Point) =>
@@ -559,12 +563,15 @@ function* buildWorld(
             bounds: box
           })
           if (!owns(entity.id, center)) continue
-          const equipment = createEquipmentModel(
-            entity.id,
-            rings[0],
-            data.ground,
-            materials
-          )
+          const equipment =
+            options.summer && entity.id === 'way/673893585'
+              ? createSummerNewsstand(rings[0], data.ground, materials)
+              : createEquipmentModel(
+                  entity.id,
+                  rings[0],
+                  data.ground,
+                  materials
+                )
           if (equipment) {
             equipment.userData.geo = data.coordinates.toGeo({
               x: center.x,
@@ -909,6 +916,19 @@ function* buildWorld(
                 radius: 0.075
               })
             )
+            continue
+          }
+          if (options.summer && inSummerSlice(point)) {
+            summerTrees++
+            const model = createSummerTree(entity.id, point, y, materials)
+            model.userData.geo = data.coordinates.toGeo({ ...point, y })
+            root.add(model)
+            colliders.push({
+              id: entity.id,
+              type: 'circle',
+              center: point,
+              radius: 0.2
+            })
             continue
           }
           const trunk = new Object3D()
@@ -1410,7 +1430,9 @@ function* buildWorld(
       summary: {
         buildings: entityRoots.size,
         trees:
-          trunks.length + Number(landmarkRoots.has(LANDMARK_IDS.figueira)),
+          trunks.length +
+          summerTrees +
+          Number(landmarkRoots.has(LANDMARK_IDS.figueira)),
         windows: windows.length,
         places: places.length,
         artisticFurniture

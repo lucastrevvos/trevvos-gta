@@ -7,6 +7,7 @@ import {
   RepeatWrapping,
   SRGBColorSpace
 } from 'three'
+import { summerMaterials, summerPaving } from './summerMaterials'
 function texture(
   kind:
     | 'asphalt'
@@ -85,7 +86,7 @@ function texture(
   map.anisotropy = 4
   return map
 }
-export function createMaterials() {
+export function createMaterials(summer = false) {
   const asphalt = texture('asphalt'),
     concrete = texture('concrete'),
     stone = texture('stone'),
@@ -96,6 +97,7 @@ export function createMaterials() {
     tile = texture('tile'),
     foliage = texture('foliage')
   const materials = {
+    summer: summer ? summerMaterials() : [],
     equipmentMetal: new MeshStandardMaterial({
       color: '#c1c8c6',
       metalness: 0.2,
@@ -247,5 +249,6 @@ export function createMaterials() {
   for (const [name, value] of Object.entries(materials))
     for (const material of Array.isArray(value) ? value : [value])
       material.name = `lab/${name}`
+  if (summer) summerPaving(materials.paving)
   return materials
 }

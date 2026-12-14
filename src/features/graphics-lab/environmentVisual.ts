@@ -28,7 +28,8 @@ export function createEnvironmentVisual(
   renderer: WebGLRenderer,
   sun: DirectionalLight,
   hemi: HemisphereLight,
-  world: Pick<LabWorld, 'lamps' | 'materials'>
+  world: Pick<LabWorld, 'lamps' | 'materials'>,
+  summer = false
 ) {
   const uniforms = {
     zenith: { value: new Color() },
@@ -99,14 +100,16 @@ export function createEnvironmentVisual(
   })
   scene.add(sky, rain, ...lights)
   sun.shadow.autoUpdate = false
-  const dayZenith = new Color('#4d8fb8'),
+  const dayZenith = new Color(summer ? '#6eabc2' : '#4d8fb8'),
     nightZenith = new Color('#070e22'),
-    dayHorizon = new Color('#c7d8dc'),
+    dayHorizon = new Color(summer ? '#e7dac0' : '#c7d8dc'),
     nightHorizon = new Color('#17243a'),
     dusk = new Color('#e09264'),
     cloudColor = new Color('#77838e'),
     hemiDay = new Color('#d6eaf6'),
-    groundDay = new Color('#9e916f')
+    groundDay = new Color('#9e916f'),
+    summerSky = new Color('#d7ebe5'),
+    summerGround = new Color('#b49a72')
   let phase = 0,
     materialTimer = 1,
     selectionTimer = 1,
@@ -172,6 +175,14 @@ export function createEnvironmentVisual(
       hemi.groundColor.set('#34425a').lerp(groundDay, e.daylight)
       hemi.intensity = 0.95 + e.daylight * 1.25 * (1 - e.cloud * 0.25)
       renderer.toneMappingExposure = 1.02 + night * 0.15
+      if (summer) {
+        sun.color.set('#ffe4b7').lerp(dusk, twilight * 0.75)
+        sun.intensity *= 0.84
+        hemi.color.lerp(summerSky, e.daylight * 0.5)
+        hemi.groundColor.lerp(summerGround, e.daylight * 0.5)
+        hemi.intensity *= 0.87
+        fog.density *= 3.4
+      }
       localLights = profile === 'low' ? 0 : profile === 'high' ? 2 : 1
       selectionTimer += dt
       if (selectionTimer >= 0.5) {
