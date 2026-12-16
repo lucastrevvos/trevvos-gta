@@ -49,14 +49,14 @@ export function GraphicsLab({city=false}:{city?:boolean}={}) {
     >
       <div className="lab-canvas" ref={container} />
       <header className="lab-header">
-        <p className="lab-eyebrow">{city?'Trevvos / V2.24.3':'Trevvos / Living City Lab'}</p>
+        <p className="lab-eyebrow">{city?'Trevvos / V2.24.4':'Trevvos / Living City Lab'}</p>
         <h1>{city?'Summer Floripa · Cidade':'Centro Histórico'}</h1>
         <p>{city?'Centro Histórico e corredor Beira-Mar Norte · expansão experimental':'Florianópolis · Graphics Lab experimental'}</p>
       </header>
       <nav className="lab-navigation" aria-label="Comparar experiências">
         <a href="/">Comparar com MapLibre</a>
         {city?<a href="/praca-xv-v2/explore">Praça XV detalhada (V2)</a>:<a href="/summer-floripa">Summer Floripa · Cidade</a>}
-        {city&&<><a href="/summer-floripa?district=west&amp;start=car">Oeste · iniciar no carro (catálogo preparado)</a> · <a href="/summer-floripa?start=car">Iniciar no carro (reinicia)</a> · <a href="/summer-floripa?core=off">Comparar núcleo anterior</a></>}
+        {city&&<><a href="/summer-floripa?district=west&amp;start=car">Oeste · iniciar no carro (catálogo preparado)</a> · <a href="/summer-floripa/bridge">Travessia experimental da ponte</a> · <a href="/summer-floripa?start=car">Iniciar no carro (reinicia)</a> · <a href="/summer-floripa?core=off">Comparar núcleo anterior</a></>}
         {city&&snapshot?.transport?.car&&<button type="button" disabled={status!=='ready'||snapshot.transport.mode==='bicycle'||(!snapshot.transport.car.resident)||(snapshot.transport.mode==='foot'&&snapshot.transport.car.distance>3.1)} onClick={()=>controller.current?.interactTransport?.('car')}>{snapshot.transport.mode==='car'?'Sair do carro':'Entrar no carro'}</button>}
         <button
           type="button"
