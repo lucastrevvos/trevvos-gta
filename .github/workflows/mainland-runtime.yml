@@ -1,0 +1,42 @@
+name: Continuous mainland candidate
+
+on:
+  pull_request:
+    branches: [feat/129-mainland-capture, feat/131-continuous-bridge]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  mainland:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Restore exact audited archive (no new OSM request)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17052998494/zip" > "$RUNNER_TEMP/mainland-candidate-129.zip"
+          python scripts/geography/import_mainland_artifact.py "$RUNNER_TEMP/mainland-candidate-129.zip"
+          test -f public/data/graphics-lab/coastal-mainland/catalog.json
+      - name: Two-way bridge physics on actual regional terrain
+        run: npm test -- src/features/city/bridgePassage.test.ts src/features/city/bridgeCandidate.test.ts
+      - run: npx playwright install --with-deps chromium
+      - name: Initial city car smoke using mainland catalog
+        run: npm run test:e2e -- e2e/mainland.spec.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: mainland-runtime-evidence
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 7
