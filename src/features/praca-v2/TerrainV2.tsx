@@ -23,7 +23,7 @@ import { ExplorerMap } from './ExplorerMap'
 import './survey.css'
 
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!
-const inspect=survey.records.filter(r=>['equipment','monument','tree','garden'].includes(r.category)||['way/131337293','way/150819853'].includes(r.id))
+const inspect=survey.records.filter(r=>['equipment','monument','tree','garden'].includes(r.category)||mappedBuildings().some(b=>b.id===r.id))
 type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;architecture:(visible:boolean)=>void;roads:(visible:boolean)=>void;sidewalks:(visible:boolean)=>void;furniture:(visible:boolean)=>void;facades:(visible:boolean)=>void;focus:(id:string)=>void;playing:(enabled:boolean)=>void;focusPlayer:()=>void;interact:()=>void;quality:(value:ExplorationQuality)=>void;locate:(x:number,z:number)=>void}
 type Point={x:number;z:number;h:number}
 const initialQuality=():ExplorationQuality=>new URLSearchParams(window.location.search).get('quality')==='low'?'low':'balanced'
