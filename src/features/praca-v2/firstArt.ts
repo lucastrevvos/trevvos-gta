@@ -245,8 +245,119 @@ export function createFigueira(){
   root.add(leaves)
   return root
 }
+// Stage 04: only the geometry actually present in the pinned OSM survey.
+export function mappedTrees(){
+  return survey.records.filter(r=>r.category==='tree'&&r.type==='Point'&&r.id!==FIGUEIRA.id)
+}
+export function mappedGardens(){
+  return survey.records.filter(r=>r.category==='garden'&&r.type==='Polygon')
+}
+export function gardenMask(size=MASK_SIZE){
+  const [minX,minZ,maxX,maxZ]=dem.bounds,sx=(maxX-minX)/size,sz=(maxZ-minZ)/size
+  const bytes=new Uint8Array(size*size*4)
+  for(let i=3;i<bytes.length;i+=4)bytes[i]=255
+  for(const garden of mappedGardens()){
+    const ring=garden.paths[0]
+    const x0=Math.max(0,Math.floor((Math.min(...ring.map(p=>p[0]))-minX)/sx))
+    const x1=Math.min(size-1,Math.floor((Math.max(...ring.map(p=>p[0]))-minX)/sx))
+    const z0=Math.max(0,Math.floor((Math.min(...ring.map(p=>p[1]))-minZ)/sz))
+    const z1=Math.min(size-1,Math.floor((Math.max(...ring.map(p=>p[1]))-minZ)/sz))
+    for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){
+      const x=minX+(i+.5)*sx,z=minZ+(j+.5)*sz
+      if(!inside(x,z,ring)||garden.paths.slice(1).some(h=>inside(x,z,h)))continue
+      const k=(j*size+i)*4
+      bytes[k]=bytes[k+1]=bytes[k+2]=255
+    }
+  }
+  const t=texture(bytes,size)
+  t.generateMipmaps=false;t.minFilter=LinearFilter
+  return t
+}
+
+export function createMappedVegetation(){
+  const group=new Group()
+  group.name='V2.04 / vegetação cadastrada'
+  const leafGeo=leafGeometry()
+  const leafMat=new MeshStandardMaterial({color:'#ffffff',roughness:.92,side:DoubleSide})
+  const barkMat=new MeshStandardMaterial({vertexColors:true,roughness:1,side:DoubleSide})
+  const palette=['#345536','#4d7040','#65864a','#829a59'].map(v=>new Color(v))
+  const temp=new Object3D()
+  for(const r of mappedTrees()){
+    const [x,z]=r.anchor,h=altitude(x,z)
+    if(h===null)throw Error('Mapped tree outside DEM '+r.id)
+    const random=rng(Number(r.id.split('/')[1])),tree=new Group()
+    tree.name=r.id
+    tree.position.set(x,h-dem.originAltitude,z)
+    // No species, DAP or height is present for these thirteen points.
+    const height=6.4+random()*2.4,spread=2.2+random()*.8
+    tree.userData={entityId:r.id,positionSource:'OSM snapshot',height,dimensionsSource:'artistic estimate; species unknown'}
+    const v=(x:number,y:number,z:number)=>new Vector3(x,y,z)
+    const trunkTop=v(.15,height*.72,-.13)
+    const tubes:Sample[][]=[[{p:v(0,-.06,0),r:.22},{p:v(-.09,height*.25,.09),r:.17},{p:v(.06,height*.49,.03),r:.12},{p:trunkTop,r:.06},{p:v(.22,height*.91,-.18),r:.025}]]
+    const clusters:{p:Vector3;r:number}[]=[]
+    for(let i=0;i<8;i++){
+      const a=i*2.399963+random()*.4,reach=spread*(.54+random()*.30)
+      const origin=v(.06,height*(.39+i*.035),.03)
+      const end=v(Math.cos(a)*reach,height*(.70+random()*.12),Math.sin(a)*reach)
+      const mid=origin.clone().lerp(end,.55);mid.y-=.2
+      tubes.push([{p:origin,r:.085},{p:mid,r:.045},{p:end,r:.015}])
+      for(let j=0;j<3;j++){
+        const angle=a+j*2.399963
+        const tip=end.clone().add(v(Math.cos(angle)*.5,.35+random()*.6,Math.sin(angle)*.5))
+        tubes.push([{p:end,r:.016},{p:tip,r:.008}])
+        clusters.push({p:tip,r:.65+random()*.28})
+      }
+    }
+    clusters.push({p:v(.22,height*.91,-.18),r:.75})
+    const wood=new Mesh(woodGeometry(tubes),barkMat)
+    wood.castShadow=wood.receiveShadow=true
+    tree.add(wood)
+    const per=48,leaves=new InstancedMesh(leafGeo,leafMat,clusters.length*per)
+    let n=0
+    for(const cluster of clusters)for(let i=0;i<per;i++){
+      const y=1-2*(i+.5)/per,a=i*2.399963+random()*.4,rr=Math.sqrt(1-y*y)
+      const radius=cluster.r*(.45+.55*Math.cbrt(random()))
+      temp.position.copy(cluster.p).add(v(Math.cos(a)*rr*radius,y*radius*.75,Math.sin(a)*rr*radius))
+      temp.rotation.set(random()*Math.PI,random()*Math.PI*2,random()*Math.PI)
+      const size=.16+random()*.19
+      temp.scale.setScalar(size)
+      temp.updateMatrix()
+      leaves.setMatrixAt(n,temp.matrix)
+      leaves.setColorAt(n,palette[Math.floor(random()*palette.length)])
+      n++
+    }
+    leaves.instanceMatrix.needsUpdate=true
+    if(leaves.instanceColor)leaves.instanceColor.needsUpdate=true
+    leaves.computeBoundingSphere()
+    leaves.castShadow=leaves.receiveShadow=true
+    tree.add(leaves)
+    group.add(tree)
+  }
+  const geometry=buildTerrain(),pos=geometry.attributes.position
+  const uv:number[]=[],colors:number[]=[]
+  const [minX,minZ,maxX,maxZ]=dem.bounds
+  const low=new Color('#65794b'),high=new Color('#87955f'),color=new Color()
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),z=pos.getZ(i)
+    pos.setY(i,pos.getY(i)+.025)
+    uv.push((x-minX)/(maxX-minX),(z-minZ)/(maxZ-minZ))
+    color.copy(low).lerp(high,hash(x,z))
+    colors.push(color.r,color.g,color.b)
+  }
+  geometry.setAttribute('uv',new Float32BufferAttribute(uv,2))
+  geometry.setAttribute('color',new Float32BufferAttribute(colors,3))
+  const mask=gardenMask()
+  const garden=new Mesh(geometry,new MeshStandardMaterial({vertexColors:true,roughness:1,alphaMap:mask,alphaTest:.5}))
+  garden.name='Jardins OSM do entorno'
+  garden.userData={entityIds:mappedGardens().map(r=>r.id),appearance:'estimated low vegetation; no internal beds'}
+  garden.receiveShadow=true
+  group.add(garden)
+  return {group,texture:mask}
+}
+
 export function createFirstArt(){
   const group=new Group(),paving=createPaving()
-  group.add(paving.mesh,createFigueira())
-  return {group,textures:paving.textures as Texture[]}
+  const vegetation=createMappedVegetation()
+  group.add(paving.mesh,createFigueira(),vegetation.group)
+  return {group,vegetation:vegetation.group,textures:[...paving.textures,vegetation.texture] as Texture[]}
 }
