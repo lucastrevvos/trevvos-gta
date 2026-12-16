@@ -13,13 +13,12 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, UTC
 from pathlib import Path
 from urllib.request import Request, urlopen
-from prepare_regions import ROOT, ORIGIN, geo, local
+from prepare_regions import ROOT, ORIGIN, geo
 from prepare_district import TAGS, DEM_SOURCE, geodesic, projection_error, resampled_terrain
 
 BBOX = [-48.577, -27.604, -48.543, -27.581]
 URL = 'https://api.openstreetmap.org/api/0.6/map?bbox=' + ','.join(map(str, BBOX))
 CACHE = ROOT/'scripts/geography/cache/mainland'
-OUT = ROOT/'public/data/graphics-lab/coastal-mainland'
 WEST = ['-3:-1','-3:-2','-4:-1','-4:-2','-5:-1','-5:-2','-3:0','-4:0']
 MAINLAND = ['-6:-1','-6:-2','-7:-1','-7:-2','-8:-1','-8:-2','-9:-1','-9:-2']
 FRAME = [-2560,-1536,512,512]
@@ -156,12 +155,14 @@ def main():
         source = capture(raw)
         bridge_audit(source)
         dump(CACHE/'source.json',source)
+        print('Mainland source captured and bridge axis verified. Run npm run city:prepare:mainland next.');return
     elif args.osm:
         if args.osm.stat().st_size>MAX_BYTES:
             raise ValueError('OSM response exceeds acquisition limit')
         source = capture(args.osm.read_bytes())
         bridge_audit(source)
         dump(CACHE/'source.json',source)
+        print('Mainland source imported and bridge axis verified. Run npm run city:prepare:mainland next.');return
     else:
         source = json.loads((CACHE/'source.json').read_bytes())
     if source.get('bbox')!=BBOX or source.get('license')!='ODbL-1.0':
