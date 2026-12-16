@@ -78,5 +78,6 @@ export function createFurniturePreview(o:InventoryObject){
     box(.85,.115,.5,0,.9425,.12,metal)
     box(.68,.09,.13,0,.885,-.30,metal)
   }
+  if(o.category==='bench'){glass.dispose();stone.dispose()}else if(o.category==='lamp'){wood.dispose()}else{glass.dispose()}
   return root
 }
