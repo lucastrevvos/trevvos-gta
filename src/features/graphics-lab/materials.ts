@@ -249,6 +249,20 @@ export function createMaterials(summer = false) {
   for (const [name, value] of Object.entries(materials))
     for (const material of Array.isArray(value) ? value : [value])
       material.name = `lab/${name}`
-  if (summer) summerPaving(materials.paving)
+  if (summer) {
+    summerPaving(materials.paving)
+    materials.summer[10].map = grass
+    materials.summer[10].roughness = 1
+    materials.church.color.set('#e9ca83')
+    materials.rose.color.set('#df9e98')
+    materials.trim.color.set('#eee1cb')
+    materials.glass.color.set('#597477')
+    materials.glass.metalness = 0.12
+    materials.glass.roughness = 0.42
+    materials.trunk.color.set('#8b735a')
+    materials.wall.forEach((m, i) =>
+      m.color.set(['#e4d8bc', '#b9c8bc', '#dcb8a1', '#bcc9cd', '#e2ddd0', '#dca6a0'][i])
+    )
+  }
   return materials
 }

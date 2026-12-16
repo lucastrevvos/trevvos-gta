@@ -36,8 +36,8 @@ import {
 } from './geography'
 import { createMaterials } from './materials'
 import { createEquipmentModel } from './equipment'
-import { createSummerNewsstand, createSummerTree } from './summer'
-import { inSummerSlice } from './summerMaterials'
+import { createSummerCrown, createSummerNewsstand, createSummerTree } from './summer'
+import { inferPlazaBeds, plazaRings as getPlazaRings, summerGroundcover, SUMMER_GARDEN_OFFSET } from './plazaLandscape'
 import { regionResources, type WorldMaterials } from './regionResources'
 import { decorateHarborLandmark, HARBOR_IDS } from './harborLandmarks'
 import {
@@ -247,12 +247,14 @@ function* buildWorld(
   const paving: BufferGeometry[] = [],
     asphalt: BufferGeometry[] = [],
     curbs: BufferGeometry[] = [],
-    grass: BufferGeometry[] = []
+    grass: BufferGeometry[] = [],
+    summerBeds: BufferGeometry[] = []
   const windows: { point: Vector3; yaw: number; entityId: string }[] = [],
     trunks: Object3D[] = [],
     crowns: Object3D[] = []
   const bounds = data.bounds,
     playable = playableBounds(bounds)
+  const square = options.summer ? getPlazaRings(data) : []
   let artisticFurniture = 0
   let summerTrees = 0
   let completed = false
@@ -918,7 +920,7 @@ function* buildWorld(
             )
             continue
           }
-          if (options.summer && inSummerSlice(point)) {
+          if (options.summer && square.length && insideRing(point, square[0])) {
             summerTrees++
             const model = createSummerTree(entity.id, point, y, materials)
             model.userData.geo = data.coordinates.toGeo({ ...point, y })
@@ -1019,6 +1021,23 @@ function* buildWorld(
       plaza?.geometry.type === 'Polygon'
         ? plaza.geometry.coordinates.map((ring) => localPoints(data, ring))
         : []
+    // Full square visual study; candidate beds inferred from mapped paths.
+    // The owner draws them once, leaving all original surfaces/colliders intact.
+    if (options.summer && plazaRings.length) {
+      const box = polygonBounds(plazaRings[0])
+      const center = { x: (box.minX + box.maxX) / 2, z: (box.minZ + box.maxZ) / 2 }
+      if (owns('way/130549883', center)) {
+        const beds = inferPlazaBeds(data, roadWidth)
+        for (const bed of beds) summerBeds.push(drape(bed, SUMMER_GARDEN_OFFSET))
+        const cover = summerGroundcover(beds, data.ground)
+        if (cover.attributes.position.count) {
+          const plants = new Mesh(cover, materials.summer[11])
+          plants.name = 'Summer · vegetação de canteiros inferidos'
+          plants.receiveShadow = true
+          root.add(plants)
+        } else cover.dispose()
+      }
+    }
     const furniturePoints: Point[] = []
     for (const path of surfaces) {
       if (artisticFurniture >= 6 || path.width > 2.5 || !plazaRings.length)
@@ -1096,6 +1115,7 @@ function* buildWorld(
     batch(asphalt, materials.asphalt)
     batch(curbs, materials.curb)
     batch(grass, materials.grass)
+    if (summerBeds.length) batch(summerBeds, materials.summer[10])
     function instances(
       objects: Object3D[],
       base: BufferGeometry,
@@ -1113,13 +1133,13 @@ function* buildWorld(
           lod,
           shadow,
           (mesh, local, original) => {
-            if (material === materials.leaf)
+            if (material === materials.leaf || (options.summer && material === materials.summer[6]))
               mesh.setColorAt(
                 local,
                 new Color().setHSL(
                   0.23 + (original % 5) * 0.008,
                   0.23,
-                  0.55 + (original % 7) * 0.025
+                  (options.summer ? 0.72 : 0.55) + (original % 7) * 0.025
                 )
               )
           }
@@ -1132,13 +1152,13 @@ function* buildWorld(
       objects.forEach((object, i) => {
         object.updateMatrix()
         mesh.setMatrixAt(i, object.matrix)
-        if (material === materials.leaf)
+        if (material === materials.leaf || (options.summer && material === materials.summer[6]))
           mesh.setColorAt(
             i,
             new Color().setHSL(
               0.23 + (i % 5) * 0.008,
               0.23,
-              0.55 + (i % 7) * 0.025
+              (options.summer ? 0.72 : 0.55) + (i % 7) * 0.025
             )
           )
       })
@@ -1196,10 +1216,10 @@ function* buildWorld(
     )
     instances(
       crowns,
-      new IcosahedronGeometry(1, 1),
-      materials.leaf,
+      options.summer ? createSummerCrown(2) : new IcosahedronGeometry(1, 1),
+      options.summer ? materials.summer[6] : materials.leaf,
       true,
-      optimized ? new IcosahedronGeometry(1, 0) : null
+      optimized ? (options.summer ? createSummerCrown(1) : new IcosahedronGeometry(1, 0)) : null
     )
     const edgePoints = [
       { x: playable.minX, z: playable.minZ },

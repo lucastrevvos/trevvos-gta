@@ -237,6 +237,20 @@ export function createSummerNewsstand(
   return root
 }
 
+// Irregular shared silhouette with smooth original spherical normals. Keep
+// deformation low-frequency so crowns read as organic volumes, not faceted balls.
+export function createSummerCrown(detail = 1, phase = 0) {
+  const g = new IcosahedronGeometry(1, detail)
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i)
+    const r = 1 + 0.12 * Math.sin(x * 5 + y * 3 + phase) +
+      0.07 * Math.cos(z * 7 - y * 4 + phase)
+    p.setXYZ(i, x * r, y * r, z * r)
+  }
+  return g
+}
+
 /** Existing mapped tree only. Crown/branch dimensions are artistic estimates;
  * trunk footprint remains 0.20 m. Nothing added at an unverified position. */
 export function createSummerTree(
@@ -269,10 +283,10 @@ export function createSummerTree(
   branch(new Vector3(0, 0, 0), new Vector3(0.08, 3.5, 0.04), 0.195, 0.1)
   for (let i = 0; i < 7; i++) {
     const angle = i * 2.399 + seed,
-      radius = 1.25 + (i % 3) * 0.32,
+      radius = 1.2 + (i % 3) * 0.48 + 0.25 * Math.sin(seed + i),
       x = Math.cos(angle) * radius,
       z = Math.sin(angle) * radius,
-      h = 4.7 + Math.sin(i * 1.6) * 0.65
+      h = 4.8 + Math.sin(i * 1.6 + seed) * 0.85
     branch(
       new Vector3(0.06, 2.5 + (i % 2) * 0.5, 0.03),
       new Vector3(x, h, z),
@@ -281,17 +295,8 @@ export function createSummerTree(
     )
     for (let j = 0; j < 5; j++) {
       const a = j * 2.4 + i,
-        g = new IcosahedronGeometry(1, 1)
-      const positions = g.attributes.position
-      for (let k = 0; k < positions.count; k++) {
-        const x = positions.getX(k),
-          y = positions.getY(k),
-          z = positions.getZ(k)
-        const r = 1 + 0.13 * Math.sin(x * 9 + y * 6 + z * 8 + i)
-        positions.setXYZ(k, x * r, y * r, z * r)
-      }
-      g.computeVertexNormals()
-      g.scale(0.94 + (j % 2) * 0.25, 0.72 + (i % 3) * 0.12, 0.9)
+        g = createSummerCrown(2, seed + i + j * 0.6)
+      g.scale(1.05 + (j % 2) * 0.25, 0.68 + (i % 3) * 0.16, 1.1)
       g.rotateY(a)
       batch.add(
         g,

@@ -229,7 +229,7 @@ export function mountGraphicsLab(
     gpu = 'indisponível'
   let failed = false
   const view = referenceView(
-    environmentParams.get('view') ?? (summer ? 'newsstand' : null)
+    environmentParams.get('view')
   )
   const orbit: Orbit = {
     yaw: view.yaw,

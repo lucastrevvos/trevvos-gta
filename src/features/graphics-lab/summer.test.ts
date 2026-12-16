@@ -9,7 +9,9 @@ import {
 } from './geography'
 import { createWorld } from './world'
 import { disposePalette, regionResources } from './regionResources'
-import { inSummerSlice } from './summerMaterials'
+import { inferPlazaBeds, plazaRings, summerGroundcover } from './plazaLandscape'
+import { insideRing } from './physics'
+import { roadWidth } from './world'
 
 test('summer replaces only the local visuals, preserving real footprint collisions, terrain, owners and resource lifetime', async () => {
   const raw = JSON.parse(
@@ -65,11 +67,30 @@ test('summer replaces only the local visuals, preserving real footprint collisio
     const trees: string[] = []
     summer.root.traverse((o) => {
       if (o.userData.detail === 'summer-tree') {
-        expect(inSummerSlice(o.position)).toBe(true)
+        expect(insideRing(o.position, plazaRings(data)[0])).toBe(true)
         trees.push(o.name)
       }
     })
-    expect(trees).toEqual(['node/9113972647'])
+    const mapped = g.features.filter((f) =>
+      f.tags.natural === 'tree' && f.id !== 'node/5711754286' &&
+      raw.owned.includes(f.id) && f.geometry.type === 'Point' &&
+      insideRing(localPoints(data, [f.geometry.coordinates])[0], plazaRings(data)[0])
+    ).map((f) => f.id)
+    expect(trees.sort()).toEqual(mapped.sort())
+    expect(trees.length).toBeGreaterThan(1)
+    const beds = inferPlazaBeds(data, roadWidth)
+    expect(beds.length).toBeGreaterThan(4)
+    expect(beds.every((rings) =>
+      rings[0].every((p) => insideRing(p, plazaRings(data)[0]))
+    )).toBe(true)
+    const cover = summerGroundcover(beds, data.ground)
+    try {
+      expect(cover.attributes.position.count).toBeGreaterThan(0)
+      expect(cover.attributes.position.count).toBeLessThanOrEqual(2200 * 9)
+      expect(cover.attributes.position.count).toBe(cover.attributes.color.count)
+    } finally {
+      cover.dispose()
+    }
     const geometries = new Set<Mesh['geometry']>()
     summer.root.traverse((o) => {
       if (o instanceof Mesh) geometries.add(o.geometry)

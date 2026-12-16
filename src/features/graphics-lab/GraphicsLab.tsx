@@ -19,7 +19,7 @@ export function GraphicsLab() {
   const comparison = new URLSearchParams(window.location.search)
   comparison.set(
     'view',
-    comparison.get('view') ?? (summer ? 'newsstand' : 'plaza')
+    comparison.get('view') ?? 'plaza'
   )
   if (summer) comparison.delete('art')
   else comparison.set('art', 'summer')
@@ -66,7 +66,7 @@ export function GraphicsLab() {
         <h1>{summer ? 'Summer Floripa' : 'Centro Histórico'}</h1>
         <p>
           {summer
-            ? 'Praça XV · estudo artístico de 30 × 30 m'
+            ? 'Praça XV · reconstrução visual experimental'
             : 'Florianópolis · Graphics Lab experimental'}
         </p>
       </header>
