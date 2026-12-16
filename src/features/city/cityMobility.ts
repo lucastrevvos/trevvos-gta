@@ -69,7 +69,9 @@ export function createCityFleet(bicycle:MobilityState,player:PlayerState,world:M
     const parked:Collider|undefined=other&&Number.isFinite(world.surface(other.bicycle.x,other.bicycle.z))?{id:selected==='car'?'mobility/bicycle':'mobility/car',type:'circle',center:other.bicycle,radius}:undefined
     const query=(box:Bounds,vehicle:boolean)=>{
       const source=vehicle?(world.bicycleCollisionSource??world.collisionSource):world.collisionSource
-      const result=source.query(box)
+      // Only the drivable car ignores modal access rules in the arcade city.
+      // Water, unavailable regions and physical footprints remain collidable.
+      const result=vehicle&&selected==='car'?world.collisionSource.query(box).filter(c=>!c.id.startsWith('access/')):source.query(box)
       return parked?[...result,parked]:result
     }
     return {...world,collisionSource:{query:box=>query(box,false)},bicycleCollisionSource:{query:box=>query(box,true)}}
