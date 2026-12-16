@@ -54,7 +54,7 @@ test('roads share the corrected artistic terrain and distinct exclusive material
     expect(new Set(meshes.map(m=>m.geometry)).size).toBe(1)
     const pos=meshes[0].geometry.attributes.position
     for(let i=0;i<pos.count;i++)expect(pos.getY(i)).toBeCloseTo(artAltitude(pos.getX(i),pos.getZ(i))!-dem.originAltitude+ROAD_OFFSET,4)
-    const masks=meshes.map(m=>(m.material as MeshStandardMaterial).alphaMap!.image.data!)
+    const masks=meshes.map(m=>((m.material as MeshStandardMaterial).alphaMap!.image as {data:Uint8Array}).data)
     for(let i=1;i<masks[0].length;i+=4)expect(masks.filter(m=>m[i]===255).length).toBeLessThanOrEqual(1)
     expect(meshes.map(m=>m.userData.surface)).toEqual([...surfaces])
     expect(meshes.every(m=>(m.material as MeshStandardMaterial).alphaTest===.5)).toBe(true)
