@@ -29,7 +29,10 @@ export function summerMaterials() {
       metalness: i === 0 ? 0.24 : 0,
       side: DoubleSide
     })
-    if (i === 11) m.vertexColors = true
+    if (i === 6 || i === 11) {
+      m.vertexColors = true
+      m.color.set('#ffffff')
+    }
     if (i === 1) {
       m.emissive.set('#246c60')
       m.emissiveIntensity = 0.18
@@ -87,9 +90,20 @@ export function summerPaving(material: MeshStandardMaterial) {
         float wave=abs(mod(centre.y+0.52*sin(centre.x*0.9)+1.65,3.3)-1.65);
         float dark=1.0-smoothstep(0.18,0.25,wave);
         vec3 stone=mix(summerCream,summerBasalt,dark)*(0.94+grain*0.12);
-        stone*=mix(0.69,1.0,joint);
+        float wear=0.96+0.04*sin(p.x*2.1+sin(p.y*1.7))*cos(p.y*1.3);
+        stone*=mix(0.69,1.0,joint)*wear;
+        float summerRelief=mask*joint*(0.003+0.004*grain)*(1.0-smoothstep(0.25,0.9,aa));
         diffuseColor.rgb=mix(diffuseColor.rgb,stone,mask);`
       )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        vec3 summerDx=dFdx(-vViewPosition), summerDy=dFdy(-vViewPosition);
+        vec3 summerR1=cross(summerDy,normal), summerR2=cross(normal,summerDx);
+        float summerDet=dot(summerDx,summerR1);
+        vec3 summerGradient=sign(summerDet)*(dFdx(summerRelief)*summerR1+dFdy(summerRelief)*summerR2);
+        normal=normalize(max(abs(summerDet),0.000001)*normal-summerGradient);`
+      )
   }
-  material.customProgramCacheKey = () => 'summer-floripa-stone-v2'
+  material.customProgramCacheKey = () => 'summer-floripa-stone-v3'
 }

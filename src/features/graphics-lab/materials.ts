@@ -251,6 +251,8 @@ export function createMaterials(summer = false) {
       material.name = `lab/${name}`
   if (summer) {
     summerPaving(materials.paving)
+    // Avoid the old square-grid bump under the new world-locked sett relief.
+    materials.paving.bumpScale = 0
     materials.summer[10].map = grass
     materials.summer[10].roughness = 1
     materials.church.color.set('#e9ca83')

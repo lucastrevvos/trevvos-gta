@@ -4,7 +4,7 @@ import {
   ExtrudeGeometry,
   Float32BufferAttribute,
   Group,
-  IcosahedronGeometry,
+  Object3D,
   Shape,
   Vector3
 } from 'three'
@@ -237,27 +237,14 @@ export function createSummerNewsstand(
   return root
 }
 
-// Irregular shared silhouette with smooth original spherical normals. Keep
-// deformation low-frequency so crowns read as organic volumes, not faceted balls.
-export function createSummerCrown(detail = 1, phase = 0) {
-  const g = new IcosahedronGeometry(1, detail)
-  const p = g.attributes.position
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i)
-    const r = 1 + 0.12 * Math.sin(x * 5 + y * 3 + phase) +
-      0.07 * Math.cos(z * 7 - y * 4 + phase)
-    p.setXYZ(i, x * r, y * r, z * r)
-  }
-  return g
-}
-
 /** Existing mapped tree only. Crown/branch dimensions are artistic estimates;
  * trunk footprint remains 0.20 m. Nothing added at an unverified position. */
 export function createSummerTree(
   id: string,
   point: Point,
   y: number,
-  m: Palette
+  m: Palette,
+  crowns: Object3D[]
 ) {
   const root = new Group(),
     batch = new UrbanBatch(),
@@ -294,17 +281,16 @@ export function createSummerTree(
       0.025
     )
     for (let j = 0; j < 5; j++) {
-      const a = j * 2.4 + i,
-        g = createSummerCrown(2, seed + i + j * 0.6)
-      g.scale(1.05 + (j % 2) * 0.25, 0.68 + (i % 3) * 0.16, 1.1)
-      g.rotateY(a)
-      batch.add(
-        g,
-        m.summer[5 + ((i + j) % 3)],
-        x + Math.cos(a) * 0.72,
-        h + Math.sin(j * 1.7) * 0.48,
-        z + Math.sin(a) * 0.78
+      const a = j * 2.4 + i + seed
+      const crown = new Object3D()
+      crown.position.set(
+        point.x + x + Math.cos(a) * 0.72,
+        y + h + Math.sin(j * 1.7) * 0.48,
+        point.z + z + Math.sin(a) * 0.78
       )
+      crown.scale.set(1.12 + (j % 2) * 0.28, 0.78 + (i % 3) * 0.16, 1.15)
+      crown.rotation.y = a
+      crowns.push(crown)
     }
   }
   batch.finish(root, 'Summer · copa em camadas / OSM')

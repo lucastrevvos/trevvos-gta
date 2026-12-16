@@ -20,6 +20,7 @@ import {
 } from 'three'
 import type { EnvironmentSnapshot } from './environment'
 import type { LabWorld } from './world'
+import { summerOutdoorEnvironment } from './summerNature'
 
 // Original procedural atmosphere, MIT. One sky draw, one bounded rain draw,
 // at most two local lights; no per-lamp shadow maps or postprocessing.
@@ -99,6 +100,8 @@ export function createEnvironmentVisual(
     light.name = 'Living City / poste sem sombra'
   })
   scene.add(sky, rain, ...lights)
+  const outdoor = summer ? summerOutdoorEnvironment() : null
+  if (outdoor) scene.environment = outdoor
   sun.shadow.autoUpdate = false
   const dayZenith = new Color(summer ? '#589bc8' : '#4d8fb8'),
     nightZenith = new Color('#070e22'),
@@ -180,8 +183,9 @@ export function createEnvironmentVisual(
         sun.intensity *= 0.88
         hemi.color.lerp(summerSky, e.daylight * 0.5)
         hemi.groundColor.lerp(summerGround, e.daylight * 0.65)
-        hemi.intensity *= 1 + e.daylight * 0.18
-        renderer.toneMappingExposure *= 1 + e.daylight * 0.06
+        hemi.intensity *= 0.90
+        scene.environmentIntensity = 0.06 + e.daylight * (0.48 - e.cloud * 0.18)
+        renderer.toneMappingExposure *= 1 + e.daylight * 0.02
         fog.density *= 2.2
       }
       localLights = profile === 'low' ? 0 : profile === 'high' ? 2 : 1
@@ -282,6 +286,10 @@ export function createEnvironmentVisual(
       skyMaterial.dispose()
       geometry.dispose()
       rainMaterial.dispose()
+      if (outdoor) {
+        if (scene.environment === outdoor) scene.environment = null
+        outdoor.dispose()
+      }
     }
   }
 }

@@ -36,7 +36,8 @@ import {
 } from './geography'
 import { createMaterials } from './materials'
 import { createEquipmentModel } from './equipment'
-import { createSummerCrown, createSummerNewsstand, createSummerTree } from './summer'
+import { createSummerNewsstand, createSummerTree } from './summer'
+import { summerLeafCluster } from './summerNature'
 import { inferPlazaBeds, plazaRings as getPlazaRings, summerGroundcover, SUMMER_GARDEN_OFFSET } from './plazaLandscape'
 import { regionResources, type WorldMaterials } from './regionResources'
 import { decorateHarborLandmark, HARBOR_IDS } from './harborLandmarks'
@@ -922,7 +923,7 @@ function* buildWorld(
           }
           if (options.summer && square.length && insideRing(point, square[0])) {
             summerTrees++
-            const model = createSummerTree(entity.id, point, y, materials)
+            const model = createSummerTree(entity.id, point, y, materials, crowns)
             model.userData.geo = data.coordinates.toGeo({ ...point, y })
             root.add(model)
             colliders.push({
@@ -1216,10 +1217,10 @@ function* buildWorld(
     )
     instances(
       crowns,
-      options.summer ? createSummerCrown(2) : new IcosahedronGeometry(1, 1),
+      options.summer ? summerLeafCluster('near') : new IcosahedronGeometry(1, 1),
       options.summer ? materials.summer[6] : materials.leaf,
       true,
-      optimized ? (options.summer ? createSummerCrown(1) : new IcosahedronGeometry(1, 0)) : null
+      optimized ? (options.summer ? summerLeafCluster('far') : new IcosahedronGeometry(1, 0)) : null
     )
     const edgePoints = [
       { x: playable.minX, z: playable.minZ },
@@ -1460,7 +1461,7 @@ function* buildWorld(
     }
   } finally {
     if (!completed) {
-      for (const geometry of [...paving, ...asphalt, ...curbs, ...grass])
+      for (const geometry of [...paving, ...asphalt, ...curbs, ...grass, ...summerBeds])
         geometry.dispose()
       regionResources(root, lod.materials, materials).dispose()
     }

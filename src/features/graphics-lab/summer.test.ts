@@ -12,6 +12,7 @@ import { disposePalette, regionResources } from './regionResources'
 import { inferPlazaBeds, plazaRings, summerGroundcover } from './plazaLandscape'
 import { insideRing } from './physics'
 import { roadWidth } from './world'
+import { summerLeafCluster, summerOutdoorEnvironment } from './summerNature'
 
 test('summer replaces only the local visuals, preserving real footprint collisions, terrain, owners and resource lifetime', async () => {
   const raw = JSON.parse(
@@ -108,3 +109,35 @@ test('summer replaces only the local visuals, preserving real footprint collisio
   }
   materials.forEach((d) => expect(d).toHaveBeenCalledOnce())
 }, 15000)
+
+test('Summer foliage shares bounded, deterministic leaf geometry at two levels', () => {
+  const near = summerLeafCluster('near'), far = summerLeafCluster('far')
+  const repeated = summerLeafCluster('near')
+  try {
+    expect(near.attributes.position.count).toBe(144 * 5)
+    expect(near.index!.count).toBe(144 * 12)
+    expect(far.index!.count).toBe(56 * 12)
+    expect(near.attributes.normal.count).toBe(near.attributes.position.count)
+    expect(near.attributes.color.count).toBe(near.attributes.position.count)
+    expect([...near.attributes.position.array]).toEqual([...repeated.attributes.position.array])
+    expect([...near.attributes.normal.array].every(Number.isFinite)).toBe(true)
+    expect(near.boundingSphere!.radius).toBeLessThan(1.6)
+  } finally {
+    near.dispose()
+    far.dispose()
+    repeated.dispose()
+  }
+})
+
+test('original outdoor environment has bounded linear radiance without a network asset', () => {
+  const texture = summerOutdoorEnvironment()
+  try {
+    const { width, height, data } = texture.image
+    expect([width, height]).toEqual([128, 64])
+    expect(data.length).toBe(width * height * 4)
+    expect(Array.from(data as Float32Array).every((v) => Number.isFinite(v) && v >= 0 && v <= 2)).toBe(true)
+    expect(data[1]).toBeLessThan(data[(height - 1) * width * 4 + 1])
+  } finally {
+    texture.dispose()
+  }
+})
