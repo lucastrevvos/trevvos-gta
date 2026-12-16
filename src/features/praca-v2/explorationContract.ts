@@ -12,7 +12,7 @@ export interface ExplorerSnapshot{
   avatar:'human'|'original'
   fallback:boolean
   fps:number
-  transport?:{mode:'foot'|'bicycle'|'scooter'|'car';near:boolean;nearScooter?:boolean;nearCar?:boolean;car?:{x:number;z:number};message:string;parked:{x:number;z:number};scooter?:{x:number;z:number}}
+  transport?:{mode:'foot'|'bicycle'|'scooter'|'car';near:boolean;nearScooter?:boolean;nearCar?:boolean;carSurface?:'road'|'pavement'|'offroad';car?:{x:number;z:number};message:string;parked:{x:number;z:number};scooter?:{x:number;z:number}}
   pedestrians?:{enabled:boolean;density:number;active:number;walking:number;target:number;nodes:number;estimated:number;distance:number;rendered:number;cpuMs:number}
   pedestriansUnavailable?:boolean
   physicsMs:number
