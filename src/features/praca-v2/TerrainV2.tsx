@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   AmbientLight, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute,
   GridHelper, Group, LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial,
-  PerspectiveCamera, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer,
+  PerspectiveCamera, Raycaster, Scene, SphereGeometry, Vector2, WebGLRenderer,
   type Material
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
