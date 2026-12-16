@@ -508,10 +508,10 @@ export function mountGraphicsLab(
         Object.assign(mobility.bicycle, spawn, {
           y: world.surface(spawn.x, spawn.z) + 0.03
         })
-      const cityFleet=city?createCityFleet(mobility,player,world,()=>currentData??data):undefined
+      const cityFleet=city?createCityFleet(mobility,player,world,()=>currentData??data,world.bridgeReady):undefined
       if(cityFleet&&environmentParams.get('start')==='car'&&cityFleet.startInCar()){orbit.distance=9;orbit.pitch=.45;orbit.yaw=-player.heading}
       const carVisual=cityFleet?.car?createCarVisual():undefined
-      if(carVisual&&cityFleet?.car){carVisual.update(cityFleet.car.bicycle,world.surface);scene.add(carVisual.model)}
+      if(carVisual&&cityFleet?.car){carVisual.update(cityFleet.car.bicycle,cityFleet.carSurface);scene.add(carVisual.model)}
       const bicycleVisual = createBicycleVisual()
       scene.add(bicycleVisual.model)
       let requestedKind:'bicycle'|'car'|undefined
@@ -573,7 +573,7 @@ export function mountGraphicsLab(
           bike = mobility.bicycle
         bicycleVisual.model.visible = riding || bike.grounded
         if (bicycleVisual.model.visible) bicycleVisual.update(bike, riding)
-        if(carVisual&&cityFleet?.car){carVisual.model.visible=driving||cityFleet.car.bicycle.grounded;if(carVisual.model.visible)carVisual.update(cityFleet.car.bicycle,world.surface)}
+        if(carVisual&&cityFleet?.car){carVisual.model.visible=driving||cityFleet.car.bicycle.grounded;if(carVisual.model.visible)carVisual.update(cityFleet.car.bicycle,cityFleet.carSurface)}
         if(visual)visual.model.visible=!driving
         visual?.update(
           {

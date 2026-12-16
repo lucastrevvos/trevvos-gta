@@ -49,12 +49,12 @@ export function bridgeWorld():MobilityWorld{
     slope:(x,z)=>({x:(bridgeSurface(x+.1,z)-bridgeSurface(x-.1,z))/.2,z:(bridgeSurface(x,z+.1)-bridgeSurface(x,z-.1))/.2}),
     collisionSource:{query:()=>[]}}
 }
-export function createBridgeVisual(){
+export function createBridgeVisual(height=bridgeHeight){
   const group=new Group();group.name='Ponte Hercílio Luz / estudo arcade georreferenciado'
-  group.userData={source:'OSM way/687688904 v15; illustrative structural dimensions',previewOnly:true}
+  group.userData={source:'OSM way/687688904 v15; illustrative structural dimensions',previewOnly:height===bridgeHeight}
   const beams:{a:Vector3;b:Vector3;w:number;d:number;color:'steel'|'deck'|'concrete'|'mark'}[]=[]
   const beam=(a:Vector3,b:Vector3,w:number,d:number,color:typeof beams[number]['color'])=>beams.push({a,b,w,d,color})
-  function p(s:number,offset=0,dy=0){const q=bridgeAt(s);return new Vector3(q.x+Math.cos(q.heading)*offset,q.y+dy,q.z+Math.sin(q.heading)*offset)}
+  function p(s:number,offset=0,dy=0){const q=bridgeAt(s);return new Vector3(q.x+Math.cos(q.heading)*offset,height(s)+dy,q.z+Math.sin(q.heading)*offset)}
   const steps=Math.ceil(bridgeLength/4)
   for(let i=0;i<steps;i++){
     const a=bridgeLength*i/steps,b=bridgeLength*(i+1)/steps

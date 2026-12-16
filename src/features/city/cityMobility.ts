@@ -1,3 +1,4 @@
+import {createBridgePassage} from './bridgePassage'
 import {createMobility,toggleTransport,updateMobility,pauseMobility,type MobilityState,type MobilityProfile} from '../graphics-lab/mobility'
 import {BICYCLE_CONFIG,type MobilityWorld} from '../graphics-lab/bicycle'
 import type {PlayerInput,PlayerState} from '../graphics-lab/player'
@@ -51,7 +52,8 @@ export function findCityCarSpawn(roads:ReturnType<typeof cityRoads>,player:Point
     return box.minX>=b.minX&&box.maxX<=b.maxX&&box.minZ>=b.minZ&&box.maxZ<=b.maxZ&&Number.isFinite(h)&&wheels.every(v=>Number.isFinite(v)&&Math.abs(v-h)<.22)&&!world.collisionSource.query(box).some(c=>blocked(p,c,r))
   })
 }
-export function createCityFleet(bicycle:MobilityState,player:PlayerState,world:MobilityWorld,getData:()=>LabData){
+export function createCityFleet(bicycle:MobilityState,player:PlayerState,world:MobilityWorld,getData:()=>LabData,bridgeReady?:(x:number,z:number)=>boolean){
+  const passage=bridgeReady?createBridgePassage(world,bridgeReady):undefined
   let data=getData(),roads=cityRoads(data)
   const parking=findCityCarSpawn(roads,player,bicycle.bicycle,world)
   const car=parking?createMobility(parking,world.surface):undefined
@@ -59,7 +61,7 @@ export function createCityFleet(bicycle:MobilityState,player:PlayerState,world:M
   let selected:'bicycle'|'car'='bicycle'
   const profiles:Record<'bicycle'|'car',MobilityProfile>={
     bicycle:{config:BICYCLE_CONFIG,label:'Bicicleta',id:'mobility/bicycle'},
-    car:{config:CAR_CONFIG,label:'Carro',id:'mobility/car',mountRange:3.1,exitDistance:2.6,updateVehicle:(b,input,dt,w,c)=>updateCar(b,input,dt,w,c,undefined,p=>roads.classify(p))}
+    car:{config:CAR_CONFIG,label:'Carro',id:'mobility/car',mountRange:3.1,exitDistance:2.6,canDismount:p=>!passage?.onDeck(p),updateVehicle:(b,input,dt,w,c)=>updateCar(b,input,dt,passage?.worldFor(b,w)??w,c,passage?p=>passage.canDrive(b,p):undefined,p=>passage?.onDeck(p)?'road':roads.classify(p))}
   }
   const active=()=>selected==='car'&&car?car:bicycle
   const mode=():'foot'|'bicycle'|'car'=>'foot'===active().mode?'foot':selected
@@ -78,6 +80,7 @@ export function createCityFleet(bicycle:MobilityState,player:PlayerState,world:M
   }
   return {
     car,mode,
+    carSurface:(x:number,z:number)=>car&&passage?passage.surfaceFor(car.bicycle,x,z):world.surface(x,z),
     startInCar(){
       if(!car||mode()!=='foot'||!car.bicycle.grounded)return false
       selected='car';car.mode='bicycle';car.message='Carro inicial · E para sair.'
@@ -91,6 +94,7 @@ export function createCityFleet(bicycle:MobilityState,player:PlayerState,world:M
         selected=kind??(car&&distance(player,car.bicycle)<distance(player,bicycle.bicycle)?'car':'bicycle')
       }
       if(kind&&mode()!=='foot'&&kind!==selected)return false
+      if(mode()==='car'&&car&&passage?.onDeck(car.bicycle)){car.message='Desembarque disponível após a ponte.';return false}
       return toggleTransport(active(),player,support(),profiles[selected])
     },
     pause(){pauseMobility(active(),player)},
@@ -103,6 +107,7 @@ export function createCityFleet(bicycle:MobilityState,player:PlayerState,world:M
         m.bicycle.grounded=Number.isFinite(h)
         if(m.bicycle.grounded)m.bicycle.y=h+.03
       }
+      if(mode()==='car'&&car?.dismountRequested&&passage?.onDeck(car.bicycle))car.dismountRequested=false
       updateMobility(active(),player,input,yaw,Math.min(.2,dt),support(),profiles[selected])
     },
     snapshot(){return {mode:mode(),near:distance(player,active().bicycle)<=(selected==='car'?3.1:2.4),message:active().message,parked:{x:bicycle.bicycle.x,z:bicycle.bicycle.z},phase:bicycle.bicycle.pedalPhase,steering:bicycle.bicycle.steer,car:car?{x:car.bicycle.x,z:car.bicycle.z,resident:car.bicycle.grounded,distance:distance(player,car.bicycle)}:undefined}}

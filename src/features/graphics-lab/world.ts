@@ -191,6 +191,7 @@ interface WorldOptions {
   palette?: WorldMaterials
   regional?: boolean
   cityCore?: boolean
+  elevatedBridge?:boolean
 }
 export function createWorld(
   data: LabData,
@@ -462,6 +463,7 @@ function* buildWorld(
     for (const entity of data.geography.features) {
       if (++processed % 8 === 0) yield
       const { tags, geometry: geo } = entity
+      if(options.elevatedBridge&&entity.id==='way/687688904')continue
       if (
         geo.type === 'LineString' &&
         tags.highway &&
@@ -1438,6 +1440,7 @@ type LabWorldValue = {
   landmarkRoots: Map<string, Group>
   places: WorldPlace[]
   playable: Bounds
+  bridgeReady?:(x:number,z:number)=>boolean
   updateVisuals: (
     camera: import('three').PerspectiveCamera,
     height: number,

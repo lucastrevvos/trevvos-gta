@@ -15,7 +15,8 @@ export interface CatalogRegion extends RegionSpec {
 }
 export interface RegionCatalog {
   dataset?: 'coastal'
-  variant?: 'west'
+  variant?: 'west'|'mainland'
+  runtimeEnabled?:boolean
   capturedAt?: string
   coastalMask?: { bytes: number; sha256: string }
   schema: 1
@@ -26,13 +27,13 @@ export interface RegionCatalog {
   bbox: [number, number, number, number]
   regions: CatalogRegion[]
 }
-export function parseCatalog(value: unknown): RegionCatalog {
+export function parseCatalog(value: unknown, auditedMainland=false): RegionCatalog {
   if (!value || typeof value !== 'object')
     throw new Error('Catálogo inválido')
   const c = value as RegionCatalog
   if (
     (c.dataset !== undefined && c.dataset !== 'coastal') ||
-    (c.variant !== undefined && (c.variant !== 'west'||c.dataset!=='coastal')) ||
+    (c.variant !== undefined && ((c.variant !== 'west'&&!(c.variant==='mainland'&&auditedMainland&&c.runtimeEnabled===false))||c.dataset!=='coastal')) ||
     (c.capturedAt !== undefined && typeof c.capturedAt !== 'string') ||
     c.schema !== 1 ||
     c.size !== 256 ||
@@ -77,7 +78,7 @@ export function parseCatalog(value: unknown): RegionCatalog {
       throw new Error('Grade regional inválida')
     // The original local frame is intentionally bounded. Do not silently expand
     // this approximation to the entire island; reproject/rebase first.
-    if (Math.max(...Object.values(r.bounds).map(Math.abs)) > 1500)
+    if (Math.max(...Object.values(r.bounds).map(Math.abs)) > (c.variant==='mainland'&&auditedMainland?2500:1500))
       throw new Error('Projeção exige nova validação')
     ids.add(r.id)
   }
@@ -85,7 +86,7 @@ export function parseCatalog(value: unknown): RegionCatalog {
     throw new Error('Referência regional ausente')
   return c
 }
-const datasetFolder=(c:RegionCatalog)=>c.variant==='west'?'coastal-west':c.dataset==='coastal'?'coastal':'regions'
+const datasetFolder=(c:RegionCatalog)=>c.variant==='mainland'?'coastal-mainland':c.variant==='west'?'coastal-west':c.dataset==='coastal'?'coastal':'regions'
 export async function loadCoastalDomain(
   c: RegionCatalog,
   signal: AbortSignal
@@ -148,7 +149,7 @@ function validBounds(b: Bounds) {
 }
 export async function loadCatalog(signal: AbortSignal) {
   const params=new URLSearchParams(window.location.search)
-  const dataset=params.get('coast')==='off'?'regions':params.get('district')==='west'?'coastal-west':'coastal'
+  const dataset=params.get('coast')==='off'?'regions':params.get('district')==='mainland'?'coastal-mainland':params.get('district')==='west'?'coastal-west':'coastal'
   const response = await fetch(
     `/data/graphics-lab/${dataset}/catalog.json`,
     {
@@ -157,8 +158,14 @@ export async function loadCatalog(signal: AbortSignal) {
     }
   )
   if (!response.ok) throw new Error('Catálogo indisponível')
-  const catalog=parseCatalog(await response.json())
-  if((dataset==='coastal-west')!==(catalog.variant==='west'))throw Error('Variante regional divergente')
+  const bytes=await response.arrayBuffer()
+  const auditedMainland=dataset==='coastal-mainland'
+  if(auditedMainland){
+    const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
+    if(sha!=='0c4e6527dce4eeed8121786dfec06edec4228718433737e1ea097cc6f9a41509')throw Error('Catálogo continental não corresponde à aquisição auditada #129')
+  }
+  const catalog=parseCatalog(JSON.parse(new TextDecoder().decode(bytes)),auditedMainland)
+  if((dataset==='coastal-mainland')!==(catalog.variant==='mainland')||(dataset==='coastal-west')!==(catalog.variant==='west'))throw Error('Variante regional divergente')
   return catalog
 }
 export function catalogData(c: RegionCatalog): LabData {
