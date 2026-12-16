@@ -1,3 +1,7 @@
+import {buildV2PedestrianGraph} from '../features/praca-v2/pedestrianNetwork'
+import {pedestrianClear} from '../features/graphics-lab/pedestrianGraph'
+import {createPedestrians,stepPedestrians} from '../features/graphics-lab/pedestrians'
+import {sidewalkRise,CURB_HEIGHT} from '../features/praca-v2/sidewalks'
 import {expect,test} from 'vitest'
 import {blocked,moveWithCollisions,PLAYER_RADIUS} from '../features/graphics-lab/physics'
 import {updatePlayer,stopPlayer,PLAYER_CONFIG} from '../features/graphics-lab/player'
@@ -142,4 +146,36 @@ test('V2 fleet keeps both vehicles distinct and supports scooter selection, brak
   expect(fleet.snapshot().parked).toEqual(bike)
   expect(fleet.snapshot().nearScooter).toBe(true)
   fleet.pause()
+})
+
+test('V2 pedestrians use supported public paths and estimated sidewalks, not invented road links',()=>{
+  const w=createExplorationWorld(),support={bounds:w.bounds,ground,collisions:w.source}
+  const graph=buildV2PedestrianGraph(support)
+  expect(graph.nodes.length).toBeGreaterThan(30)
+  expect(graph.nodes.some(n=>n.estimated&&n.links.length>0)).toBe(true)
+  expect(graph.nodes.some(n=>!n.estimated&&n.links.length>0)).toBe(true)
+  for(const n of graph.nodes){
+    expect(Number.isFinite(ground(n.x,n.z))).toBe(true)
+    expect(pedestrianClear(n,n,support)).toBe(true)
+    if(n.estimated)expect(sidewalkRise(n.x,n.z)).toBe(CURB_HEIGHT)
+    for(const id of n.links){
+      const m=graph.byId.get(id)!
+      expect(m.links).toContain(n.id)
+      expect(pedestrianClear(n,m,support)).toBe(true)
+      if(n.estimated||m.estimated){
+        const count=Math.max(1,Math.ceil(Math.hypot(n.x-m.x,n.z-m.z)/.15))
+        for(let i=0;i<=count;i++)expect(sidewalkRise(n.x+(m.x-n.x)*i/count,n.z+(m.z-n.z)*i/count)).toBe(CURB_HEIGHT)
+      }
+    }
+  }
+  const state=createPedestrians(43017),player=w.player
+  const input={player,bicycle:{x:player.x+2,z:player.z},riding:false,daylight:1,rain:0,profile:'low' as const,visible:()=>false}
+  for(let i=0;i<1200;i++)stepPedestrians(state,graph,support,input,.05)
+  expect(state.agents.length).toBeGreaterThan(0)
+  expect(state.agents.length).toBeLessThanOrEqual(8)
+  expect(state.agents.some(a=>a.distance>0)).toBe(true)
+  for(const a of state.agents)expect(pedestrianClear(a,a,support)).toBe(true)
+  state.enabled=false
+  for(let i=0;i<60;i++)stepPedestrians(state,graph,support,input,.05)
+  expect(state.agents).toHaveLength(0)
 })
