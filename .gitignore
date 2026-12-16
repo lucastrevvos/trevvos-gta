@@ -13,3 +13,6 @@ playwright-report/
 !.vscode/extensions.json
 .idea/
 __pycache__/
+
+# Offline experimental west catalog (generated from versioned sources)
+public/data/graphics-lab/coastal-west/
