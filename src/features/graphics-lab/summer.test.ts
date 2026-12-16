@@ -133,6 +133,7 @@ test('original outdoor environment has bounded linear radiance without a network
   const texture = summerOutdoorEnvironment()
   try {
     const { width, height, data } = texture.image
+    if (!data) throw new Error('Expected generated radiance pixels')
     expect([width, height]).toEqual([128, 64])
     expect(data.length).toBe(width * height * 4)
     expect(Array.from(data as Float32Array).every((v) => Number.isFinite(v) && v >= 0 && v <= 2)).toBe(true)
