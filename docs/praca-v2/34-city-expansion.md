@@ -26,7 +26,8 @@ Reutilizamos o catálogo anterior; nenhuma nova aquisição OSM.
   contatos apoiados, colisores livres e espaço. Se não houver candidato,
   não inventamos carro em área sem suporte. Veículos estacionados ficam
   invisíveis quando região não residente, preservam coordenadas e reaparecem
-  quando há suporte. Colisores de acesso costeiro anteriores permanecem.
+  quando há suporte. Regras de modalidade permanecem para pedestres e
+  bicicletas; carro ignora restrições modais, mas não água e obstáculos.
 - E interage com veículo próximo; W/A/S/D, Shift+S ré. A opção
   /summer-floripa?start=car inicia uma nova sessão diretamente no carro
   se houver vaga válida. Não é teleporte durante a exploração.
