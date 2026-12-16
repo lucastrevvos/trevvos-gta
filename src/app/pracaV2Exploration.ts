@@ -115,7 +115,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   }
   function start(){
     if(disposed||failed||!visual||loop||!playing)return
-    input=attachLabInput(canvas,orbit,()=>pauseMobility(mobility,player),interact)
+    input=attachLabInput(canvas,orbit,()=>fleet.pause(),interact)
     follow(player,orbit,0)
     render()
     loop=createGameLoop(delta=>{
