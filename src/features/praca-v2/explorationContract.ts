@@ -13,10 +13,14 @@ export interface ExplorerSnapshot{
   fallback:boolean
   fps:number
   transport?:{mode:'foot'|'bicycle'|'scooter';near:boolean;nearScooter?:boolean;message:string;parked:{x:number;z:number};scooter?:{x:number;z:number}}
+  pedestrians?:{enabled:boolean;density:number;active:number;walking:number;target:number;nodes:number;estimated:number;distance:number;rendered:number;cpuMs:number}
+  pedestriansUnavailable?:boolean
   physicsMs:number
   cpuRenderMs:number
 }
 export interface ExplorerController{
+  configurePedestrians?:(enabled:boolean,density:number)=>void
+  pedestrianQuality?:(value:'low'|'balanced')=>void
   interact?:(kind?:'bicycle'|'scooter')=>void
   setPlaying:(enabled:boolean)=>void
   focus:()=>void
