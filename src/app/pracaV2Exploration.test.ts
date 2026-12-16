@@ -3,7 +3,7 @@ import {blocked,moveWithCollisions,PLAYER_RADIUS} from '../features/graphics-lab
 import {updatePlayer,stopPlayer,PLAYER_CONFIG} from '../features/graphics-lab/player'
 import {createExplorationWorld,explorationBounds,ground} from './pracaV2Exploration'
 import survey from '../features/praca-v2/survey.json'
-import {centralStair} from '../features/praca-v2/cathedralGrade'
+import {centralStair,palaceEntrance} from '../features/praca-v2/cathedralGrade'
 
 test('spawn on a mapped path junction is free and can walk and run at real scale',()=>{
   const w=createExplorationWorld(),p=w.player
@@ -64,4 +64,18 @@ test('player climbs the mapped central stair and cannot enter the solid cathedra
   expect(p.collision).toBe('way/131337293')
   const church=w.colliders.find(c=>c.id==='way/131337293')!
   expect(blocked(p,church)).toBe(false)
+})
+
+test('player reaches the palace exterior without crossing its solid footprint',()=>{
+  const w=createExplorationWorld(),p=w.player
+  const {x,z,nx,nz}=palaceEntrance
+  const sx=x+nx*6,sz=z+nz*6
+  Object.assign(p,{x:sx,z:sz,y:ground(sx,sz)+PLAYER_CONFIG.groundClearance})
+  expect(w.colliders.every(c=>!blocked(p,c))).toBe(true)
+  const yaw=Math.atan2(nx,nz)
+  for(let i=0;i<420;i++)updatePlayer(p,{forward:1,right:0,run:false},yaw,1/60,w.source,w.bounds,ground)
+  expect(Math.hypot(p.x-x,p.z-z)).toBeLessThan(1)
+  expect(p.collision).toBe('way/150819853')
+  expect(blocked(p,w.colliders.find(c=>c.id==='way/150819853')!)).toBe(false)
+  expect(p.y).toBeCloseTo(ground(p.x,p.z)+PLAYER_CONFIG.groundClearance,4)
 })
