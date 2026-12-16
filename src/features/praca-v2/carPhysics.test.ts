@@ -4,7 +4,7 @@ import {updateCar,wheelContacts,grip} from './carPhysics'
 import {CAR_CONFIG} from './carRoad'
 import {createCarVisual} from './carVisual'
 import {disposeCharacter} from '../../shared/avatarAsset'
-const world=(surface:MobilityWorld['surface']):MobilityWorld=>({playable:{minX:-100,maxX:100,minZ:-100,maxZ:100},surface,slope:()=>({x:0,z:0}),collisionSource:{query:()=>[]}})
+const world=(surface:MobilityWorld['surface']):MobilityWorld=>({playable:{minX:-500,maxX:500,minZ:-500,maxZ:500},surface,slope:()=>({x:0,z:0}),collisionSource:{query:()=>[]}})
 const forward={forward:1,right:0,run:false}
 test('car climbs a 12 cm sidewalk and descends onto open terrain',()=>{
   const w=world((_x,z)=>z< -4&&z> -10?.12:0),car=createBicycle({x:0,z:0},w.surface)
@@ -53,4 +53,34 @@ test('four wheel contacts and visual suspension respond independently to a side 
     expect(wheels).toHaveLength(4)
     expect(wheels[2].position.y-wheels[0].position.y).toBeCloseTo(.12)
   }finally{disposeCharacter(visual.model)}
+})
+
+test('80 km/h road cap and stronger braking',()=>{
+  const w=world(()=>0),car=createBicycle({x:0,z:0},w.surface)
+  for(let i=0;i<60;i++)updateCar(car,forward,.1,w,CAR_CONFIG,undefined,()=> 'road')
+  expect(car.speed*3.6).toBeCloseTo(80)
+  const start=car.distance
+  for(let i=0;i<30;i++)updateCar(car,{forward:-1,right:0,run:false},.1,w,CAR_CONFIG,undefined,()=> 'road')
+  expect(car.speed).toBeCloseTo(0)
+  expect(car.distance-start).toBeLessThan(29)
+})
+test('surface transition decelerates and high-speed turning is bounded',()=>{
+  const w=world(()=>0),car=createBicycle({x:0,z:0},w.surface)
+  car.driveSpeed=CAR_CONFIG.maxSpeed
+  updateCar(car,{forward:1,right:1,run:false},.1,w,CAR_CONFIG,undefined,()=> 'road')
+  expect(Math.abs(car.heading)).toBeLessThan(.03)
+  for(let i=0;i<20;i++)updateCar(car,forward,.1,w,CAR_CONFIG,undefined,()=> 'offroad')
+  expect(car.speed*3.6).toBeCloseTo(36)
+})
+test('full-speed motion still respects continuous obstacle collisions',()=>{
+  const w=world(()=>0),car=createBicycle({x:0,z:0},w.surface)
+  w.collisionSource={query:()=>[{type:'circle',id:'wall-fixture',center:{x:0,z:-8},radius:.5}]}
+  car.driveSpeed=CAR_CONFIG.maxSpeed
+  let hit=false
+  for(let i=0;i<30;i++){
+    updateCar(car,forward,.1,w,CAR_CONFIG,undefined,()=> 'road')
+    if(car.collision==='wall-fixture')hit=true
+    expect(car.z).toBeGreaterThanOrEqual(-8+CAR_CONFIG.radius+.5-.01)
+  }
+  expect(hit).toBe(true)
 })
