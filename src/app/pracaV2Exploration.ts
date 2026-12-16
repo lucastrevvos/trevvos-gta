@@ -82,7 +82,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   const fleet=createTransportFleet(mobility,player,mobilityWorld)
   const bikeVisual=createBicycleVisual(),scooterVisual=createScooterVisual()
   const carVisual=fleet.vehicles.car?createCarVisual():undefined
-  if(carVisual&&fleet.vehicles.car){carVisual.update(fleet.vehicles.car.bicycle);scene.add(carVisual.model)}
+  if(carVisual&&fleet.vehicles.car){carVisual.update(fleet.vehicles.car.bicycle,ground);scene.add(carVisual.model)}
   scooterVisual.update(fleet.vehicles.scooter.bicycle,false);scene.add(scooterVisual.model)
   bikeVisual.update(mobility.bicycle,false);scene.add(bikeVisual.model)
   const canvas=renderer.domElement,abort=new AbortController()
@@ -106,7 +106,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
     const mode=fleet.mode()
     bikeVisual.update(mobility.bicycle,mode==='bicycle')
     scooterVisual.update(fleet.vehicles.scooter.bicycle,mode==='scooter')
-    if(carVisual&&fleet.vehicles.car)carVisual.update(fleet.vehicles.car.bicycle)
+    if(carVisual&&fleet.vehicles.car)carVisual.update(fleet.vehicles.car.bicycle,ground)
     if(visual)visual.model.visible=mode!=='car'
     const vehicle=mode==='foot'||mode==='car'?null:fleet.vehicles[mode].bicycle
     visual?.update(vehicle?{...player,cycling:{standing:mode==='scooter',phase:vehicle.pedalPhase,steer:vehicle.steer,lean:vehicle.lean,pitch:vehicle.pitch}}:player,delta)
@@ -135,7 +135,9 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
       // the loop; never replay an unbounded backlog or teleport the player.
       delta=Math.min(delta,.2)
       const before=performance.now()
+      const beforeMode=fleet.mode()
       fleet.update(input.read(),orbit.yaw,delta)
+      if(beforeMode==='car'&&fleet.mode()!=='car'){orbit.distance=5.5;orbit.pitch=.32}
       physicsMs=performance.now()-before
       updateVisual(delta)
       follow(player,orbit,delta)
