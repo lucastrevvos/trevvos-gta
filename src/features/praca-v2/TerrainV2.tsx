@@ -21,6 +21,7 @@ import type { ExplorerController, ExplorerSnapshot, ExplorerStatus, MountExplore
 import { EXPLORATION_QUALITY, prepareFoliageDetail, type ExplorationQuality } from './explorationQuality'
 import { ExplorerMap } from './ExplorerMap'
 import {createFigueiraSupportStudy} from './figueiraSupportStudy'
+import {applyPlazaLighting,lightingNames,lightingLabels,type LightingPreset} from './plazaLighting'
 import {createLandscapePreview} from './landscapePreview'
 import {LandscapeReviewPanel} from './LandscapeReviewPanel'
 import type {InventoryObject} from './editorModel'
@@ -29,7 +30,7 @@ import './survey.css'
 
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!
 const inspect=survey.records.filter(r=>['equipment','monument','tree','garden'].includes(r.category)||mappedBuildings().some(b=>b.id===r.id))
-type Controls={paving:(style:PavingStyle)=>void;figueira:(detail:boolean,support:boolean)=>void;landscape:(objects:InventoryObject[])=>void;reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;architecture:(visible:boolean)=>void;roads:(visible:boolean)=>void;sidewalks:(visible:boolean)=>void;furniture:(visible:boolean)=>void;facades:(visible:boolean)=>void;focus:(id:string)=>void;playing:(enabled:boolean)=>void;focusPlayer:()=>void;interact:(kind?:'bicycle'|'scooter')=>void;pedestrians:(enabled:boolean,density:number)=>void;quality:(value:ExplorationQuality)=>void;locate:(x:number,z:number)=>void}
+type Controls={lighting:(preset:LightingPreset)=>void;paving:(style:PavingStyle)=>void;figueira:(detail:boolean,support:boolean)=>void;landscape:(objects:InventoryObject[])=>void;reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;architecture:(visible:boolean)=>void;roads:(visible:boolean)=>void;sidewalks:(visible:boolean)=>void;furniture:(visible:boolean)=>void;facades:(visible:boolean)=>void;focus:(id:string)=>void;playing:(enabled:boolean)=>void;focusPlayer:()=>void;interact:(kind?:'bicycle'|'scooter')=>void;pedestrians:(enabled:boolean,density:number)=>void;quality:(value:ExplorationQuality)=>void;locate:(x:number,z:number)=>void}
 type Point={x:number;z:number;h:number}
 const initialQuality=():ExplorationQuality=>new URLSearchParams(window.location.search).get('quality')==='low'?'low':'balanced'
 export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?:MountExplorer}){
@@ -38,6 +39,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
   const [point,setPoint]=useState<Point|null>(null)
   const [overlay,setOverlay]=useState(!art)
   const [vegetation,setVegetation]=useState(true)
+  const [lighting,setLighting]=useState<LightingPreset>('day')
   const [pavingStyle,setPavingStyle]=useState<PavingStyle>('detailed')
   const [figueiraDetail,setFigueiraDetail]=useState(true)
   const [figueiraSupport,setFigueiraSupport]=useState(false)
@@ -86,7 +88,8 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     const ground=new Mesh(art?buildArtTerrain():buildTerrain(),new MeshStandardMaterial({vertexColors:true,roughness:1}))
     if(art){ground.material.vertexColors=false;ground.material.color.set('#a69f87');ground.receiveShadow=true}
     scene.add(ground)
-    if(art)scene.add(new HemisphereLight('#d5e8fb','#9a8466',2.0))
+    const hemisphere=art?new HemisphereLight('#d5e8fb','#9a8466',2.0):null
+    if(hemisphere)scene.add(hemisphere)
     else scene.add(new AmbientLight('#ffffff',1.1))
     const sun=new DirectionalLight('#fff0d0',art?3.0:2.0)
     sun.position.set(-90,140,-60)
@@ -116,6 +119,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       sun.shadow.mapSize.set(mountExplorer?1024:2048,mountExplorer?1024:2048)
       const sc=sun.shadow.camera;sc.left=-35;sc.right=35;sc.top=35;sc.bottom=-35;sc.near=10;sc.far=270;sc.updateProjectionMatrix()
       sun.shadow.normalBias=.035;sun.shadow.bias=-.00015
+      if(hemisphere)applyPlazaLighting(scene,sun,hemisphere,gl,'day')
     }
     const outlines=new Group()
     const line=(paths:number[][][],color:string,offset:number)=>{
@@ -240,7 +244,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       explorer.setPlaying(enabled)
       if(!enabled){const p=explorer.position();orbit.target.set(p.x,p.y+1.15,p.z);orbit.update();render()}
     }
-    controls.current={paving(style){if(!mountExplorer){artwork?.setPavingStyle(style);render()}},figueira:setFigueira,landscape:setLandscape,reset,playing:setPlay,focusPlayer(){explorer?.focus()},interact(kind){explorer?.interact?.(kind)},pedestrians(enabled,density){explorer?.configurePedestrians?.(enabled,density)},quality(value){manualQuality=true;slowReports=0;applyQuality(value)},overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){showArchitecture=visible;updateArchitecture();if(cathedralSteps)cathedralSteps.visible=visible;render()},facades(visible){showFacades=visible;updateArchitecture();render()},roads(visible){if(artwork)artwork.roads.visible=visible;render()},sidewalks(visible){if(artwork)artwork.sidewalks.visible=visible;render()},furniture(visible){if(furnitureGroup)furnitureGroup.visible=visible;render()},focus,locate}
+    controls.current={lighting(preset){if(hemisphere){applyPlazaLighting(scene,sun,hemisphere,gl,preset);render()}},paving(style){if(!mountExplorer){artwork?.setPavingStyle(style);render()}},figueira:setFigueira,landscape:setLandscape,reset,playing:setPlay,focusPlayer(){explorer?.focus()},interact(kind){explorer?.interact?.(kind)},pedestrians(enabled,density){explorer?.configurePedestrians?.(enabled,density)},quality(value){manualQuality=true;slowReports=0;applyQuality(value)},overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){showArchitecture=visible;updateArchitecture();if(cathedralSteps)cathedralSteps.visible=visible;render()},facades(visible){showFacades=visible;updateArchitecture();render()},roads(visible){if(artwork)artwork.roads.visible=visible;render()},sidewalks(visible){if(artwork)artwork.sidewalks.visible=visible;render()},furniture(visible){if(furnitureGroup)furnitureGroup.visible=visible;render()},focus,locate}
     if(mountExplorer){
       const settings=EXPLORATION_QUALITY[currentQuality]
       gl.setPixelRatio(Math.min(window.devicePixelRatio||1,settings.pixelRatio))
@@ -325,7 +329,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     }
   },[art,mountExplorer])
   return <section className={mountExplorer?"v2-survey v2-play":"v2-survey"} aria-label="Praça XV V2 terreno">
-    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'18.7':'02'}</p><h1>{mountExplorer?'Summer Floripa · exploração a pé':art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Catedral, Palácio e arquitetura do entorno · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href="/praca-xv-v2/editor">Editor geográfico</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a>{art&&<> · <a href={mountExplorer?'/praca-xv-v2/preview':'/praca-xv-v2/explore'}>{mountExplorer?'Voltar à inspeção':'Explorar com personagem'}</a></>}</div></header>
+    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'18.8':'02'}</p><h1>{mountExplorer?'Summer Floripa · exploração a pé':art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Catedral, Palácio e arquitetura do entorno · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href="/praca-xv-v2/editor">Editor geográfico</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a>{art&&<> · <a href={mountExplorer?'/praca-xv-v2/preview':'/praca-xv-v2/explore'}>{mountExplorer?'Voltar à inspeção':'Explorar com personagem'}</a></>}</div></header>
     {mountExplorer&&<details className="v2-play-notes"><summary>Sobre a reconstrução e limitações</summary><p>Geografia OSM, terreno aproximado e arte estilizada. Catedral e Palácio: ajuste local estimado de relevo; escada central da Catedral; interiores fechados. Mobiliário, canteiros internos e edifícios parciais ainda incompletos. Colisores estimados. Consulte a <a href="/praca-xv-v2/preview">inspeção gráfica</a> e a <a href="/praca-xv-v2">planta espacial</a> para detalhes.</p></details>}
     {!mountExplorer&&<div className="v2-notice">{art?<><strong>Primeira cena artística, não praça completa.</strong> Figueira em posição OSM; altura e DAP publicados, copa estimada. Caminhos com largura estimada e pedra autoral, sem reproduzir os mosaicos de Hassis. 13 árvores adicionais em pontos OSM (3 dentro, 10 no entorno), com porte e espécie não verificados. Os cinco jardins cadastrados ficam no entorno. Canteiros internos sem levantamento permanecem neutros. Seis monumentos em posições OSM; formas, alturas e orientações estilizadas, sem retratos certificados. Banca, floricultura e posto representados pelos footprints OSM, com exteriores aproximados e situação atual não vistoriada. Arquitetura: {mappedBuildings().length} edifícios dentro da grade, incluindo Catedral e Palácio; fachadas autorais estilizadas e alturas OSM ou estimadas. Prédios cortados pelo recorte permanecem sem modelo. Catedral e Palácio: correções artísticas locais de cotas; escada central da Catedral estimada; DEM técnico preservado.</>:<><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</>}</div>}
     {art&&!mountExplorer&&<LandscapeReviewPanel onChange={objects=>controls.current?.landscape(objects)}/>}
@@ -356,6 +360,8 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
         <p>Colisores aproximados de troncos, raízes e pedestais; contornos de edifícios e equipamentos OSM (inclusive os parciais não renderizados). Não é inventário físico completo. <a href="/models/human/LICENSE.txt">Licença do personagem</a>.</p>
       </section>}
       <p className="v2-map-foot">Arraste para girar, botão direito para deslocar, roda para aproximar. Clique no solo para consultar cota. Contornos: verde escuro = praça, cinza = caminhos, ocre = âncoras/footprints cadastrados. {art?'Referências cartográficas disponíveis no seletor.':'Grade de referência: 20 × 20 m.'}</p>
+      {art&&<label>Iluminação da praça <select aria-label="Iluminação da praça" value={lighting} onChange={e=>{const value=e.target.value as LightingPreset;setLighting(value);controls.current?.lighting(value)}}>{lightingNames.map(name=><option key={name} value={name}>{lightingLabels[name]}</option>)}</select></label>}
+      {art&&!mountExplorer&&<p>Horários solares de verão aproximados, com cores artísticas. Não correspondem ao clima atual.</p>}
       {art&&!mountExplorer&&<><label>Material do pavimento<select value={pavingStyle} onChange={e=>{const style=e.target.value as PavingStyle;setPavingStyle(style);controls.current?.paving(style)}}><option value="detailed">Petit pavé detalhado</option><option value="baseline">Comparar V2.18.6</option><option value="study">Estudo geométrico autoral (não Hassis)</option></select></label><p>Os caminhos OSM são preservados. O estudo geométrico é uma amostra de material, não a disposição real dos mosaicos de Hassis.</p></>}
       {art&&!mountExplorer&&<><label className="v2-inline"><input type="checkbox" checked={figueiraDetail} onChange={e=>{setFigueiraDetail(e.target.checked);controls.current?.figueira(e.target.checked,figueiraSupport)}}/> Figueira detalhada (comparar V2.18.5)</label><label className="v2-inline"><input type="checkbox" checked={figueiraSupport} onChange={e=>{setFigueiraSupport(e.target.checked);controls.current?.figueira(figueiraDetail,e.target.checked)}}/> Estudo ilustrativo de escoras (não medido)</label><p>Escoras experimentais, não representam o sistema real atual. Desligadas na exploração.</p></>}
       {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={vegetation} onChange={e=>{setVegetation(e.target.checked);controls.current?.vegetation(e.target.checked)}}/> Mostrar vegetação cadastrada (comparar V2.03)</label>}
