@@ -11,6 +11,7 @@ import { createGameLoop } from '../features/graphics-lab/gameLoop'
 import { disposeCharacter } from '../shared/avatarAsset'
 import { dem } from '../features/praca-v2/terrainModel'
 import { urbanWalkAltitude } from '../features/praca-v2/sidewalks'
+import { signalPlacements,SIGNAL_RADIUS } from '../features/praca-v2/streetFurniture'
 import survey from '../features/praca-v2/survey.json'
 import type { MountExplorer } from '../features/praca-v2/explorationContract'
 
@@ -39,6 +40,7 @@ export function explorationColliders():Collider[]{
       c.bounds=colliderBounds(c);colliders.push(c)
     }
   }
+  for(const p of signalPlacements())colliders.push({id:p.id,type:'circle',center:{x:p.x,z:p.z},radius:SIGNAL_RADIUS})
   return colliders
 }
 

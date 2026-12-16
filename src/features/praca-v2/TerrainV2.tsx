@@ -11,6 +11,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { altitude, buildTerrain, dem, drapedSegments } from './terrainModel'
 import { artAltitude, buildArtTerrain, createCathedralSteps } from './cathedralGrade'
 import { urbanWalkAltitude } from './sidewalks'
+import { createStreetFurniture,mappedSignalAnchors,signalPlacements } from './streetFurniture'
 import survey from './survey.json'
 import { createFirstArt, FIGUEIRA } from './firstArt'
 import { createMonuments } from './monuments'
@@ -23,7 +24,7 @@ import './survey.css'
 
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!
 const inspect=survey.records.filter(r=>['equipment','monument','tree','garden'].includes(r.category)||['way/131337293','way/150819853'].includes(r.id))
-type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;architecture:(visible:boolean)=>void;roads:(visible:boolean)=>void;sidewalks:(visible:boolean)=>void;focus:(id:string)=>void;playing:(enabled:boolean)=>void;focusPlayer:()=>void;quality:(value:ExplorationQuality)=>void;locate:(x:number,z:number)=>void}
+type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;architecture:(visible:boolean)=>void;roads:(visible:boolean)=>void;sidewalks:(visible:boolean)=>void;furniture:(visible:boolean)=>void;focus:(id:string)=>void;playing:(enabled:boolean)=>void;focusPlayer:()=>void;quality:(value:ExplorationQuality)=>void;locate:(x:number,z:number)=>void}
 type Point={x:number;z:number;h:number}
 const initialQuality=():ExplorationQuality=>new URLSearchParams(window.location.search).get('quality')==='low'?'low':'balanced'
 export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?:MountExplorer}){
@@ -37,6 +38,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
   const [architecture,setArchitecture]=useState(true)
   const [roads,setRoads]=useState(true)
   const [sidewalks,setSidewalks]=useState(true)
+  const [furniture,setFurniture]=useState(true)
   const [selected,setSelected]=useState('')
   const [playing,setPlaying]=useState(true)
   const [explorerStatus,setExplorerStatus]=useState<ExplorerStatus>('loading')
@@ -85,6 +87,8 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     if(equipmentGroup)scene.add(equipmentGroup)
     const architectureGroup=art?createArchitecture():null
     if(architectureGroup)scene.add(architectureGroup)
+    const furnitureGroup=art?createStreetFurniture():null
+    if(furnitureGroup)scene.add(furnitureGroup)
     const cathedralSteps=art?createCathedralSteps():null
     if(cathedralSteps)scene.add(cathedralSteps)
     if(artwork){
@@ -186,7 +190,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       explorer.setPlaying(enabled)
       if(!enabled){const p=explorer.position();orbit.target.set(p.x,p.y+1.15,p.z);orbit.update();render()}
     }
-    controls.current={reset,playing:setPlay,focusPlayer(){explorer?.focus()},quality(value){manualQuality=true;slowReports=0;applyQuality(value)},overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){if(architectureGroup)architectureGroup.visible=visible;if(cathedralSteps)cathedralSteps.visible=visible;render()},roads(visible){if(artwork)artwork.roads.visible=visible;render()},sidewalks(visible){if(artwork)artwork.sidewalks.visible=visible;render()},focus,locate}
+    controls.current={reset,playing:setPlay,focusPlayer(){explorer?.focus()},quality(value){manualQuality=true;slowReports=0;applyQuality(value)},overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){if(architectureGroup)architectureGroup.visible=visible;if(cathedralSteps)cathedralSteps.visible=visible;render()},roads(visible){if(artwork)artwork.roads.visible=visible;render()},sidewalks(visible){if(artwork)artwork.sidewalks.visible=visible;render()},furniture(visible){if(furnitureGroup)furnitureGroup.visible=visible;render()},focus,locate}
     if(mountExplorer){
       const settings=EXPLORATION_QUALITY[currentQuality]
       gl.setPixelRatio(Math.min(window.devicePixelRatio||1,settings.pixelRatio))
@@ -224,7 +228,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     resize()
     if(mountExplorer){
       const obstacles:Object3D[]=[]
-      for(const root of [architectureGroup,equipmentGroup,monumentGroup])root?.traverse(o=>{if(o instanceof Mesh)obstacles.push(o)})
+      for(const root of [architectureGroup,equipmentGroup,monumentGroup,furnitureGroup])root?.traverse(o=>{if(o instanceof Mesh)obstacles.push(o)})
       artwork?.group.getObjectByName(FIGUEIRA.id)?.traverse(o=>{if(o instanceof Mesh&&!(o instanceof InstancedMesh))obstacles.push(o)})
       for(const tree of artwork?.vegetation.children??[])if(tree instanceof Group)tree.traverse(o=>{if(o instanceof Mesh&&!(o instanceof InstancedMesh))obstacles.push(o)})
       try{
@@ -270,7 +274,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     }
   },[art,mountExplorer])
   return <section className={mountExplorer?"v2-survey v2-play":"v2-survey"} aria-label="Praça XV V2 terreno">
-    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'13':'02'}</p><h1>{mountExplorer?'Summer Floripa · exploração a pé':art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Catedral, Palácio e arquitetura do entorno · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a>{art&&<> · <a href={mountExplorer?'/praca-xv-v2/preview':'/praca-xv-v2/explore'}>{mountExplorer?'Voltar à inspeção':'Explorar com personagem'}</a></>}</div></header>
+    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'14':'02'}</p><h1>{mountExplorer?'Summer Floripa · exploração a pé':art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Catedral, Palácio e arquitetura do entorno · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a>{art&&<> · <a href={mountExplorer?'/praca-xv-v2/preview':'/praca-xv-v2/explore'}>{mountExplorer?'Voltar à inspeção':'Explorar com personagem'}</a></>}</div></header>
     {mountExplorer&&<details className="v2-play-notes"><summary>Sobre a reconstrução e limitações</summary><p>Geografia OSM, terreno aproximado e arte estilizada. Catedral e Palácio: ajuste local estimado de relevo; escada central da Catedral; interiores fechados. Mobiliário, canteiros internos e edifícios parciais ainda incompletos. Colisores estimados. Consulte a <a href="/praca-xv-v2/preview">inspeção gráfica</a> e a <a href="/praca-xv-v2">planta espacial</a> para detalhes.</p></details>}
     {!mountExplorer&&<div className="v2-notice">{art?<><strong>Primeira cena artística, não praça completa.</strong> Figueira em posição OSM; altura e DAP publicados, copa estimada. Caminhos com largura estimada e pedra autoral, sem reproduzir os mosaicos de Hassis. 13 árvores adicionais em pontos OSM (3 dentro, 10 no entorno), com porte e espécie não verificados. Os cinco jardins cadastrados ficam no entorno. Canteiros internos sem levantamento permanecem neutros. Seis monumentos em posições OSM; formas, alturas e orientações estilizadas, sem retratos certificados. Banca, floricultura e posto representados pelos footprints OSM, com exteriores aproximados e situação atual não vistoriada. Arquitetura: {mappedBuildings().length} edifícios dentro da grade, incluindo Catedral e Palácio; fachadas autorais estilizadas e alturas OSM ou estimadas. Prédios cortados pelo recorte permanecem sem modelo. Catedral e Palácio: correções artísticas locais de cotas; escada central da Catedral estimada; DEM técnico preservado.</>:<><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</>}</div>}
     {!mountExplorer&&<div className="v2-metrics">
@@ -297,6 +301,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={vegetation} onChange={e=>{setVegetation(e.target.checked);controls.current?.vegetation(e.target.checked)}}/> Mostrar vegetação cadastrada (comparar V2.03)</label>}
       {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={monuments} onChange={e=>{setMonuments(e.target.checked);controls.current?.monuments(e.target.checked)}}/> Mostrar monumentos (comparar V2.04)</label>}
       {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={equipment} onChange={e=>{setEquipment(e.target.checked);controls.current?.equipment(e.target.checked)}}/> Mostrar equipamentos (comparar V2.05)</label>}
+      {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={furniture} onChange={e=>{setFurniture(e.target.checked);controls.current?.furniture(e.target.checked)}}/> Mostrar semáforos estimados ({signalPlacements().length}/{mappedSignalAnchors().length})</label>}
       {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={sidewalks} onChange={e=>{setSidewalks(e.target.checked);controls.current?.sidewalks(e.target.checked)}}/> Mostrar calçadas estimadas</label>}
       {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={roads} onChange={e=>{setRoads(e.target.checked);controls.current?.roads(e.target.checked)}}/> Mostrar ruas cadastradas</label>}
       {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={architecture} onChange={e=>{setArchitecture(e.target.checked);controls.current?.architecture(e.target.checked)}}/> Mostrar arquitetura (comparar V2.06)</label>}
@@ -318,6 +323,6 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       <h3>Limites</h3><p>DEM original preservado. Na arte, há ajustes locais estimados junto à Catedral e ao Palácio; as cotas consultadas continuam sendo do DEM original. Sem extrapolação fora da grade.</p>
       <p>Este visual de inspeção não é a direção artística final do jogo.</p></div>
     </aside></div>
-    <section className="v2-gaps"><h2>Fontes</h2><p>Elevação: Mapzen / Tilezen, USGS e NOAA; <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. <a href={dem.source}>Tile de origem</a>. <a href="/data/graphics-lab/LICENSE.txt">Atribuição e limitações</a>.</p><p>Traçados: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>. Geometrias e âncoras não foram deslocadas.</p><p>{mountExplorer?'V2.13 adiciona calçadas e guias estimadas junto às vias cadastradas, com rebaixamentos em travessias mapeadas. Homologação humana pendente.':art?'V2.13 adiciona calçadas e guias estimadas e rebaixamentos em travessias OSM. Larguras estimadas onde ausentes. V2.03 aceita com ressalvas pelo PO. Canteiros internos, mobiliário e edifícios parciais pendentes.':'Etapa 02 provisória; o PO autorizou avançar com os dados disponíveis.'}</p></section>
+    <section className="v2-gaps"><h2>Fontes</h2><p>Elevação: Mapzen / Tilezen, USGS e NOAA; <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. <a href={dem.source}>Tile de origem</a>. <a href="/data/graphics-lab/LICENSE.txt">Atribuição e limitações</a>.</p><p>Traçados: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>. Geometrias e âncoras não foram deslocadas.</p><p>{mountExplorer?'V2.14 inclui semáforos estáticos em suportes laterais estimados; bancos, lixeiras e iluminação sem coordenadas permanecem pendentes. Homologação humana pendente.':art?'V2.14 inclui semáforos estáticos em suportes laterais estimados, com origem OSM. Larguras estimadas onde ausentes. V2.03 aceita com ressalvas pelo PO. Canteiros internos, mobiliário e edifícios parciais pendentes.':'Etapa 02 provisória; o PO autorizou avançar com os dados disponíveis.'}</p></section>
   </section>
 }
