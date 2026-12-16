@@ -101,7 +101,11 @@ export function createBridgeVisual(){
     const mesh=new InstancedMesh(geometry,new MeshStandardMaterial({color:colors[kind],roughness:.78,metalness:kind==='steel'?.55:0}),selected.length)
     selected.forEach((b,i)=>{
       const dir=b.b.clone().sub(b.a),len=dir.length(),center=b.a.clone().add(b.b).multiplyScalar(.5)
-      q.setFromUnitVectors(up,dir.normalize());m.compose(center,q,new Vector3(b.w,len+.015,b.d));mesh.setMatrixAt(i,m)
+      dir.normalize()
+      const side=new Vector3(-dir.z,0,dir.x)
+      if(side.lengthSq()<1e-8)q.setFromUnitVectors(up,dir)
+      else {side.normalize();q.setFromRotationMatrix(new Matrix4().makeBasis(side,dir,side.clone().cross(dir)))}
+      m.compose(center,q,new Vector3(b.w,len+.08,b.d));mesh.setMatrixAt(i,m)
     })
     mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.receiveShadow=true;group.add(mesh)
   }
