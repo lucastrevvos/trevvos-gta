@@ -80,5 +80,8 @@ export function buildV2PedestrianGraph(support:PedestrianSupport):PedestrianGrap
     const nodes=graph.nodes.filter(n=>n.links.length&&distance(n,anchor)<35).sort((a,b)=>distance(a,anchor)-distance(b,anchor)).slice(0,12)
     if(nodes.length)graph.destinations!.push({id,label,nodes:nodes.map(n=>n.id)})
   }
+  const routes=new Map<string,PedestrianNode[]>()
+  for(const n of graph.nodes)if(n.links.length){const list=routes.get(n.source)??[];list.push(n);routes.set(n.source,list)}
+  for(const [id,nodes] of routes)if(nodes.length>2)graph.destinations!.push({id,label:'Percorrer '+nodes[0].label,nodes:nodes.map(n=>n.id)})
   return graph
 }
