@@ -17,13 +17,15 @@ Os modelos são originais, orientados por fotografias reais; não são levantame
 arquitetônico. Veja [fontes e decisões](docs/graphics-lab/refinement-25.md) e
 [comparações, medições e homologação](docs/playtests/issue-25.md).
 
-## Summer Floripa — expansão V2.24.1
+## Summer Floripa — expansão regional
 
 A nova rota `/summer-floripa` reutiliza o catálogo costeiro de 22 células
 com o carro arcade da V2, caminhada e bicicleta. Use `?start=car` para iniciar
 uma nova sessão no automóvel, quando houver posição inicial válida. A Praça XV
 detalhada permanece em `/praca-xv-v2/explore`; a fusão visual e de gameplay
 contínua é uma etapa posterior. [Escopo e testes](docs/praca-v2/34-city-expansion.md).
+
+Para preparar o catálogo experimental de 30 células rumo à cabeceira insular da Ponte Hercílio Luz, execute `npm run city:prepare` e `npm run city:check`, depois `npm run dev`. Abra `/summer-floripa?district=west&start=car`. [Expansão oeste e limites](docs/praca-v2/36-city-west.md).
 
 ## Graphics Lab
 
