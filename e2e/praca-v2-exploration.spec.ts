@@ -15,6 +15,8 @@ test('walk and run the V2 scene with real keyboard input and switch camera witho
   await expect(minimap).toBeVisible()
   const marker=page.getByTestId('minimap-player')
   await expect(marker).toHaveCount(1)
+  await expect(page.getByTestId('minimap-car')).toBeVisible()
+  await expect(page.getByRole('button',{name:'Entrar no carro'})).toBeDisabled()
   const originalMarker=await marker.getAttribute('transform')
   await page.getByLabel('Ponto de interesse',{exact:true}).selectOption('way/131337293')
   await expect(page.getByText('em linha reta até a referência.',{exact:false})).toBeVisible()

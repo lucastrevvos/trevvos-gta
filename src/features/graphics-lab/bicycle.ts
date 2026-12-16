@@ -68,7 +68,8 @@ export function updateBicycle(
   input: PlayerInput,
   dt: number,
   w: MobilityWorld,
-  c = BICYCLE_CONFIG
+  c = BICYCLE_CONFIG,
+  canDrive?: (point:Point)=>boolean
 ) {
   b.physicsSteps = 0
   if (!Number.isFinite(w.surface(b.x, b.z))) {
@@ -131,6 +132,9 @@ export function updateBicycle(
       c.radius
     )
     let next = result.point
+    if(canDrive&&!canDrive(next)){
+      next={x:b.x,z:b.z};b.driveSpeed=0;b.collision='road/restricted'
+    }
     const front = (p: Point, side: number) =>
       w.surface(
         p.x + Math.sin(b.heading) * c.wheelbase * 0.5 * side,

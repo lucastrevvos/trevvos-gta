@@ -17,6 +17,8 @@ import { createMobility } from '../features/graphics-lab/mobility'
 import { createBicycleVisual } from '../features/graphics-lab/bicycleVisual'
 import { BICYCLE_CONFIG } from '../features/graphics-lab/bicycle'
 import {createTransportFleet,type VehicleKind} from '../features/praca-v2/transportFleet'
+import {CAR_CONFIG} from '../features/praca-v2/carRoad'
+import {createCarVisual} from '../features/praca-v2/carVisual'
 import {createScooterVisual} from '../features/praca-v2/scooterVisual'
 import {createV2PedestrianSession} from '../features/praca-v2/pedestrianSimulation'
 import {SCOOTER_CONFIG} from '../features/praca-v2/transportFleet'
@@ -79,6 +81,8 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   const {mobility,mobilityWorld}=createV2Mobility(world)
   const fleet=createTransportFleet(mobility,player,mobilityWorld)
   const bikeVisual=createBicycleVisual(),scooterVisual=createScooterVisual()
+  const carVisual=fleet.vehicles.car?createCarVisual():undefined
+  if(carVisual&&fleet.vehicles.car){carVisual.update(fleet.vehicles.car.bicycle);scene.add(carVisual.model)}
   scooterVisual.update(fleet.vehicles.scooter.bicycle,false);scene.add(scooterVisual.model)
   bikeVisual.update(mobility.bicycle,false);scene.add(bikeVisual.model)
   const canvas=renderer.domElement,abort=new AbortController()
@@ -102,10 +106,12 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
     const mode=fleet.mode()
     bikeVisual.update(mobility.bicycle,mode==='bicycle')
     scooterVisual.update(fleet.vehicles.scooter.bicycle,mode==='scooter')
-    const vehicle=mode==='foot'?null:fleet.vehicles[mode].bicycle
+    if(carVisual&&fleet.vehicles.car)carVisual.update(fleet.vehicles.car.bicycle)
+    if(visual)visual.model.visible=mode!=='car'
+    const vehicle=mode==='foot'||mode==='car'?null:fleet.vehicles[mode].bicycle
     visual?.update(vehicle?{...player,cycling:{standing:mode==='scooter',phase:vehicle.pedalPhase,steer:vehicle.steer,lean:vehicle.lean,pitch:vehicle.pitch}}:player,delta)
   }
-  const interact=(kind?:VehicleKind)=>{if(!disposed&&!failed&&playing&&visual){fleet.interact(kind);updateVisual(0);publish();render()}}
+  const interact=(kind?:VehicleKind)=>{if(!disposed&&!failed&&playing&&visual){const before=fleet.mode();fleet.interact(kind);if(before!=='car'&&fleet.mode()==='car'){orbit.distance=9;orbit.pitch=.45;orbit.yaw=-player.heading}else if(before==='car'&&fleet.mode()!=='car'){orbit.distance=5.5;orbit.pitch=.32}updateVisual(0);publish();render()}}
   function stop(){
     loop?.dispose();loop=undefined
     input?.dispose();input=undefined
@@ -134,7 +140,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
       updateVisual(delta)
       follow(player,orbit,delta)
       const mode=fleet.mode()
-      const parkedVehicles=[...(mode!=='bicycle'?[{...fleet.vehicles.bicycle.bicycle,radius:BICYCLE_CONFIG.radius}]:[]),...(mode!=='scooter'?[{...fleet.vehicles.scooter.bicycle,radius:SCOOTER_CONFIG.radius}]:[])]
+      const parkedVehicles=[...(mode!=='bicycle'?[{...fleet.vehicles.bicycle.bicycle,radius:BICYCLE_CONFIG.radius}]:[]),...(mode!=='scooter'?[{...fleet.vehicles.scooter.bicycle,radius:SCOOTER_CONFIG.radius}]:[]),...(mode!=='car'&&fleet.vehicles.car?[{...fleet.vehicles.car.bicycle,radius:CAR_CONFIG.radius}]:[])]
       pedestrians?.update({player,bicycle:fleet.vehicles.bicycle.bicycle,riding:mode!=='foot',parkedVehicles,daylight:1,rain:0,profile:pedestrianProfile},camera,delta)
     },render,m=>publish(m.fps,m.cpuRenderMs),fail)
   }
@@ -192,6 +198,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
       if(visual){visual.dispose();disposeCharacter(visual.model);visual=undefined}
       disposeCharacter(bikeVisual.model)
       disposeCharacter(scooterVisual.model)
+      if(carVisual)disposeCharacter(carVisual.model)
       pedestrians?.dispose();pedestrians=undefined
     }
   }

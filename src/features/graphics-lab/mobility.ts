@@ -26,7 +26,7 @@ export function createMobility(
   }
 }
 export type MobilityState = ReturnType<typeof createMobility>
-export type MobilityProfile={config:typeof BICYCLE_CONFIG;label:string;id:string}
+export type MobilityProfile={config:typeof BICYCLE_CONFIG;label:string;id:string;mountRange?:number;exitDistance?:number;canDrive?:(point:Point)=>boolean}
 const DEFAULT_PROFILE:MobilityProfile={config:BICYCLE_CONFIG,label:'Bicicleta',id:'mobility/bicycle'}
 function free(p: Point, radius: number, w: MobilityWorld) {
   const box = {
@@ -70,8 +70,8 @@ function dismount(m: MobilityState, p: PlayerState, w: MobilityWorld, profile:Mo
   const bike = m.bicycle
   for (const side of [-1, 1]) {
     const point = {
-      x: bike.x + Math.cos(bike.heading) * 1.5 * side,
-      z: bike.z + Math.sin(bike.heading) * 1.5 * side
+      x: bike.x + Math.cos(bike.heading) * (profile.exitDistance??1.5) * side,
+      z: bike.z + Math.sin(bike.heading) * (profile.exitDistance??1.5) * side
     }
     if (free(point, 0.32, w) && pathClear(bike, point, w)) {
       stopPlayer(p)
@@ -106,7 +106,7 @@ export function toggleTransport(
   }
   const b = m.bicycle
   if (
-    Math.hypot(p.x - b.x, p.z - b.z) > 2.4 ||
+    Math.hypot(p.x - b.x, p.z - b.z) > (profile.mountRange??2.4) ||
     !p.grounded ||
     !b.grounded ||
     p.speed > 0.4 ||
@@ -161,7 +161,7 @@ export function updateMobility(
         surface: w.surface,
         slope: w.slope,
         collisionSource: w.bicycleCollisionSource ?? w.collisionSource
-      },profile.config
+      },profile.config,profile.canDrive
     )
     const b = m.bicycle
     Object.assign(p, {
