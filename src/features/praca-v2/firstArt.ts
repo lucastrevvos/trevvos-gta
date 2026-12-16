@@ -6,6 +6,7 @@ import {
 import { clipSegment, dem } from './terrainModel'
 import { artAltitude as altitude, buildArtTerrain as buildTerrain } from './cathedralGrade'
 import survey from './survey.json'
+import { createRoadSurfaces } from './roadSurfaces'
 
 const fig=survey.records.find(r=>r.id==='node/5711754286')!
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!
@@ -358,7 +359,8 @@ export function createMappedVegetation(){
 
 export function createFirstArt(){
   const group=new Group(),paving=createPaving()
-  const vegetation=createMappedVegetation()
-  group.add(paving.mesh,createFigueira(),vegetation.group)
-  return {group,vegetation:vegetation.group,textures:[...paving.textures,vegetation.texture] as Texture[]}
+  const vegetation=createMappedVegetation(),roads=createRoadSurfaces()
+  const roadGroup=new Group();roadGroup.name='V2.12 / vias cadastradas';roadGroup.add(...roads.meshes)
+  group.add(paving.mesh,createFigueira(),vegetation.group,roadGroup)
+  return {group,vegetation:vegetation.group,roads:roadGroup,textures:[...paving.textures,vegetation.texture,...roads.textures] as Texture[]}
 }
