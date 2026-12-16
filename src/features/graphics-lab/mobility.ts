@@ -26,7 +26,7 @@ export function createMobility(
   }
 }
 export type MobilityState = ReturnType<typeof createMobility>
-export type MobilityProfile={config:typeof BICYCLE_CONFIG;label:string;id:string;mountRange?:number;exitDistance?:number;canDrive?:(point:Point)=>boolean}
+export type MobilityProfile={config:typeof BICYCLE_CONFIG;label:string;id:string;mountRange?:number;exitDistance?:number;canDrive?:(point:Point)=>boolean;updateVehicle?:typeof updateBicycle}
 const DEFAULT_PROFILE:MobilityProfile={config:BICYCLE_CONFIG,label:'Bicicleta',id:'mobility/bicycle'}
 function free(p: Point, radius: number, w: MobilityWorld) {
   const box = {
@@ -97,7 +97,7 @@ export function toggleTransport(
   profile:MobilityProfile=DEFAULT_PROFILE
 ) {
   if (m.mode === 'bicycle') {
-    if (m.bicycle.speed > 0.2 || !m.bicycle.grounded) {
+    if (Math.abs(m.bicycle.driveSpeed) > 0.2 || m.bicycle.speed > 0.2 || !m.bicycle.grounded) {
       m.dismountRequested = true
       m.message = 'Freando para desmontar…'
       return true
@@ -152,7 +152,8 @@ export function updateMobility(
   }
   if (m.mode === 'bicycle') {
     const previousDistance = m.bicycle.distance
-    updateBicycle(
+    const drive=profile.updateVehicle??updateBicycle
+    drive(
       m.bicycle,
       m.dismountRequested ? { forward: -1, right: 0, run: false } : input,
       dt,
