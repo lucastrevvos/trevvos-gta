@@ -4,6 +4,7 @@ import {dem} from './terrainModel'
 import {mappedPavingSegments} from './firstArt'
 import {validObject,type InventoryObject,type XY} from './editorModel'
 import {reviewTree,createTreePreview} from './treePreview'
+import {reviewFurniture,createFurniturePreview} from './furniturePreview'
 import survey from './survey.json'
 
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!.paths[0].slice(0,-1) as XY[]
@@ -40,6 +41,7 @@ function segmentDistance(a:XY,b:XY,c:XY,d:XY){
 export type LandscapeReview={eligible:boolean;errors:string[];warnings:string[]}
 export function reviewLandscape(o:InventoryObject):LandscapeReview{
   if(o.category==='tree'||o.category==='palm')return reviewTree(o)
+  if(['bench','lamp','bin'].includes(o.category))return reviewFurniture(o)
   const errors:string[]=[],warnings:string[]=[]
   const garden=o.category==='garden'
   if(!validObject(o)||(!garden&&o.category!=='fence'))return {eligible:false,errors:['Geometria ou categoria inválida.'],warnings}
@@ -123,7 +125,7 @@ export function createLandscapePreview(objects:InventoryObject[]){
   // Keep review workload bounded. No automatic import into playable scene.
   for(const o of objects.slice(0,40)){
     if(!reviewLandscape(o).eligible)continue
-    const item=o.category==='garden'?new Mesh(gardenGeometry(o),new MeshStandardMaterial({color:'#758b4e',roughness:1,side:DoubleSide})):o.category==='fence'?fenceModel(o):createTreePreview(o)
+    const item=o.category==='garden'?new Mesh(gardenGeometry(o),new MeshStandardMaterial({color:'#758b4e',roughness:1,side:DoubleSide})):o.category==='fence'?fenceModel(o):o.category==='tree'||o.category==='palm'?createTreePreview(o):createFurniturePreview(o)
     item.name=o.id;item.userData={...item.userData,source:o.source,date:o.date,uncertainty:o.uncertainty,previewOnly:true}
     if(item instanceof Mesh)item.receiveShadow=true
     group.add(item)
