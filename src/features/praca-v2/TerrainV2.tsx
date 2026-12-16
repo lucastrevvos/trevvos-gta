@@ -182,6 +182,19 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
         render()
         return
       }
+      const building=architectureGroup?.getObjectByName(r.id)
+      const front=building?.userData.frontEdge
+      if(building&&typeof front==='number'&&front>=0){
+        const ring=r.paths[0].slice(0,-1),a=ring[front],b=ring[(front+1)%ring.length]
+        const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)
+        const sign=Math.sign(ring.reduce((s,p,i)=>{const q=ring[(i+1)%ring.length];return s+p[0]*q[1]-p[1]*q[0]},0))
+        const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,base=building.position.y
+        const distance=Math.max(7,Math.min(14,len*.85)),ex=mx+dz/len*sign*distance,ez=mz-dx/len*sign*distance
+        const eye=sceneAltitude(ex,ez)
+        orbit.target.set(mx,base+2,mz)
+        camera.position.set(ex,Math.max(base+2.5,(eye??h)-dem.originAltitude+1.7),ez)
+        orbit.update();render();return
+      }
       const distance=r.category==='equipment'?14:r.type==='Polygon'?7:r.tags.memorial==='statue'?7:3.6
       orbit.target.set(x,y+(r.type==='Polygon'?2.0:r.tags.memorial==='statue'?2.7:1.4),z)
       const ex=x+distance*.60,ez=z+distance*.80
