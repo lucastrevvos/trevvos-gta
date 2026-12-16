@@ -76,11 +76,19 @@ export function createCityFleet(bicycle:MobilityState,player:PlayerState,world:M
   }
   return {
     car,mode,
+    startInCar(){
+      if(!car||mode()!=='foot'||!car.bicycle.grounded)return false
+      selected='car';car.mode='bicycle';car.message='Carro inicial · E para sair.'
+      const b=car.bicycle
+      Object.assign(player,{x:b.x,y:b.y,z:b.z,heading:b.heading,grounded:true,speed:0,velocityX:0,velocityY:0,velocityZ:0})
+      return true
+    },
     interact(kind?:'bicycle'|'car'){
       if(mode()==='foot'){
         if(kind==='car'&&!car)return false
         selected=kind??(car&&distance(player,car.bicycle)<distance(player,bicycle.bicycle)?'car':'bicycle')
       }
+      if(kind&&mode()!=='foot'&&kind!==selected)return false
       return toggleTransport(active(),player,support(),profiles[selected])
     },
     pause(){pauseMobility(active(),player)},
