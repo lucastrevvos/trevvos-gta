@@ -44,6 +44,12 @@ test('first art renders native WebGL and keeps mapped inspection accessible', as
   await page.getByRole('checkbox',{name:'Mostrar paisagismo proposto'}).uncheck()
   await page.getByRole('checkbox',{name:'Canteiro sintético de teste · Canteiro'}).uncheck()
   await expect(page.getByLabel('Propostas de paisagismo selecionadas')).toHaveText('0')
+  const lighting=page.getByLabel('Iluminação da praça')
+  await expect(lighting).toHaveValue('day')
+  for(const preset of ['baseline','morning','afternoon','day']){
+    await lighting.selectOption(preset)
+    await canvas.screenshot({path:'test-results/v2-first-art/lighting-'+preset+'.png'})
+  }
   const paving=page.getByLabel('Material do pavimento')
   await expect(paving).toHaveValue('detailed')
   await paving.selectOption('baseline')
