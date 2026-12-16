@@ -1,4 +1,5 @@
 import {BoxGeometry,CylinderGeometry,Group,Mesh,MeshStandardMaterial} from 'three'
+import {wheelContacts} from './carPhysics'
 import type {BicycleState} from '../graphics-lab/bicycle'
 
 // Original stylized compact, 3.6 x 1.7 m; no manufacturer identity.
@@ -25,14 +26,19 @@ export function createCarVisual(){
   }
   const wheels:{pivot:Group;roll:Group;front:boolean}[]=[]
   for(const x of [-.74,.74])for(const z of [-1.21,1.21]){
-    const pivot=new Group(),roll=new Group();pivot.position.set(x,.31,z);pivot.add(roll);body.add(pivot)
+    const pivot=new Group(),roll=new Group();pivot.position.set(x,.31,z);pivot.add(roll);model.add(pivot)
     const tire=new Mesh(new CylinderGeometry(.31,.31,.20,18),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=tire.receiveShadow=true;roll.add(tire)
     const rim=new Mesh(new CylinderGeometry(.18,.18,.21,12),trim);rim.rotation.z=Math.PI/2;roll.add(rim)
     wheels.push({pivot,roll,front:z<0})
   }
-  return {model,update(car:BicycleState){
+  return {model,update(car:BicycleState,surface?:(x:number,z:number)=>number){
     model.position.set(car.x,car.y,car.z);model.rotation.y=-car.heading
-    body.rotation.x=car.pitch;body.rotation.z=0
-    for(const w of wheels){w.pivot.rotation.y=w.front?-car.steer:0;w.roll.rotation.x=car.wheelAngle}
+    body.rotation.x=car.pitch;body.rotation.z=car.lean
+    const contacts=surface?wheelContacts(car,car.heading,surface):[]
+    for(const [i,w] of wheels.entries()){
+      const h=contacts[i]
+      w.pivot.position.y=Number.isFinite(h)?Math.max(.31-.22,Math.min(.31+.22,.31+h-car.y+.03)):.31
+      w.pivot.rotation.y=w.front?-car.steer:0;w.roll.rotation.x=car.wheelAngle
+    }
   }}
 }
