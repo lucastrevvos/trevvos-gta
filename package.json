@@ -8,6 +8,10 @@
     "npm": ">=11 <12"
   },
   "scripts": {
+    "city:acquire:mainland": "python scripts/geography/prepare_mainland.py --download",
+    "city:prepare:mainland": "npm run city:prepare && python scripts/geography/prepare_mainland.py && node scripts/geography/prepare-coast.mjs --mainland",
+    "city:projection:mainland": "python scripts/geography/prepare_mainland.py --projection-only",
+    "city:check:mainland": "node scripts/geography/prepare-coast.mjs --mainland --check",
     "city:prepare": "python scripts/geography/prepare_west_dem.py && node scripts/geography/prepare-coast.mjs --west",
     "city:check": "node scripts/geography/prepare-coast.mjs --west --check && node --test scripts/geography/west-catalog.test.mjs",
     "dev": "vite --host 127.0.0.1",
@@ -24,7 +28,7 @@
     "asset:regions:check": "python scripts/geography/prepare_regions.py --check",
     "check": "npm run lint && npm run typecheck && npm test && npm run test:geography && npm run asset:character:check && npm run asset:human:check && npm run asset:regions:check && npm run asset:district:check && npm run asset:coast:check && npm run asset:sound:check && npm run asset:survey:check && npm run asset:terrain-v2:check && npm run build",
     "asset:sound:check": "node scripts/check-sound-assets.mjs",
-    "test:geography": "python -m unittest discover -s scripts/geography -p test_district.py && node --test scripts/geography/coast-topology.test.mjs",
+    "test:geography": "python -m unittest discover -s scripts/geography -p test_district.py && python -m unittest discover -s scripts/geography -p test_mainland.py && node --test scripts/geography/coast-topology.test.mjs",
     "asset:district:check": "python scripts/geography/prepare_district.py --check",
     "asset:coast:check": "node scripts/geography/prepare-coast.mjs --check",
     "asset:survey:check": "node scripts/praca-v2/prepare-survey.mjs --check",
