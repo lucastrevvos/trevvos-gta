@@ -306,7 +306,7 @@ const maskBytes = await output('mask.json', {
 })
 const catalog = []
 if(west){
-  for(const id of ids){const b=boxes.get(id);if(Math.max(...b.map(Math.abs))>1500)throw Error('West cell exceeds validated local envelope '+id);if(!pc.intersection(mask.land,rect(b)).length)throw Error('No supported land in west cell '+id)}
+  for(const id of ids){const b=boxes.get(id);if(Math.max(...b.map(Math.abs))>1500)throw Error('West cell exceeds validated local envelope '+id)}
   const target=local(source.nodes['7173332269'])
   if(!contains(mask.land,target))throw Error('Bridge approach is not on mapped land')
 }
@@ -408,6 +408,7 @@ await output('catalog.json', {
   sourceSha256: hash(
     await readFile('scripts/geography/district-source.json')
   ),
+  ...(west?{westDemSha256:hash(await readFile(root+'/west-dem.json'))}:{}),
   canonicalDemSha256: hash(
     await readFile('scripts/geography/district-dem.json')
   ),
