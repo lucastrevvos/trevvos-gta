@@ -3,22 +3,24 @@ import {
   AmbientLight, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute,
   GridHelper, Group, LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial,
   PerspectiveCamera, Raycaster, Scene, SphereGeometry, Vector2, WebGLRenderer,
+  ACESFilmicToneMapping, PCFSoftShadowMap, Fog, HemisphereLight,
   type Material
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { altitude, buildTerrain, dem, drapedSegments } from './terrainModel'
 import survey from './survey.json'
+import { createFirstArt, FIGUEIRA } from './firstArt'
 import './survey.css'
 
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!
 const inspect=survey.records.filter(r=>['equipment','monument'].includes(r.category)||['node/5711754286','way/131337293','way/150819853'].includes(r.id))
 type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;locate:(x:number,z:number)=>void}
 type Point={x:number;z:number;h:number}
-export function TerrainV2(){
+export function TerrainV2({art=false}:{art?:boolean}){
   const host=useRef<HTMLDivElement>(null),controls=useRef<Controls|null>(null)
   const [error,setError]=useState('')
   const [point,setPoint]=useState<Point|null>(null)
-  const [overlay,setOverlay]=useState(true)
+  const [overlay,setOverlay]=useState(!art)
   const [selected,setSelected]=useState('')
   useEffect(()=>{
     const element=host.current
@@ -33,19 +35,33 @@ export function TerrainV2(){
     }
     const gl=renderer
     const scene=new Scene()
-    scene.background=new Color('#e5e8df')
+    scene.background=new Color(art?'#b5d5e6':'#e5e8df')
+    if(art){scene.fog=new Fog('#c3d7d9',100,340);gl.toneMapping=ACESFilmicToneMapping;gl.toneMappingExposure=1.15;gl.shadowMap.enabled=true;gl.shadowMap.type=PCFSoftShadowMap}
     const camera=new PerspectiveCamera(45,1,0.5,1200)
     const orbit=new OrbitControls(camera,gl.domElement)
     orbit.enableDamping=false
     orbit.minDistance=12
     orbit.maxDistance=480
-    orbit.maxPolarAngle=Math.PI/2-0.04
+    orbit.maxPolarAngle=art?Math.PI/2+.1:Math.PI/2-0.04
     orbit.target.set(0,0,-30)
     const ground=new Mesh(buildTerrain(),new MeshStandardMaterial({vertexColors:true,roughness:1}))
-    scene.add(ground,new AmbientLight('#ffffff',1.1))
-    const sun=new DirectionalLight('#fff0d0',2.0)
+    if(art){ground.material.vertexColors=false;ground.material.color.set('#a69f87');ground.receiveShadow=true}
+    scene.add(ground)
+    if(art)scene.add(new HemisphereLight('#d5e8fb','#9a8466',2.0))
+    else scene.add(new AmbientLight('#ffffff',1.1))
+    const sun=new DirectionalLight('#fff0d0',art?3.0:2.0)
     sun.position.set(-90,140,-60)
     scene.add(sun)
+    const artwork=art?createFirstArt():null
+    if(artwork){
+      scene.add(artwork.group)
+      sun.target.position.set(FIGUEIRA.x,0,FIGUEIRA.z)
+      scene.add(sun.target)
+      sun.castShadow=true
+      sun.shadow.mapSize.set(2048,2048)
+      const sc=sun.shadow.camera;sc.left=-35;sc.right=35;sc.top=35;sc.bottom=-35;sc.near=10;sc.far=270;sc.updateProjectionMatrix()
+      sun.shadow.normalBias=.035;sun.shadow.bias=-.00015
+    }
     const outlines=new Group()
     const line=(paths:number[][][],color:string,offset:number)=>{
       const g=new BufferGeometry().setAttribute('position',new Float32BufferAttribute(drapedSegments(paths,offset),3))
@@ -64,10 +80,11 @@ export function TerrainV2(){
       mark.position.set(x,h-dem.originAltitude+0.85,z)
       outlines.add(mark)
     }
+    outlines.visible=!art
     scene.add(outlines)
     const grid=new GridHelper(20,4,'#42554a','#819086')
     const [gx,gz]=[-95,80],gh=altitude(gx,gz)
-    if(gh!==null){grid.position.set(gx,gh-dem.originAltitude+0.3,gz);scene.add(grid)}
+    if(gh!==null){grid.position.set(gx,gh-dem.originAltitude+0.3,gz);grid.visible=!art;scene.add(grid)}
     const pin=new Mesh(new SphereGeometry(0.85,16,12),new MeshStandardMaterial({color:'#246b9c'}))
     pin.visible=false
     scene.add(pin)
@@ -81,8 +98,13 @@ export function TerrainV2(){
       render()
     }
     const reset=(top:boolean)=>{
-      orbit.target.set(0,0,-28)
-      camera.position.set(top?0.01:155,top?345:155,top?-27.99:180)
+      if(art&&!top){
+        const h=(altitude(FIGUEIRA.x,FIGUEIRA.z)??dem.originAltitude)-dem.originAltitude
+        const x=FIGUEIRA.x+9,z=FIGUEIRA.z+16
+        const eye=(altitude(x,z)??dem.originAltitude)-dem.originAltitude+2.1
+        orbit.target.set(FIGUEIRA.x,h+4.5,FIGUEIRA.z)
+        camera.position.set(x,eye,z)
+      }else{orbit.target.set(0,0,-28);camera.position.set(top?0.01:155,top?345:155,top?-27.99:180)}
       orbit.update()
       render()
     }
@@ -135,14 +157,16 @@ export function TerrainV2(){
       })
       geometries.forEach(g=>g.dispose())
       materials.forEach(m=>m.dispose())
+      artwork?.textures.forEach(t=>t.dispose())
+      sun.shadow.dispose()
       gl.dispose()
       gl.forceContextLoss()
       gl.domElement.remove()
     }
-  },[])
+  },[art])
   return <section className="v2-survey" aria-label="Praça XV V2 terreno">
-    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · 02</p><h1>Terreno da Praça XV</h1><p>Base de elevação · escala 1:1 · inspeção provisória</p></div><a href="/praca-xv-v2">Voltar à planta V2.01</a></header>
-    <div className="v2-notice"><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</div>
+    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'03':'02'}</p><h1>{art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Petit-pavé e Figueira · estudo autoral em escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a></div></header>
+    <div className="v2-notice">{art?<><strong>Primeira cena artística, não praça completa.</strong> Figueira em posição OSM; altura e DAP publicados, copa estimada. Caminhos com largura estimada e pedra autoral, sem reproduzir os mosaicos de Hassis. Áreas sem levantamento permanecem neutras, sem árvores ou canteiros inventados.</>:<><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</>}</div>
     <div className="v2-metrics">
       <div><small>Amostras do recorte</small><strong>{dem.heights.length.toLocaleString('pt-BR')}</strong></div>
       <div><small>Dimensões da malha</small><strong>{dem.bounds[2]-dem.bounds[0]} × {dem.bounds[3]-dem.bounds[1]} m</strong></div>
@@ -153,7 +177,7 @@ export function TerrainV2(){
       <div className="v2-toolbar"><strong>Inspeção 3D</strong><div><button onClick={()=>controls.current?.reset(false)}>Perspectiva</button> <button onClick={()=>controls.current?.reset(true)}>Vista superior</button></div></div>
       <div ref={host} className="v2-terrain-canvas"/>
       {error&&<p role="alert">{error}</p>}
-      <p className="v2-map-foot">Arraste para girar, botão direito para deslocar, roda para aproximar. Clique no solo para consultar cota. Contornos: verde escuro = praça, cinza = caminhos, ocre = âncoras/footprints cadastrados. Grade de referência: 20 × 20 m.</p>
+      <p className="v2-map-foot">Arraste para girar, botão direito para deslocar, roda para aproximar. Clique no solo para consultar cota. Contornos: verde escuro = praça, cinza = caminhos, ocre = âncoras/footprints cadastrados. {art?'Referências cartográficas disponíveis no seletor.':'Grade de referência: 20 × 20 m.'}</p>
       <label className="v2-inline"><input type="checkbox" checked={overlay} onChange={e=>{setOverlay(e.target.checked);controls.current?.overlay(e.target.checked)}}/> Mostrar referências OSM</label>
     </div><aside className="v2-inventory">
       <h2>Conferência de elevação</h2>
@@ -170,6 +194,6 @@ export function TerrainV2(){
       <h3>Limites</h3><p>Não foram alterados valores DEM para acomodar futuras construções. A interpolação segue a triangulação da superfície. Sem extrapolação fora da grade.</p>
       <p>Este visual de inspeção não é a direção artística final do jogo.</p>
     </aside></div>
-    <section className="v2-gaps"><h2>Fontes</h2><p>Elevação: Mapzen / Tilezen, USGS e NOAA; <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. <a href={dem.source}>Tile de origem</a>. <a href="/data/graphics-lab/LICENSE.txt">Atribuição e limitações</a>.</p><p>Traçados: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>. Geometrias e âncoras não foram deslocadas.</p><p>Etapa 02 pendente de avaliação. Não iniciar pavimentação antes de conferir o relevo.</p></section>
+    <section className="v2-gaps"><h2>Fontes</h2><p>Elevação: Mapzen / Tilezen, USGS e NOAA; <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. <a href={dem.source}>Tile de origem</a>. <a href="/data/graphics-lab/LICENSE.txt">Atribuição e limitações</a>.</p><p>Traçados: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>. Geometrias e âncoras não foram deslocadas.</p><p>{art?'Primeira avaliação gráfica pendente. Canteiros, demais árvores e arquitetura ainda não reconstruídos.':'Etapa 02 provisória; o PO autorizou avançar com os dados disponíveis.'}</p></section>
   </section>
 }

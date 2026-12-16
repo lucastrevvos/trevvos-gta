@@ -1,0 +1,252 @@
+import {
+  BufferGeometry, Color, DataTexture, Float32BufferAttribute, Group, InstancedMesh,
+  LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, Object3D,
+  RepeatWrapping, RGBAFormat, SRGBColorSpace, Vector3, DoubleSide, type Texture
+} from 'three'
+import { altitude, buildTerrain, clipSegment, dem } from './terrainModel'
+import survey from './survey.json'
+
+const fig=survey.records.find(r=>r.id==='node/5711754286')!
+const plaza=survey.records.find(r=>r.id===survey.plazaId)!
+export const FIGUEIRA = {id:fig.id,x:fig.anchor[0],z:fig.anchor[1],height:13,diameter:3.1,crownRadius:15}
+export const PAVING_TILE_METERS=2
+export const MASK_SIZE=1024
+function rng(seed:number){
+  return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+}
+function hash(x:number,y:number){
+  let n=Math.imul(x,374761393)+Math.imul(y,668265263)
+  n=Math.imul(n^(n>>>13),1274126177)
+  return ((n^(n>>>16))>>>0)/4294967296
+}
+function inside(x:number,z:number,ring:number[][]){
+  let hit=false
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const a=ring[i],b=ring[j]
+    if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])hit=!hit
+  }
+  return hit
+}
+export function mappedPavingSegments(){
+  return survey.records.filter(r=>r.category==='path'&&r.inside&&['footway','path','pedestrian'].includes(r.tags.highway??''))
+    .flatMap(r=>{
+      const raw=Number(r.tags.width)
+      const width=Number.isFinite(raw)&&raw>0&&raw<=12?raw:2.2
+      return r.paths.flatMap(path=>path.slice(1).flatMap((b,i)=>{
+        const pair=clipSegment(path[i],b)
+        return pair?[{id:r.id,a:pair[0],b:pair[1],width}]:[]
+      }))
+    })
+}
+function texture(bytes:Uint8Array,size:number,color=false){
+  const t=new DataTexture(bytes,size,size,RGBAFormat)
+  if(color)t.colorSpace=SRGBColorSpace
+  t.magFilter=LinearFilter
+  t.minFilter=LinearMipmapLinearFilter
+  t.generateMipmaps=true
+  t.needsUpdate=true
+  return t
+}
+// Original irregular stone cells, seamless tile; no copied mosaic motifs.
+// Each cell's distance to its neighbouring bisectors controls the bevel.
+export function stoneTextures(size=512){
+  const cells=22
+  const color=new Uint8Array(size*size*4),height=new Uint8Array(color.length)
+  const wrap=(n:number)=>((n%cells)+cells)%cells
+  const seed=(x:number,y:number)=>[x+.5+(hash(wrap(x),wrap(y))-.5)*.66,y+.5+(hash(wrap(y)+91,wrap(x)+23)-.5)*.66]
+  for(let py=0;py<size;py++)for(let px=0;px<size;px++){
+    const x=(px+.5)/size*cells,y=(py+.5)/size*cells,bx=Math.floor(x),by=Math.floor(y)
+    let best=Infinity,cx=bx,cy=by,ax=0,ay=0
+    for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+      const s=seed(bx+i,by+j),d=(s[0]-x)**2+(s[1]-y)**2
+      if(d<best){best=d;cx=bx+i;cy=by+j;ax=s[0];ay=s[1]}
+    }
+    let edge=Infinity
+    for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+      if(bx+i===cx&&by+j===cy)continue
+      const s=seed(bx+i,by+j),dx=s[0]-ax,dy=s[1]-ay
+      edge=Math.min(edge,((s[0]-x)**2+(s[1]-y)**2-best)/(2*Math.hypot(dx,dy)))
+    }
+    const r=hash(wrap(cx)+17,wrap(cy)+66),grain=(hash(px+201,py+37)-.5)*14
+    const bevel=Math.max(0,Math.min(1,(edge-.035)/.065))
+    const dark=r<.07,base=dark?83:181+r*37
+    const k=(py*size+px)*4
+    const value=base+grain
+    color[k]=Math.round(76+(value+8-76)*bevel)
+    color[k+1]=Math.round(72+(value+4-72)*bevel)
+    color[k+2]=Math.round(64+(value-64)*bevel)
+    color[k+3]=255
+    const h=Math.round(35+bevel*(170+r*25+grain))
+    height[k]=height[k+1]=height[k+2]=h;height[k+3]=255
+  }
+  const map=texture(color,size,true),bump=texture(height,size)
+  for(const t of [map,bump]){t.wrapS=t.wrapT=RepeatWrapping;t.channel=1}
+  return {map,bump}
+}
+// The mask contains only mapped pedestrian paths, not an invented garden plan.
+export function pavingMask(size=MASK_SIZE){
+  const [minX,minZ,maxX,maxZ]=dem.bounds,sx=(maxX-minX)/size,sz=(maxZ-minZ)/size
+  const bytes=new Uint8Array(size*size*4)
+  for(let i=3;i<bytes.length;i+=4)bytes[i]=255
+  for(const segment of mappedPavingSegments()){
+    const {a,b,width}=segment,r=width/2,dx=b[0]-a[0],dz=b[1]-a[1]
+    const length=dx*dx+dz*dz
+    if(length<1e-8)continue
+    const x0=Math.max(0,Math.floor((Math.min(a[0],b[0])-r-minX)/sx)),x1=Math.min(size-1,Math.ceil((Math.max(a[0],b[0])+r-minX)/sx))
+    const z0=Math.max(0,Math.floor((Math.min(a[1],b[1])-r-minZ)/sz)),z1=Math.min(size-1,Math.ceil((Math.max(a[1],b[1])+r-minZ)/sz))
+    for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){
+      const x=minX+(i+.5)*sx,z=minZ+(j+.5)*sz
+      if(!inside(x,z,plaza.paths[0]))continue
+      const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/length))
+      if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<=r){
+        const k=(j*size+i)*4
+        bytes[k]=bytes[k+1]=bytes[k+2]=255
+      }
+    }
+  }
+  const t=texture(bytes,size)
+  t.generateMipmaps=false;t.minFilter=LinearFilter
+  return t
+}
+export function createPaving(){
+  const geometry=buildTerrain(),p=geometry.attributes.position
+  const uv:number[]=[],uv1:number[]=[]
+  const [minX,minZ,maxX,maxZ]=dem.bounds
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i)
+    p.setY(i,p.getY(i)+.045)
+    uv.push((x-minX)/(maxX-minX),(z-minZ)/(maxZ-minZ))
+    uv1.push(x/PAVING_TILE_METERS,z/PAVING_TILE_METERS)
+  }
+  geometry.setAttribute('uv',new Float32BufferAttribute(uv,2))
+  geometry.setAttribute('uv1',new Float32BufferAttribute(uv1,2))
+  const {map,bump}=stoneTextures(),mask=pavingMask()
+  const material=new MeshStandardMaterial({map,bumpMap:bump,bumpScale:.018,roughness:.94,alphaMap:mask,alphaTest:.48})
+  const mesh=new Mesh(geometry,material)
+  mesh.name='Pavimento / apenas caminhos OSM'
+  mesh.receiveShadow=true
+  return {mesh,textures:[map,bump,mask]}
+}
+type Sample={p:Vector3;r:number}
+// Swept tapered, ridged branches with shared vertex colours and true junctions.
+function woodGeometry(tubes:Sample[][]){
+  const p:number[]=[],c:number[]=[],idx:number[]=[]
+  const base=new Color('#897158'),dark=new Color('#594b3b'),color=new Color()
+  const sides=14
+  for(const path of tubes){
+    const start=p.length/3
+    for(let i=0;i<path.length;i++){
+      const s=path[i],axis=path[Math.min(path.length-1,i+1)].p.clone().sub(path[Math.max(0,i-1)].p).normalize()
+      const u=new Vector3(0,1,0).cross(axis)
+      if(u.lengthSq()<.0001)u.set(1,0,0)
+      u.normalize()
+      const v=axis.clone().cross(u).normalize()
+      for(let j=0;j<=sides;j++){
+        const a=j/sides*Math.PI*2,r=s.r*(1+.12*Math.cos(a*5+i*.7)+.05*Math.sin(a*9+i))
+        const vtx=s.p.clone().addScaledVector(u,Math.cos(a)*r).addScaledVector(v,Math.sin(a)*r)
+        p.push(vtx.x,vtx.y,vtx.z)
+        color.copy(base).lerp(dark,.24+.2*Math.cos(a*5+i*.7))
+        c.push(color.r,color.g,color.b)
+        if(i<path.length-1&&j<sides){
+          const k=start+i*(sides+1)+j,n=k+sides+1
+          idx.push(k,k+1,n,k+1,n+1,n)
+        }
+      }
+    }
+  }
+  const g=new BufferGeometry()
+  g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('color',new Float32BufferAttribute(c,3));g.setIndex(idx);g.computeVertexNormals()
+  return g
+}
+// Short curved leaf geometry; individual leaves, not solid green blobs.
+function leafGeometry(){
+  const g=new BufferGeometry()
+  g.setAttribute('position',new Float32BufferAttribute([0,0,-.5,-.30,.04,-.12,-.22,.05,.30,0,0,.5,.22,.05,.30,.30,.04,-.12,0,.15,0],3))
+  g.setIndex([0,6,1,1,6,2,2,6,3,3,6,4,4,6,5,5,6,0])
+  g.computeVertexNormals()
+  return g
+}
+export function createFigueira(){
+  const root=new Group(),ground=altitude(FIGUEIRA.x,FIGUEIRA.z)
+  if(ground===null)throw Error('Figueira outside terrain')
+  root.name=FIGUEIRA.id
+  root.position.set(FIGUEIRA.x,ground-dem.originAltitude,FIGUEIRA.z)
+  root.userData={entityId:FIGUEIRA.id,heightSource:'13 m published; DAP 3.10 m; crown and limbs estimated'}
+  const random=rng(5711754286),tubes:Sample[][]=[],clusters:{p:Vector3;r:number}[]=[]
+  const vec=(x:number,y:number,z:number)=>new Vector3(x,y,z)
+  // Five coalescing buttresses, oriented by a deterministic artistic study.
+  for(let i=0;i<5;i++){
+    const a=i*Math.PI*2/5
+    tubes.push([{p:vec(Math.cos(a)*.64,-.15,Math.sin(a)*.64),r:1.03},{p:vec(Math.cos(a)*.42,1.3,Math.sin(a)*.42),r:1.02},{p:vec(Math.cos(a)*.35,3.2,Math.sin(a)*.35),r:.76},{p:vec(Math.cos(a)*1.25,5.3,Math.sin(a)*1.25),r:.49}])
+  }
+  // Surface roots follow the existing DEM rather than a flat invented plinth.
+  for(let i=0;i<11;i++){
+    const a=i*2.399963,r=2.5+random()*2.2
+    const foot=(dist:number,offset:number)=>{
+      const x=Math.cos(a)*dist,z=Math.sin(a)*dist
+      return vec(x,(altitude(FIGUEIRA.x+x,FIGUEIRA.z+z)??ground)-ground+offset,z)
+    }
+    tubes.push([{p:foot(.75,1.4),r:.48},{p:foot(1.6,.55),r:.42},{p:foot(r*.7,.15),r:.23},{p:foot(r,.03),r:.045}])
+  }
+  for(let i=0;i<10;i++){
+    const a=i*2.399963+random()*.22,reach=9+random()*3.6,h=3.8+random()*1.7
+    const direction=(r:number,y:number,offset=0)=>vec(Math.cos(a+offset)*r,y,Math.sin(a+offset)*r)
+    const mid=direction(reach*.42,h+1.0),tip=direction(reach,h+1.4,.08)
+    tubes.push([{p:direction(.8,h-.7),r:.58+random()*.24},{p:direction(2.8,h+.45,-.06),r:.5},{p:mid,r:.36},{p:direction(reach*.73,h+.55,.13),r:.23},{p:tip,r:.07}])
+    for(let j=0;j<5;j++){
+      const t=.35+j*.135,angle=a+(j%2?1:-1)*(.38+random()*.35)
+      const start=direction(reach*t,h+1.0)
+      const length=2.7+random()*2.0
+      const end=start.clone().add(vec(Math.cos(angle)*length,2+random()*2.7,Math.sin(angle)*length))
+      end.y=Math.min(end.y,10.4)
+      const fork=start.clone().lerp(end,.58);fork.y-=.45
+      tubes.push([{p:start,r:.19},{p:fork,r:.115},{p:end,r:.022}])
+      for(let k=0;k<4;k++){
+        const ang=angle+k*2.399963
+        const p=end.clone().add(vec(Math.cos(ang)*1.2,(random()-.35)*1.8,Math.sin(ang)*1.2))
+        const radial=Math.hypot(p.x,p.z)
+        if(radial>12.7){p.x*=12.7/radial;p.z*=12.7/radial}
+        p.y=Math.min(11.2,p.y)
+        clusters.push({p,r:1.4+random()*.5})
+      }
+    }
+    // Aerial roots and dense upper interior foliage.
+    if(i%2===0){
+      const p=direction(reach*.52,h+.8)
+      tubes.push([{p,r:.095},{p:p.clone().add(vec(.14,-1.7,-.09)),r:.065},{p:p.clone().add(vec(.24,-3.4,-.16)),r:.025}])
+    }
+  }
+  for(let i=0;i<18;i++){
+    const a=i*2.399963,r=1.2+(i%5)*1.55
+    clusters.push({p:vec(Math.cos(a)*r,10.2+random()*.8,Math.sin(a)*r),r:1.4+random()*.5})
+  }
+  const wood=new Mesh(woodGeometry(tubes),new MeshStandardMaterial({vertexColors:true,roughness:1,side:DoubleSide}))
+  wood.castShadow=wood.receiveShadow=true
+  root.add(wood)
+  const per=140,count=clusters.length*per
+  const leaves=new InstancedMesh(leafGeometry(),new MeshStandardMaterial({color:'#ffffff',roughness:.83,side:DoubleSide}),count)
+  const temp=new Object3D(),palette=['#345b35','#527b41','#749749','#9aaf62'].map(c=>new Color(c))
+  let index=0
+  for(const cluster of clusters)for(let i=0;i<per;i++){
+    const y=1-2*(i+.5)/per,a=i*2.399963+random()*.32,rr=Math.sqrt(1-y*y),r=cluster.r*(.45+.55*Math.cbrt(random()))
+    temp.position.copy(cluster.p).add(vec(Math.cos(a)*rr*r,y*r*.68,Math.sin(a)*rr*r))
+    temp.rotation.set(random()*2.5,random()*Math.PI*2,random()*2.5)
+    const size=.20+random()*.23
+    temp.scale.set(size,size,size)
+    temp.updateMatrix()
+    leaves.setMatrixAt(index,temp.matrix)
+    leaves.setColorAt(index,palette[Math.max(0,Math.min(3,Math.floor(random()*3+y*.45+.5)))])
+    index++
+  }
+  leaves.instanceMatrix.needsUpdate=true
+  if(leaves.instanceColor)leaves.instanceColor.needsUpdate=true
+  leaves.computeBoundingSphere()
+  leaves.castShadow=leaves.receiveShadow=true
+  root.add(leaves)
+  return root
+}
+export function createFirstArt(){
+  const group=new Group(),paving=createPaving()
+  group.add(paving.mesh,createFigueira())
+  return {group,textures:paving.textures as Texture[]}
+}

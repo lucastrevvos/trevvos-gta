@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, feat/55-praca-xv-v2-survey]
+    branches: [main, feat/55-praca-xv-v2-survey, feat/57-praca-xv-v2-terrain]
   push:
     branches: [main]
 
