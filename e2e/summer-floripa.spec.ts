@@ -26,3 +26,16 @@ test('expanded city loads the regional catalog and drives an initialized car',as
   await canvas.screenshot({path:'test-results/city/expanded-city-car.png'})
   expect(errors).toEqual([])
 })
+
+test('west catalog loads without changing the initial geographic frame',async({page})=>{
+  test.setTimeout(180000)
+  const errors:string[]=[],requests:string[]=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('request',r=>{if(r.url().includes('/data/graphics-lab/coastal-west/'))requests.push(r.url())})
+  await page.goto('/summer-floripa?district=west&start=car&pedestrians=off&environment=reference')
+  await expect(page.getByLabel('Estado do Graphics Lab')).toContainText('Cenário pronto',{timeout:90000})
+  await expect(page.getByLabel('Modo de transporte')).toHaveText('Carro')
+  await expect.poll(()=>requests.some(r=>r.endsWith('/catalog.json'))).toBe(true)
+  await expect.poll(()=>requests.some(r=>r.endsWith('/mask.json'))).toBe(true)
+  expect(errors).toEqual([])
+})
