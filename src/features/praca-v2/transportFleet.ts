@@ -1,3 +1,4 @@
+import {CAR_CONFIG,carCanDrive,findCarParking} from './carRoad'
 import { BICYCLE_CONFIG,type MobilityWorld } from '../graphics-lab/bicycle'
 import { createMobility,toggleTransport,updateMobility,pauseMobility,type MobilityState,type MobilityProfile } from '../graphics-lab/mobility'
 import { blocked,moveWithCollisions,type Collider } from '../graphics-lab/physics'
@@ -5,10 +6,11 @@ import type { PlayerInput,PlayerState } from '../graphics-lab/player'
 import type { Point } from '../graphics-lab/geography'
 
 export const SCOOTER_CONFIG={...BICYCLE_CONFIG,maxSpeed:5.5,acceleration:2.4,braking:5,coasting:.85,radius:.75,wheelRadius:.125,wheelbase:.83,maxStepHeight:.075,maxSlopeDegrees:20,groundSnap:.12}
-export type VehicleKind='bicycle'|'scooter'
+export type VehicleKind='bicycle'|'scooter'|'car'
 const profiles:Record<VehicleKind,MobilityProfile>={
   bicycle:{config:BICYCLE_CONFIG,label:'Bicicleta',id:'mobility/bicycle'},
-  scooter:{config:SCOOTER_CONFIG,label:'Patinete',id:'mobility/scooter'}
+  scooter:{config:SCOOTER_CONFIG,label:'Patinete',id:'mobility/scooter'},
+  car:{config:CAR_CONFIG,label:'Carro',id:'mobility/car',mountRange:3.1,exitDistance:2.6,canDrive:carCanDrive}
 }
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 export function createTransportFleet(bicycle:MobilityState,player:PlayerState,world:MobilityWorld){
@@ -24,27 +26,33 @@ export function createTransportFleet(bicycle:MobilityState,player:PlayerState,wo
     return distance(route.point,q)<.01&&[0,.25,.5,.75,1].every(t=>Math.abs(world.surface(player.x+(q.x-player.x)*t,player.z+(q.z-player.z)*t)-world.surface(player.x,player.z))<=.2)
   })
   if(!p)throw Error('No supported V2 scooter parking position')
-  const vehicles={bicycle,scooter:createMobility(p,world.surface)}
+  const parking=findCarParking(player,world,[bike,p])
+  const car=parking?createMobility(parking,world.surface):undefined
+  if(car&&parking)car.bicycle.heading=parking.heading
+  const vehicles={bicycle,scooter:createMobility(p,world.surface),car}
   let selected:VehicleKind='bicycle'
-  const other=(k:VehicleKind):VehicleKind=>k==='bicycle'?'scooter':'bicycle'
+  const keys:VehicleKind[]=car?['bicycle','scooter','car']:['bicycle','scooter']
   function withOther(k:VehicleKind):MobilityWorld{
-    const key=other(k),parked:Collider={id:profiles[key].id,type:'circle',center:vehicles[key].bicycle,radius:profiles[key].config.radius}
-    const source={query:(box:Parameters<MobilityWorld['collisionSource']['query']>[0])=>[...world.collisionSource.query(box),...(box.minX<=parked.center.x+parked.radius&&box.maxX>=parked.center.x-parked.radius&&box.minZ<=parked.center.z+parked.radius&&box.maxZ>=parked.center.z-parked.radius?[parked]:[])]}
+    const parked:Collider[]=keys.filter(key=>key!==k).map(key=>({id:profiles[key].id,type:'circle',center:vehicles[key]!.bicycle,radius:profiles[key].config.radius}))
+    const source={query:(box:Parameters<MobilityWorld['collisionSource']['query']>[0])=>[...world.collisionSource.query(box),...parked.filter(c=>c.type==='circle'&&box.minX<=c.center.x+c.radius&&box.maxX>=c.center.x-c.radius&&box.minZ<=c.center.z+c.radius&&box.maxZ>=c.center.z-c.radius)]}
     return {...world,collisionSource:source,bicycleCollisionSource:source}
   }
-  const mode=():'foot'|VehicleKind=>vehicles[selected].mode==='foot'?'foot':selected
+  const mode=():'foot'|VehicleKind=>vehicles[selected]!.mode==='foot'?'foot':selected
   return {
     vehicles,mode,
     interact(kind?:VehicleKind){
-      if(mode()==='foot')selected=kind??(distance(player,vehicles.bicycle.bicycle)<=distance(player,vehicles.scooter.bicycle)?'bicycle':'scooter')
-      return toggleTransport(vehicles[selected],player,withOther(selected),profiles[selected])
+      if(mode()==='foot'){
+        if(kind&&!vehicles[kind])return false
+        selected=kind??keys.reduce((a,b)=>distance(player,vehicles[a]!.bicycle)<=distance(player,vehicles[b]!.bicycle)?a:b)
+      }
+      return toggleTransport(vehicles[selected]!,player,withOther(selected),profiles[selected])
     },
     update(input:PlayerInput,yaw:number,dt:number){
-      updateMobility(vehicles[selected],player,input,yaw,dt,withOther(selected),profiles[selected])
+      updateMobility(vehicles[selected]!,player,input,yaw,dt,withOther(selected),profiles[selected])
     },
-    pause(){pauseMobility(vehicles[selected],player)},
+    pause(){pauseMobility(vehicles[selected]!,player)},
     snapshot(){
-      return {mode:mode(),near:distance(player,vehicles.bicycle.bicycle)<=2.4,nearScooter:distance(player,vehicles.scooter.bicycle)<=2.4,message:vehicles[selected].message,parked:{x:vehicles.bicycle.bicycle.x,z:vehicles.bicycle.bicycle.z},scooter:{x:vehicles.scooter.bicycle.x,z:vehicles.scooter.bicycle.z}}
+      return {mode:mode(),near:distance(player,vehicles.bicycle.bicycle)<=2.4,nearScooter:distance(player,vehicles.scooter.bicycle)<=2.4,nearCar:!!car&&distance(player,car.bicycle)<=3.1,car:car?{x:car.bicycle.x,z:car.bicycle.z}:undefined,message:vehicles[selected]!.message,parked:{x:vehicles.bicycle.bicycle.x,z:vehicles.bicycle.bicycle.z},scooter:{x:vehicles.scooter.bicycle.x,z:vehicles.scooter.bicycle.z}}
     }
   }
 }
