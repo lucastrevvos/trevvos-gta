@@ -26,7 +26,7 @@ export function createMobility(
   }
 }
 export type MobilityState = ReturnType<typeof createMobility>
-export type MobilityProfile={config:typeof BICYCLE_CONFIG;label:string;id:string;mountRange?:number;exitDistance?:number;canDrive?:(point:Point)=>boolean;updateVehicle?:typeof updateBicycle}
+export type MobilityProfile={config:typeof BICYCLE_CONFIG;label:string;id:string;mountRange?:number;exitDistance?:number;canDrive?:(point:Point)=>boolean;canDismount?:(point:Point)=>boolean;updateVehicle?:typeof updateBicycle}
 const DEFAULT_PROFILE:MobilityProfile={config:BICYCLE_CONFIG,label:'Bicicleta',id:'mobility/bicycle'}
 function free(p: Point, radius: number, w: MobilityWorld) {
   const box = {
@@ -68,6 +68,7 @@ function pathClear(from: Point, to: Point, w: MobilityWorld) {
 }
 function dismount(m: MobilityState, p: PlayerState, w: MobilityWorld, profile:MobilityProfile) {
   const bike = m.bicycle
+  if(profile.canDismount&&!profile.canDismount(bike)){m.dismountRequested=false;m.message='Desembarque disponível após a ponte.';return false}
   for (const side of [-1, 1]) {
     const point = {
       x: bike.x + Math.cos(bike.heading) * (profile.exitDistance??1.5) * side,
