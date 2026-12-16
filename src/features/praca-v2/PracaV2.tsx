@@ -21,7 +21,7 @@ const gaps = [
   ['Jardins e grades', 'Nenhum dos cinco jardins OSM do recorte intersecta o polígono da praça. Faltam contornos internos medidos e configuração atual do paisagismo. Não derivar canteiros de caminhos.'],
   ['Bancos, postes e lixeiras', 'Faltam posições e orientação dos itens sem cadastro.'],
   ['Equipamentos e monumentos', 'Footprints e pontos OSM disponíveis; confirmar posição, orientação das fachadas e medidas em referência atual.'],
-  ['Terreno e pavimento', 'Faltam levantamento de cotas, limites dos degraus e padrões reais de pedra. Não iniciar a modelagem nesta etapa.']
+  ['Terreno e pavimento', 'Faltam levantamento de cotas, limites dos degraus e padrões reais de pedra. A etapa 02 usa somente o DEM disponível, provisoriamente.']
 ]
 const sources = [
   ['GeoPortal oficial — mapa e exportação', 'https://geoportal.pmf.sc.gov.br/map'],
@@ -54,7 +54,7 @@ export function PracaV2() {
     <section className="v2-survey" aria-label="Praça XV V2">
       <header className="v2-head">
         <div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · 01</p><h1>Praça XV de Novembro</h1><p>Planta de referência espacial · Florianópolis</p></div>
-        <div className="v2-status">ACEITE ESPACIAL PENDENTE</div>
+        <div><div className="v2-status">ACEITE ESPACIAL PENDENTE</div><p><a href="/praca-xv-v2/terrain">Etapa 02 · inspecionar terreno provisório</a></p></div>
       </header>
       <div className="v2-notice"><strong>Antes de modelar, conferir.</strong> Esta é uma planta do snapshot OSM de 12/12/2026, não uma vistoria atual. As lacunas permanecem sem geometria inventada.</div>
       <div className="v2-metrics">
@@ -100,7 +100,7 @@ export function PracaV2() {
           </section>
         </aside>
       </div>
-      <section className="v2-gaps"><h2>O que falta para autorizar a etapa 02</h2>{gaps.map(([name,description])=><article key={name}><strong>{name}</strong><p>{description}</p></article>)}<h2>Fontes e referências</h2><ul>{sources.map(([label,url])=><li key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>)}</ul><p>Os links são referências externas; nenhuma foto ou camada municipal foi incorporada sem confirmação de licença. © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>.</p><a href="/data/graphics-lab/LICENSE.txt">Avisos da base de dados</a> · <a href="/graphics-lab">Laboratório de engenharia anterior</a></section>
+      <section className="v2-gaps"><h2>Lacunas espaciais ainda abertas</h2>{gaps.map(([name,description])=><article key={name}><strong>{name}</strong><p>{description}</p></article>)}<h2>Fontes e referências</h2><ul>{sources.map(([label,url])=><li key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></li>)}</ul><p>Os links são referências externas; nenhuma foto ou camada municipal foi incorporada sem confirmação de licença. © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>.</p><a href="/data/graphics-lab/LICENSE.txt">Avisos da base de dados</a> · <a href="/graphics-lab">Laboratório de engenharia anterior</a></section>
     </section>
   )
 }
