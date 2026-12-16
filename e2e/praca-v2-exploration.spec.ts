@@ -71,3 +71,28 @@ test('mount and ride the V2 bicycle with real keyboard input',async({page})=>{
   await expect(page.getByRole('alert')).toHaveCount(0)
   expect(errors).toEqual([])
 })
+
+test('select and ride the scooter without moving the parked bicycle',async({page})=>{
+  test.setTimeout(180_000)
+  await page.goto('/praca-xv-v2/explore?quality=low')
+  await expect(page.getByLabel('Estado da exploração')).toHaveText('Personagem pronto',{timeout:90000})
+  const bike=page.getByTestId('minimap-bicycle')
+  await expect(bike).toBeVisible()
+  const position=await bike.locator('circle').getAttribute('cx')
+  await page.getByRole('button',{name:'Montar patinete'}).click()
+  await expect(page.getByLabel('Modo de transporte')).toHaveText('Patinete')
+  await expect(page.getByTestId('minimap-scooter')).toHaveCount(0)
+  const canvas=page.getByLabel('Terreno tridimensional da Praça XV')
+  await expect(canvas).toBeFocused()
+  await page.keyboard.down('w')
+  try{
+    await expect.poll(async()=>Number(await page.getByLabel('Distância percorrida').textContent()),{timeout:45000}).toBeGreaterThan(.5)
+  }finally{await page.keyboard.up('w')}
+  await mkdir('test-results/v2-first-art',{recursive:true})
+  await canvas.screenshot({path:'test-results/v2-first-art/scooter-v217.png'})
+  await page.keyboard.press('e')
+  await expect(page.getByLabel('Modo de transporte')).toHaveText('A pé',{timeout:45000})
+  await expect(bike.locator('circle')).toHaveAttribute('cx',position!)
+  await expect(page.getByTestId('minimap-scooter')).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
