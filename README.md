@@ -17,6 +17,14 @@ Os modelos são originais, orientados por fotografias reais; não são levantame
 arquitetônico. Veja [fontes e decisões](docs/graphics-lab/refinement-25.md) e
 [comparações, medições e homologação](docs/playtests/issue-25.md).
 
+## Summer Floripa — expansão V2.24.1
+
+A nova rota `/summer-floripa` reutiliza o catálogo costeiro de 22 células
+com o carro arcade da V2, caminhada e bicicleta. Use `?start=car` para iniciar
+uma nova sessão no automóvel, quando houver posição inicial válida. A Praça XV
+detalhada permanece em `/praca-xv-v2/explore`; a fusão visual e de gameplay
+contínua é uma etapa posterior. [Escopo e testes](docs/praca-v2/34-city-expansion.md).
+
 ## Graphics Lab
 
 **L4.1 / #48 — mar e corredor piloto:** máscara costeira real, recorte de terra,
