@@ -88,3 +88,57 @@ Capturas: `TREVVOS_CAPTURE_VIEWS=newsstand,summerCorner`, executar
 `scripts/capture-praca-xv.mjs <origem> before docs/playtests/issue-53` com
 `TREVVOS_CAPTURE_ART=default`; repetir `after` com `summer`. Usar os manifests
 para conferir presets, posição, hora, perfil e backend.
+
+## Desempenho e recuperação do trabalho
+
+Relatório consolidado após transferência do Codex para ChatGPT, sem modificar
+o runtime de `5d623c3`. Os JSONs publicados no commit `612ceb2` registram o mesmo
+commit de código, hashes das fontes idênticos, `sourceDirty: false`, câmera/posição
+iguais e zero erros. Comparação entre `art=default` e `art=summer` no mesmo código,
+não entre dois checkouts históricos. View newsstand, parado, perfil equilibrado,
+14h/limpo, streaming, áudio e NPCs ativos; Ryzen 7 5700U/Radeon integrada,
+Windows, Chromium 160.0.8195.19, ANGLE D3D11, 1280×800/DPR1, 120 ticks de
+aquecimento e 480 medidos. Uma amostra por variante, sem inferência estatística.
+
+| Métrica | Convencional | Summer |
+|---|---:|---:|
+| FPS (1000/média rAF) | 59,64 | 59,52 |
+| rAF média / p95 / p99 / máx (ms) | 16,77 / 20,30 / 26,10 / 93,20 | 16,80 / 20,60 / 25,20 / 98,00 |
+| CPU render média / p95 (ms) | 4,37 / 5,80 | 4,53 / 5,80 |
+| GPU válida média / p95 (ms) | 5,48 / 10,38 | 6,07 / 12,84 |
+| Amostras GPU válidas / disjoint | 480 / 0 | 479 / 0 |
+| Calls / triângulos (quadro final) | 565 / 429949 | 573 / 458533 |
+| Física média / p95 (ms, HUD) | 0,058 / 0,200 | 0,053 / 0,100 |
+| Carga ready (ms) | 2525 | 2689 |
+| Heap JS aproximado (MB decimais) | 123 | 123 |
+| Recursos regionais (MiB) / pico leases | 33,28 / 4 | 34,65 / 4 |
+| Maior long task medição / aquecimento (ms) | 82 / 1014 | 92 / 1157 |
+
+Fontes: [convencional](../playtests/issue-53/before-world.json) e
+[Summer](../playtests/issue-53/after-world.json). Nesta vista local ambos
+ficaram dentro dos limites CPU 6/12 ms e GPU 12/24 ms média/p95; isto não
+valida o orçamento em toda a cidade. A variante acrescenta 8 calls, 28.584
+triângulos, aproximadamente 1,37 MiB de recursos regionais e 0,59 ms à GPU
+média observada. Picos iniciais acima de 1 s permanecem. Heap não é VRAM;
+não há garantia de 60 FPS nem atribuição causal isolada.
+
+[Inspeção registrada](../playtests/issue-53/summer-inspection.json): ambas
+as variantes partiram de (18,00; 3,24; -45,00) e pararam na colisão da banca
+em (22,26; 3,94; -51,65). Quatro regiões residentes, sem erros nem pedidos
+externos registrados. O arquivo é evidência do roteiro Playwright recuperado,
+não um log completo de execução da suíte. [Vídeo recuperado](../playtests/issue-53/summer-gameplay.webm).
+Os manifestos de captura confirmam mesmos presets e posição para as duas vistas.
+
+### Revisão da recuperação
+
+As capturas reais foram revisadas após a publicação: a banca tem mais detalhes,
+o piso possui pedras irregulares e a copa é mais volumosa. Ainda há contraste
+abrupto entre estilos de árvores, fundo urbano genérico e repetitivo, sombra
+frontal escura e escala/identidade artística do avatar não integrada. A variante
+é uma primeira iteração, não evidência de qualidade equivalente ao alvo.
+Não foram executados novos testes locais durante a recuperação. O commit de
+implementação inclui teste unitário de footprint, terreno, ownership e descarte
+e teste Playwright de exploração/colisão/retorno ao convencional. CI do PR
+experimental verificará `npm run check`; resultados da suíte local completa
+não foram recuperados. Não houve nova medição, mudança de mapa ou merge.
+Homologação humana e eventual iteração visual adicional ainda pendentes.
