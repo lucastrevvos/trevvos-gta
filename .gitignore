@@ -16,3 +16,7 @@ __pycache__/
 
 # Offline experimental west catalog (generated from versioned sources)
 public/data/graphics-lab/coastal-west/
+
+# Candidate mainland acquisition and generated catalog
+scripts/geography/cache/mainland/
+public/data/graphics-lab/coastal-mainland/

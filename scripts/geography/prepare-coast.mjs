@@ -2,11 +2,14 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import pc from 'polygon-clipping'
 import { coastMask, inside, contains } from './coast-topology.mjs'
-const west = process.argv.includes('--west')
-const root = west?'public/data/graphics-lab/coastal-west':'public/data/graphics-lab/coastal',
+const mainland=process.argv.includes('--mainland')
+const west = mainland||process.argv.includes('--west')
+const mainlandCache='scripts/geography/cache/mainland'
+const root = mainland?'public/data/graphics-lab/coastal-mainland':west?'public/data/graphics-lab/coastal-west':'public/data/graphics-lab/coastal',
   check = process.argv.includes('--check')
 const read = async (path) => JSON.parse(await readFile(path, 'utf8'))
-const source = await read('scripts/geography/district-source.json'),
+const sourcePath=mainland?mainlandCache+'/source.json':'scripts/geography/district-source.json'
+const source = await read(sourcePath),
   core = await read('scripts/geography/centro-source.json'),
   dem = await read('scripts/geography/district-dem.json'),
   plan = await read('docs/graphics-lab/district-46/plan.json'),
@@ -58,7 +61,9 @@ const hash = (data) => createHash('sha256').update(data).digest('hex'),
     const [x, z] = id.split(':').map(Number)
     return [x * 256 - 128, z * 256 - 128, x * 256 + 128, z * 256 + 128]
   }
-const frame = [west?-1536:-768, -1536, 512, 512],
+const preflight=mainland?await read(mainlandCache+'/preflight.json'):null
+if(mainland&&(preflight.runtimeEnabled!==false||preflight.sourceSha256!==hash(await readFile(sourcePath))||preflight.demSha256!==hash(await readFile(mainlandCache+'/dem.json'))||preflight.maxEnuErrorMeters>1||preflight.maxDistanceErrorMeters>1))throw Error('Mainland preflight mismatch')
+const frame = [mainland?-2560:west?-1536:-768, -1536, 512, 512],
   coast = source.ways
     .filter((w) => w.tags.natural === 'coastline')
     .map((w) => w.nodes.map((n) => local(source.nodes[n]))),
@@ -228,15 +233,24 @@ for (const spec of previous.regions) {
 if(west){
   const old=await read('public/data/graphics-lab/coastal/catalog.json')
   for(const spec of old.regions){const payload=await read('public/data/graphics-lab/coastal/'+spec.file);payload.owned.forEach(id=>priorOwners.set(id,spec.id))}
-  Object.assign(dem.heights,(await read(root+'/west-dem.json')).heights)
+  Object.assign(dem.heights,(await read('public/data/graphics-lab/coastal-west/west-dem.json')).heights)
 }
-const ids = west?[...plan.cells.combined,'-3:-1','-3:-2','-4:-1','-4:-2','-5:-1','-5:-2','-3:0','-4:0']:plan.cells.combined,
+if(mainland){
+  const old=await read('public/data/graphics-lab/coastal-west/catalog.json')
+  for(const spec of old.regions){
+    const payload=await read('public/data/graphics-lab/coastal-west/'+spec.file)
+    payload.owned.forEach(id=>priorOwners.set(id,spec.id))
+    for(const feature of payload.geography.features)features.set(feature.id,feature)
+  }
+  Object.assign(dem.heights,(await read(mainlandCache+'/dem.json')).heights)
+}
+const ids = mainland?preflight.cells:west?[...plan.cells.combined,'-3:-1','-3:-2','-4:-1','-4:-2','-5:-1','-5:-2','-3:0','-4:0']:plan.cells.combined,
   boxes = new Map(ids.map((id) => [id, cell(id)])),
   fs = [...features.values()].sort((a, b) =>
     a.id.localeCompare(b.id, 'en')
   ),
   extent = [
-    west?-1408:previous.bounds.minX,
+    mainland?-2432:west?-1408:previous.bounds.minX,
     -1408,
     previous.bounds.maxX,
     previous.bounds.maxZ
@@ -306,7 +320,7 @@ const maskBytes = await output('mask.json', {
 })
 const catalog = []
 if(west){
-  for(const id of ids){const b=boxes.get(id);if(Math.max(...b.map(Math.abs))>1500)throw Error('West cell exceeds validated local envelope '+id)}
+  for(const id of ids){const b=boxes.get(id);if(Math.max(...b.map(Math.abs))>(mainland?2500:1500))throw Error('West cell exceeds validated local envelope '+id)}
   const target=local(source.nodes['7173332269'])
   if(!contains(mask.land,target))throw Error('Bridge approach is not on mapped land')
 }
@@ -406,19 +420,19 @@ await output('catalog.json', {
   regions: catalog,
   coastalMask: maskBytes,
   sourceSha256: hash(
-    await readFile('scripts/geography/district-source.json')
+    await readFile(sourcePath)
   ),
-  ...(west?{westDemSha256:hash(await readFile(root+'/west-dem.json'))}:{}),
+  ...(west?{westDemSha256:hash(await readFile('public/data/graphics-lab/coastal-west/west-dem.json'))}:{}),
   canonicalDemSha256: hash(
     await readFile('scripts/geography/district-dem.json')
   ),
   coreSourceSha256: hash(
     await readFile('scripts/geography/centro-source.json')
   ),
-  runtimeEnabled: true,
-  ...(west?{variant:'west'}:{}),
+  runtimeEnabled: !mainland,
+  ...(mainland?{variant:'mainland',preflightSha256:hash(await readFile(mainlandCache+'/preflight.json')),mainlandDemSha256:preflight.demSha256}:west?{variant:'west'}:{}),
   unresolved,
-  note: west?'Experimental 30-cell west catalog; bridge deck not supported.': 'Finite planned 22-cell pilot. Water/unknown/gaps guarded. Activated after native foot round trip Praça XV–north shore: 3295.868 m, one page navigation, zero JS errors, peak six leases. No cycling route to the shore homologated.'
+  note: mainland?'Candidate only: do not activate until mainland approach and elevated deck integration are validated.':west?'Experimental 30-cell west catalog; bridge deck not supported.': 'Finite planned 22-cell pilot. Water/unknown/gaps guarded. Activated after native foot round trip Praça XV–north shore: 3295.868 m, one page navigation, zero JS errors, peak six leases. No cycling route to the shore homologated.'
 })
 console.log(
   JSON.stringify({
