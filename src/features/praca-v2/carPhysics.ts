@@ -17,7 +17,7 @@ export function classifyCarSurface(p:Point):CarSurface{
   }))return 'pavement'
   return 'offroad'
 }
-export const grip={road:{speed:1,accel:1,steer:1,drag:1},pavement:{speed:.72,accel:.8,steer:.85,drag:1.2},offroad:{speed:.55,accel:.58,steer:.65,drag:1.65}} as const
+export const grip={road:{speed:1,accel:1,steer:1,drag:1},pavement:{speed:.65,accel:.8,steer:.85,drag:1.2},offroad:{speed:.45,accel:.58,steer:.65,drag:1.65}} as const
 export function wheelContacts(p:Point,heading:number,surface:MobilityWorld['surface'],wheelbase=CAR_CONFIG.wheelbase){
   const sin=Math.sin(heading),cos=Math.cos(heading)
   return [-1,1].flatMap(side=>[1,-1].map(axle=>surface(p.x+side*TRACK_WIDTH/2*cos+axle*wheelbase/2*sin,p.z+side*TRACK_WIDTH/2*sin-axle*wheelbase/2*cos)))
@@ -34,12 +34,15 @@ export function updateCar(b:BicycleState,input:PlayerInput,dt:number,w:MobilityW
     const previous=wheelContacts(b,b.heading,w.surface,c.wheelbase)
     if(!finite(previous)||!Number.isFinite(w.surface(b.x,b.z))){stopBicycle(b);b.collision='stream/unsupported';return}
     const g=grip[terrain(b)],speedLimit=c.maxSpeed*g.speed
-    if(input.forward>0)b.driveSpeed=approach(b.driveSpeed,speedLimit,c.acceleration*g.accel*step)
+    if(b.driveSpeed>speedLimit)b.driveSpeed=approach(b.driveSpeed,speedLimit,c.braking*step)
+    else if(input.forward>0)b.driveSpeed=approach(b.driveSpeed,speedLimit,c.acceleration*g.accel*step)
     else if(input.forward<0&&input.run)b.driveSpeed=approach(b.driveSpeed,-c.reverseMaxSpeed,c.braking*step)
     else b.driveSpeed=approach(b.driveSpeed,0,(input.forward<0?c.braking:c.coasting*g.drag)*step)
     const targetSteer=Math.max(-1,Math.min(1,input.right))*(.66-.34*Math.min(1,Math.abs(b.driveSpeed)/c.maxSpeed))*g.steer
     b.steer+=(targetSteer-b.steer)*-Math.expm1(-step/.16)
-    const heading=b.heading+Math.max(-1.4,Math.min(1.4,b.driveSpeed/c.wheelbase*Math.tan(b.steer)))*step
+    // Bound lateral acceleration as speed rises. Keep low-speed maneuverability.
+    const yawLimit=Math.min(1.4,6*g.steer/Math.max(1,Math.abs(b.driveSpeed)))
+    const heading=b.heading+Math.max(-yawLimit,Math.min(yawLimit,b.driveSpeed/c.wheelbase*Math.tan(b.steer)))*step
     const result=moveWithCollisions(b,Math.sin(heading)*b.driveSpeed*step,-Math.cos(heading)*b.driveSpeed*step,w.collisionSource,w.playable,c.radius)
     let next=result.point,contacts=wheelContacts(next,heading,w.surface,c.wheelbase)
     const centre=w.surface(next.x,next.z),oldCentre=w.surface(b.x,b.z)
