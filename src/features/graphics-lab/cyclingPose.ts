@@ -1,6 +1,7 @@
 import { Bone, Object3D, Quaternion, Vector3 } from 'three'
 
 export interface CyclingPose {
+  standing?:boolean
   phase: number
   steer: number
   lean: number
@@ -77,7 +78,7 @@ export function createCyclingPose(model: Object3D) {
     apply(p: CyclingPose) {
       restore()
       const spine = model.getObjectByName('spine')
-      if (spine) spine.rotateX(0.28)
+      if (spine) spine.rotateX(p.standing?.10:.28)
       model.updateMatrixWorld(true)
       for (const [side, suffix] of [
         [1, 'L'],
@@ -88,9 +89,9 @@ export function createCyclingPose(model: Object3D) {
           `calf_${suffix}`,
           `foot_${suffix}`,
           new Vector3(
-            side * 0.2,
-            0.43 - side * 0.17 * Math.cos(p.phase),
-            -0.08 - side * 0.17 * Math.sin(p.phase)
+            side * (p.standing?.065:.2),
+            p.standing?0:0.43 - side * 0.17 * Math.cos(p.phase),
+            p.standing?side*.13:-0.08 - side * 0.17 * Math.sin(p.phase)
           ),
           new Vector3(side * 0.23, 0.6, 0.8)
         )
@@ -98,7 +99,7 @@ export function createCyclingPose(model: Object3D) {
           `upperarm_${suffix}`,
           `forearm_${suffix}`,
           `hand_${suffix}`,
-          new Vector3(side * 0.3, 1.04, 0.4 + side * p.steer * 0.12),
+          new Vector3(side * (p.standing?.24:.3), p.standing?.92:1.04, (p.standing?.33:.4) + side * p.steer * 0.12),
           new Vector3(side * 0.65, 1.05, 0.15)
         )
       }
@@ -111,7 +112,7 @@ export function createCyclingPose(model: Object3D) {
         const joint = model.getObjectByName(name)
         if (joint)
           joint.rotateX(
-            i < 2
+            p.standing ? (i<2?-.65:0) : i < 2
               ? -0.85
               : -1.0 + Math.sin(p.phase + (i === 2 ? 0 : Math.PI)) * 0.28
           )
