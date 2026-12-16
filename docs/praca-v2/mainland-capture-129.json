@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "workflowRun": 49914326349,
+  "artifactId": 17052998494,
+  "archiveSha256": "b81eb441fda0204935b6478c2d2fefc4a42ad6334ab52c9647ceec52005a1a55",
+  "sourceSha256": "aebcce2c4e6341868e76666818c3b7ff041cb38e1e35eb3ee6ef76a54718a027",
+  "demSha256": "1b6890fefd15fb420474a4460236ba0ff2d28972c2cda51ff070634e916d4105",
+  "regions": 38,
+  "uniqueFeatures": 3577,
+  "uniqueOwners": 3500,
+  "canonicalSamples": 242945,
+  "nearbyMainlandWays": 95,
+  "maxEnuErrorMeters": 0.31325296569203825,
+  "maxDistanceErrorMeters": 0.25596229810344084,
+  "endpoints": [
+    {
+      "side": "island",
+      "tile": "-5:-2",
+      "geo": [
+        -48.5618313,
+        -27.5930699
+      ],
+      "groundAbsoluteMeters": 19.576773030279863,
+      "onMappedLand": true
+    },
+    {
+      "side": "mainland",
+      "tile": "-8:-1",
+      "geo": [
+        -48.5699129,
+        -27.5945985
+      ],
+      "groundAbsoluteMeters": 19.08426300111416,
+      "onMappedLand": true
+    }
+  ],
+  "runtimeEnabled": false
+}
