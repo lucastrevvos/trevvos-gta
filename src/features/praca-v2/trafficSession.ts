@@ -38,14 +38,14 @@ export function createTrafficSession(support:TrafficSupport,enabled=true,profile
         return frustum.intersectsSphere(sphere)
       }
       // Never recycle a car that is near the player or in the camera frustum.
-      for(const a of [...agents])if((a.along>=a.route.length-.05||agents.length>target())&&dist(a,player)>25&&!visible(a))remove(a)
+      for(const a of [...agents])if((a.along>=a.route.length-.20||agents.length>target())&&dist(a,player)>25&&!visible(a))remove(a)
       spawnClock-=dt
       if(agents.length<target()&&routes.length&&spawnClock<=0){
         spawnClock=.7
         for(let i=0;i<routes.length;i++){
           const route=routes[routeIndex++%routes.length]
           const along=Math.min(2,route.length*.15),p=routePosition(route,along)
-          if(dist(p,player)<12||visible(p)&&nextId>1||obstacles.some(o=>dist(p,o)<TRAFFIC_RADIUS+o.radius+1)||agents.some(a=>dist(a,p)<2*TRAFFIC_RADIUS+5))continue
+          if(dist(p,player)<12||(visible(p)&&nextId>1)||obstacles.some(o=>dist(p,o)<TRAFFIC_RADIUS+o.radius+1)||agents.some(a=>dist(a,p)<2*TRAFFIC_RADIUS+5))continue
           const agent=createTrafficAgent('traffic/'+nextId++,route,along,support)
           const visual=createCarVisual(['#96634d','#747d84','#d0c8b6','#426c58'][agents.length%4])
           agents.push(agent);visuals.set(agent.id,visual);root.add(visual.model)
