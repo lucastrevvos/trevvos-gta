@@ -1,5 +1,6 @@
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three'
-import { altitude, dem } from './terrainModel'
+import { dem } from './terrainModel'
+import { artAltitude as altitude } from './cathedralGrade'
 import survey from './survey.json'
 
 const specs={

@@ -1,7 +1,8 @@
 import { expect,test } from 'vitest'
 import { Box3,Mesh,Vector3,type Material } from 'three'
 import { createArchitecture,mappedBuildings,buildingSpec,CATHEDRAL,PALACE } from './architecture'
-import { altitude,dem } from './terrainModel'
+import { dem } from './terrainModel'
+import { artAltitude as altitude } from './cathedralGrade'
 import survey from './survey.json'
 
 test('architecture preserves all fully supported building IDs and excludes partial footprints',()=>{

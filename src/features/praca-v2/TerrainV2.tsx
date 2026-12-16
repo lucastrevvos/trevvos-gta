@@ -9,6 +9,7 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { altitude, buildTerrain, dem, drapedSegments } from './terrainModel'
+import { artAltitude, buildArtTerrain, createCathedralSteps, walkAltitude } from './cathedralGrade'
 import survey from './survey.json'
 import { createFirstArt, FIGUEIRA } from './firstArt'
 import { createMonuments } from './monuments'
@@ -65,7 +66,8 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     orbit.maxDistance=480
     orbit.maxPolarAngle=art?Math.PI/2+.1:Math.PI/2-0.04
     orbit.target.set(0,0,-30)
-    const ground=new Mesh(buildTerrain(),new MeshStandardMaterial({vertexColors:true,roughness:1}))
+    const sceneAltitude=art?walkAltitude:altitude
+    const ground=new Mesh(art?buildArtTerrain():buildTerrain(),new MeshStandardMaterial({vertexColors:true,roughness:1}))
     if(art){ground.material.vertexColors=false;ground.material.color.set('#a69f87');ground.receiveShadow=true}
     scene.add(ground)
     if(art)scene.add(new HemisphereLight('#d5e8fb','#9a8466',2.0))
@@ -80,6 +82,8 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     if(equipmentGroup)scene.add(equipmentGroup)
     const architectureGroup=art?createArchitecture():null
     if(architectureGroup)scene.add(architectureGroup)
+    const cathedralSteps=art?createCathedralSteps():null
+    if(cathedralSteps)scene.add(cathedralSteps)
     if(artwork){
       scene.add(artwork.group)
       sun.target.position.set(FIGUEIRA.x,0,FIGUEIRA.z)
@@ -91,7 +95,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     }
     const outlines=new Group()
     const line=(paths:number[][][],color:string,offset:number)=>{
-      const g=new BufferGeometry().setAttribute('position',new Float32BufferAttribute(drapedSegments(paths,offset),3))
+      const g=new BufferGeometry().setAttribute('position',new Float32BufferAttribute(drapedSegments(paths,offset).map((v,i,vertices)=>art&&i%3===1?(artAltitude(vertices[i-1],vertices[i+1])??dem.originAltitude)-dem.originAltitude+offset:v),3))
       const l=new LineSegments(g,new LineBasicMaterial({color}))
       outlines.add(l)
     }
@@ -101,7 +105,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     const anchorGeometry=new SphereGeometry(0.65,12,8)
     const anchorMaterial=new MeshStandardMaterial({color:'#ac7135'})
     for(const r of inspect){
-      const [x,z]=r.anchor,h=altitude(x,z)
+      const [x,z]=r.anchor,h=sceneAltitude(x,z)
       if(h===null)continue
       const mark=new Mesh(anchorGeometry,anchorMaterial)
       mark.position.set(x,h-dem.originAltitude+0.85,z)
@@ -127,10 +131,10 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       render()
     }
     const locate=(x:number,z:number)=>{
-      const h=altitude(x,z)
-      if(h===null)return
+      const h=altitude(x,z),visualH=sceneAltitude(x,z)
+      if(h===null||visualH===null)return
       setPoint({x,z,h})
-      pin.position.set(x,h-dem.originAltitude+0.9,z)
+      pin.position.set(x,visualH-dem.originAltitude+0.9,z)
       pin.visible=true
       render()
     }
@@ -148,7 +152,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     const focus=(id:string)=>{
       const r=inspect.find(r=>r.id===id&&['monument','equipment','building'].includes(r.category))
       if(!r)return
-      const [x,z]=r.anchor,h=altitude(x,z)
+      const [x,z]=r.anchor,h=sceneAltitude(x,z)
       if(h===null)return
       const y=h-dem.originAltitude
       if(r.id===CATHEDRAL||r.id===PALACE){
@@ -157,7 +161,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
         const dx=plaza.anchor[0]-x,dz=plaza.anchor[1]-z,len=Math.hypot(dx,dz)
         const distance=r.id===CATHEDRAL?60:49
         const ex=x+dx/len*distance,ez=z+dz/len*distance
-        const eye=altitude(ex,ez)
+        const eye=sceneAltitude(ex,ez)
         orbit.target.set(x,base+(r.id===CATHEDRAL?11:5),z)
         camera.position.set(ex,Math.max(base+5,(eye??h)-dem.originAltitude+3.5),ez)
         orbit.update()
@@ -167,7 +171,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       const distance=r.category==='equipment'?14:r.type==='Polygon'?7:r.tags.memorial==='statue'?7:3.6
       orbit.target.set(x,y+(r.type==='Polygon'?2.0:r.tags.memorial==='statue'?2.7:1.4),z)
       const ex=x+distance*.60,ez=z+distance*.80
-      const eye=altitude(ex,ez)
+      const eye=sceneAltitude(ex,ez)
       camera.position.set(ex,Math.max(y+2,(eye??h)-dem.originAltitude+1.7),ez)
       orbit.update()
       render()
@@ -179,7 +183,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       explorer.setPlaying(enabled)
       if(!enabled){const p=explorer.position();orbit.target.set(p.x,p.y+1.15,p.z);orbit.update();render()}
     }
-    controls.current={reset,playing:setPlay,focusPlayer(){explorer?.focus()},quality(value){manualQuality=true;slowReports=0;applyQuality(value)},overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){if(architectureGroup)architectureGroup.visible=visible;render()},focus,locate}
+    controls.current={reset,playing:setPlay,focusPlayer(){explorer?.focus()},quality(value){manualQuality=true;slowReports=0;applyQuality(value)},overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){if(architectureGroup)architectureGroup.visible=visible;if(cathedralSteps)cathedralSteps.visible=visible;render()},focus,locate}
     if(mountExplorer){
       const settings=EXPLORATION_QUALITY[currentQuality]
       gl.setPixelRatio(Math.min(window.devicePixelRatio||1,settings.pixelRatio))
@@ -263,9 +267,9 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     }
   },[art,mountExplorer])
   return <section className={mountExplorer?"v2-survey v2-play":"v2-survey"} aria-label="Praça XV V2 terreno">
-    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {mountExplorer?'09':art?'07':'02'}</p><h1>{mountExplorer?'Summer Floripa · exploração a pé':art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Catedral, Palácio e arquitetura do entorno · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a>{art&&<> · <a href={mountExplorer?'/praca-xv-v2/preview':'/praca-xv-v2/explore'}>{mountExplorer?'Voltar à inspeção':'Explorar com personagem'}</a></>}</div></header>
-    {mountExplorer&&<details className="v2-play-notes"><summary>Sobre a reconstrução e limitações</summary><p>Geografia OSM, terreno aproximado e arte estilizada. Mobiliário, canteiros internos e edifícios parciais ainda incompletos. Colisores estimados. Consulte a <a href="/praca-xv-v2/preview">inspeção gráfica</a> e a <a href="/praca-xv-v2">planta espacial</a> para detalhes.</p></details>}
-    {!mountExplorer&&<div className="v2-notice">{art?<><strong>Primeira cena artística, não praça completa.</strong> Figueira em posição OSM; altura e DAP publicados, copa estimada. Caminhos com largura estimada e pedra autoral, sem reproduzir os mosaicos de Hassis. 13 árvores adicionais em pontos OSM (3 dentro, 10 no entorno), com porte e espécie não verificados. Os cinco jardins cadastrados ficam no entorno. Canteiros internos sem levantamento permanecem neutros. Seis monumentos em posições OSM; formas, alturas e orientações estilizadas, sem retratos certificados. Banca, floricultura e posto representados pelos footprints OSM, com exteriores aproximados e situação atual não vistoriada. Arquitetura: {mappedBuildings().length} edifícios dentro da grade, incluindo Catedral e Palácio; fachadas autorais estilizadas e alturas OSM ou estimadas. Prédios cortados pelo recorte permanecem sem modelo.</>:<><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</>}</div>}
+    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'10':'02'}</p><h1>{mountExplorer?'Summer Floripa · exploração a pé':art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Catedral, Palácio e arquitetura do entorno · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a>{art&&<> · <a href={mountExplorer?'/praca-xv-v2/preview':'/praca-xv-v2/explore'}>{mountExplorer?'Voltar à inspeção':'Explorar com personagem'}</a></>}</div></header>
+    {mountExplorer&&<details className="v2-play-notes"><summary>Sobre a reconstrução e limitações</summary><p>Geografia OSM, terreno aproximado e arte estilizada. Catedral: ajuste local estimado de relevo e escada central; interior fechado. Mobiliário, canteiros internos e edifícios parciais ainda incompletos. Colisores estimados. Consulte a <a href="/praca-xv-v2/preview">inspeção gráfica</a> e a <a href="/praca-xv-v2">planta espacial</a> para detalhes.</p></details>}
+    {!mountExplorer&&<div className="v2-notice">{art?<><strong>Primeira cena artística, não praça completa.</strong> Figueira em posição OSM; altura e DAP publicados, copa estimada. Caminhos com largura estimada e pedra autoral, sem reproduzir os mosaicos de Hassis. 13 árvores adicionais em pontos OSM (3 dentro, 10 no entorno), com porte e espécie não verificados. Os cinco jardins cadastrados ficam no entorno. Canteiros internos sem levantamento permanecem neutros. Seis monumentos em posições OSM; formas, alturas e orientações estilizadas, sem retratos certificados. Banca, floricultura e posto representados pelos footprints OSM, com exteriores aproximados e situação atual não vistoriada. Arquitetura: {mappedBuildings().length} edifícios dentro da grade, incluindo Catedral e Palácio; fachadas autorais estilizadas e alturas OSM ou estimadas. Prédios cortados pelo recorte permanecem sem modelo. Catedral: correção artística local de cotas e escada central estimada; DEM técnico preservado.</>:<><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</>}</div>}
     {!mountExplorer&&<div className="v2-metrics">
       <div><small>Amostras do recorte</small><strong>{dem.heights.length.toLocaleString('pt-BR')}</strong></div>
       <div><small>Dimensões da malha</small><strong>{dem.bounds[2]-dem.bounds[0]} × {dem.bounds[3]-dem.bounds[1]} m</strong></div>
@@ -306,9 +310,9 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       }}><option value="">Selecionar…</option>{inspect.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
       {art&&<button disabled={Boolean(mountExplorer)&&playing||!inspect.some(r=>r.id===selected&&['monument','equipment','building'].includes(r.category))} onClick={()=>controls.current?.focus(selected)}>{inspect.find(r=>r.id===selected)?.category==='building'?'Aproximar edifício':inspect.find(r=>r.id===selected)?.category==='equipment'?'Aproximar equipamento':'Aproximar monumento'}</button>}
       {point?<section className="v2-detail" aria-label="Cota consultada"><h3>Cota aproximada</h3><p><strong>{point.h.toFixed(2)} m</strong> no referencial vertical da fonte</p><p>X {point.x.toFixed(2)} m · Z {point.z.toFixed(2)} m</p><p>Y local {(point.h-dem.originAltitude).toFixed(2)} m · origem {dem.originAltitude} m</p></section>:<p>Nenhum ponto consultado.</p>}
-      <h3>Limites</h3><p>Não foram alterados valores DEM para acomodar futuras construções. A interpolação segue a triangulação da superfície. Sem extrapolação fora da grade.</p>
+      <h3>Limites</h3><p>DEM original preservado. Na arte, há ajuste local estimado junto à Catedral; as cotas consultadas continuam sendo do DEM original. Sem extrapolação fora da grade.</p>
       <p>Este visual de inspeção não é a direção artística final do jogo.</p></div>
     </aside></div>
-    <section className="v2-gaps"><h2>Fontes</h2><p>Elevação: Mapzen / Tilezen, USGS e NOAA; <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. <a href={dem.source}>Tile de origem</a>. <a href="/data/graphics-lab/LICENSE.txt">Atribuição e limitações</a>.</p><p>Traçados: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>. Geometrias e âncoras não foram deslocadas.</p><p>{mountExplorer?'V2.09 integra exploração e minimapa. Homologação humana pendente.':art?'V2.07 inclui Catedral, Palácio e volumes do entorno. V2.03 aceita com ressalvas pelo PO. Canteiros internos, mobiliário e edifícios parciais pendentes.':'Etapa 02 provisória; o PO autorizou avançar com os dados disponíveis.'}</p></section>
+    <section className="v2-gaps"><h2>Fontes</h2><p>Elevação: Mapzen / Tilezen, USGS e NOAA; <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. <a href={dem.source}>Tile de origem</a>. <a href="/data/graphics-lab/LICENSE.txt">Atribuição e limitações</a>.</p><p>Traçados: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>. Geometrias e âncoras não foram deslocadas.</p><p>{mountExplorer?'V2.10 ajusta a fundação da Catedral e a escadaria central. Homologação humana pendente.':art?'V2.07 inclui Catedral, Palácio e volumes do entorno. V2.03 aceita com ressalvas pelo PO. Canteiros internos, mobiliário e edifícios parciais pendentes.':'Etapa 02 provisória; o PO autorizou avançar com os dados disponíveis.'}</p></section>
   </section>
 }

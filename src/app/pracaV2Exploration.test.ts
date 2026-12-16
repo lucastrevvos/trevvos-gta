@@ -3,6 +3,7 @@ import {blocked,moveWithCollisions,PLAYER_RADIUS} from '../features/graphics-lab
 import {updatePlayer,stopPlayer,PLAYER_CONFIG} from '../features/graphics-lab/player'
 import {createExplorationWorld,explorationBounds,ground} from './pracaV2Exploration'
 import survey from '../features/praca-v2/survey.json'
+import {centralStair} from '../features/praca-v2/cathedralGrade'
 
 test('spawn on a mapped path junction is free and can walk and run at real scale',()=>{
   const w=createExplorationWorld(),p=w.player
@@ -47,4 +48,20 @@ test('rectangular DEM guard is continuous and ground outside is unsupported',()=
   expect(hit.point.x).toBeLessThanOrEqual(b.maxX-PLAYER_RADIUS)
   expect(Number.isFinite(ground(hit.point.x,hit.point.z))).toBe(true)
   expect(Number.isNaN(ground(b.maxX+2,0))).toBe(true)
+})
+
+test('player climbs the mapped central stair and cannot enter the solid cathedral',()=>{
+  const w=createExplorationWorld(),p=w.player
+  const {upper,lower,length}=centralStair
+  const ux=(upper[0]-lower[0])/length,uz=(upper[1]-lower[1])/length
+  const x=lower[0]-ux*.5,z=lower[1]-uz*.5
+  Object.assign(p,{x,z,y:ground(x,z)+PLAYER_CONFIG.groundClearance})
+  const yaw=Math.atan2(-ux,-uz)
+  const startY=p.y
+  for(let i=0;i<540;i++)updatePlayer(p,{forward:1,right:0,run:false},yaw,1/60,w.source,w.bounds,ground)
+  expect(Math.hypot(p.x-upper[0],p.z-upper[1])).toBeLessThan(1.2)
+  expect(p.y-startY).toBeGreaterThan(.7)
+  expect(p.collision).toBe('way/131337293')
+  const church=w.colliders.find(c=>c.id==='way/131337293')!
+  expect(blocked(p,church)).toBe(false)
 })

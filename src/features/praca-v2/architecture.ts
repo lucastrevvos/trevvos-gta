@@ -1,5 +1,6 @@
 import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, ShapeUtils, Vector2 } from 'three'
-import { altitude, dem } from './terrainModel'
+import { dem } from './terrainModel'
+import { artAltitude as altitude, cathedralFloor } from './cathedralGrade'
 import survey from './survey.json'
 
 export const CATHEDRAL='way/131337293'
@@ -59,7 +60,7 @@ export function createArchitecture(){
       const p:P2=[x-cx,z-cz]
       if(inside(p))surface.push(gnd(p))
     }
-    const datum=Math.max(...surface)+.08
+    const datum=r.id===CATHEDRAL?cathedralFloor-dem.originAltitude:Math.max(...surface)+.08
     const root=new Group()
     root.name=r.id
     root.position.set(cx,datum,cz)
@@ -147,8 +148,8 @@ export function createArchitecture(){
       for(const y of [.40,5.7,12.8])f.rect(0,y,w,.25,trim,.04)
       for(const p of [.16,.50,.84]){
         const x=w*p,door=p===.50?3:2.1
-        f.arch(x-door/2-.24,.3,door+.48,5.15,trim,.04)
-        f.arch(x-door/2,.42,door,4.8,'#565247',.055)
+        f.arch(x-door/2-.24,.0,door+.48,5.15,trim,.04)
+        f.arch(x-door/2,.02,door,4.8,'#565247',.055)
         for(const side of [-1,1]){
           const xx=x+side*(door/2+.42)
           f.rect(xx-.16,.4,.32,5.0,trim,.06)
