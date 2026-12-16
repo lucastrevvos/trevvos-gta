@@ -10,12 +10,12 @@ import { createThirdPersonCamera } from '../features/graphics-lab/camera'
 import { createGameLoop } from '../features/graphics-lab/gameLoop'
 import { disposeCharacter } from '../shared/avatarAsset'
 import { dem } from '../features/praca-v2/terrainModel'
-import { walkAltitude } from '../features/praca-v2/cathedralGrade'
+import { urbanWalkAltitude } from '../features/praca-v2/sidewalks'
 import survey from '../features/praca-v2/survey.json'
 import type { MountExplorer } from '../features/praca-v2/explorationContract'
 
 export const ground=(x:number,z:number)=>{
-  const h=walkAltitude(x,z)
+  const h=urbanWalkAltitude(x,z)
   return h===null?NaN:h-dem.originAltitude
 }
 export const explorationBounds={minX:dem.bounds[0]+1,minZ:dem.bounds[1]+1,maxX:dem.bounds[2]-1,maxZ:dem.bounds[3]-1}

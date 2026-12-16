@@ -7,6 +7,7 @@ import { clipSegment, dem } from './terrainModel'
 import { artAltitude as altitude, buildArtTerrain as buildTerrain } from './cathedralGrade'
 import survey from './survey.json'
 import { createRoadSurfaces } from './roadSurfaces'
+import { createSidewalks } from './sidewalks'
 
 const fig=survey.records.find(r=>r.id==='node/5711754286')!
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!
@@ -359,8 +360,9 @@ export function createMappedVegetation(){
 
 export function createFirstArt(){
   const group=new Group(),paving=createPaving()
-  const vegetation=createMappedVegetation(),roads=createRoadSurfaces()
+  const vegetation=createMappedVegetation(),roads=createRoadSurfaces(),sidewalks=createSidewalks()
   const roadGroup=new Group();roadGroup.name='V2.12 / vias cadastradas';roadGroup.add(...roads.meshes)
-  group.add(paving.mesh,createFigueira(),vegetation.group,roadGroup)
-  return {group,vegetation:vegetation.group,roads:roadGroup,textures:[...paving.textures,vegetation.texture,...roads.textures] as Texture[]}
+  const sidewalkGroup=new Group();sidewalkGroup.name='V2.13 / calçadas estimadas';sidewalkGroup.add(...sidewalks.meshes)
+  group.add(paving.mesh,createFigueira(),vegetation.group,roadGroup,sidewalkGroup)
+  return {group,vegetation:vegetation.group,roads:roadGroup,sidewalks:sidewalkGroup,textures:[...paving.textures,vegetation.texture,...roads.textures,...sidewalks.textures] as Texture[]}
 }
