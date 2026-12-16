@@ -142,3 +142,43 @@ e teste Playwright de exploração/colisão/retorno ao convencional. CI do PR
 experimental verificará `npm run check`; resultados da suíte local completa
 não foram recuperados. Não houve nova medição, mudança de mapa ou merge.
 Homologação humana e eventual iteração visual adicional ainda pendentes.
+
+## Iteração 2 — Praça XV inteira (16/12/2026)
+
+O PO alterou o escopo: não basta o estudo de 30×30 m da banca. A praça toda
+é a unidade artística, sem expansão geográfica. Commit de implementação
+`f09ac611` inicia a transição; a versão convencional permanece disponível.
+
+Referências de observação (não incorporadas como assets):
+- https://ocp.news/cotidiano/pesquisadores-revelam-a-origem-da-figueira-da-praca-xv-em-floripa — fotografia da Figueira, 2024, troncos, galhos, apoios e sombras.
+- https://guia.melhoresdestinos.com.br/praca-xv-de-novembro-65-812-l.html — mosaicos, vegetação, bancos e grades.
+- https://commons.wikimedia.org/wiki/File:Pra%C3%A7a_XV_de_Novembro_%28Florian%C3%B3polis%29_by_K%C3%A1tia_C._Oliveira_02.jpg — jardim e Figueira, fotografia de 2023.
+- https://noticias.ufsc.br/2024/05/pesquisadores-da-ufsc-finalizam-sequenciamento-genetico-da-figueira-da-praca-xv/ — identificação da Figueira e contexto das palmeiras.
+
+O polígono OSM way/130549883 possui quatro pontos de árvores no snapshot
+interno (incluindo a Figueira) e diversos caminhos. As fotos mostram uma
+cobertura vegetal muito mais rica. Não há contornos completos dos canteiros
+no levantamento versionado. `plazaLandscape.ts` propõe áreas plantadas
+**inferidas** de faces simples fechadas entre caminhos mapeados, retirando
+corredores de circulação e footprints relevantes. Não é levantamento real
+dos canteiros, nem afirmação sobre espécie/posição de cada planta. O
+revestimento e a vegetação rasteira são visuais, sem novos colisores ou
+alterações do DEM. Os canteiros deverão ser substituídos por contornos
+verificados; não instalar cercas nem impedir circulação antes dessa validação.
+
+O pavimento artístico agora cobre toda a praça e transiciona suavemente
+para o contexto próximo; o padrão das pedras continua aproximado. As árvores
+mapeadas no polígono recebem copas orgânicas com normais suavizadas, e a
+Figueira preserva sua estrutura/apoios e usa o novo tratamento de copa.
+A paleta do contexto e o preenchimento luminoso foram ajustados somente no
+modo Summer. A aparência das fachadas, monumentos e demais equipamentos
+continua pendente de refinamento baseado em referências. A entrada padrão
+Summer passa a usar o preset da praça; os demais pontos continuam disponíveis.
+
+**Validação pendente:** os benchmarks, capturas e vídeo anteriores deste
+relatório correspondem exclusivamente a `5d623c3`. Não são evidência do
+novo código. O teste unitário foi atualizado para verificar a seleção de
+árvores reais, canteiros inferidos dentro da praça, limite da vegetação,
+igualdade física e ciclo de vida. Não executei localmente nem capturei
+render do novo commit; aguardar CI e playtest, medir custos antes de aceitar.
+Nenhuma afirmação de realismo alcançado, FPS ou aprovação visual nesta iteração.
