@@ -13,9 +13,11 @@ import { dem } from '../features/praca-v2/terrainModel'
 import { urbanWalkAltitude } from '../features/praca-v2/sidewalks'
 import { signalPlacements,SIGNAL_RADIUS } from '../features/praca-v2/streetFurniture'
 import survey from '../features/praca-v2/survey.json'
-import { createMobility,pauseMobility,toggleTransport,updateMobility } from '../features/graphics-lab/mobility'
+import { createMobility } from '../features/graphics-lab/mobility'
 import { createBicycleVisual } from '../features/graphics-lab/bicycleVisual'
 import { BICYCLE_CONFIG } from '../features/graphics-lab/bicycle'
+import {createTransportFleet,type VehicleKind} from '../features/praca-v2/transportFleet'
+import {createScooterVisual} from '../features/praca-v2/scooterVisual'
 import type { MountExplorer } from '../features/praca-v2/explorationContract'
 
 export const ground=(x:number,z:number)=>{
@@ -73,7 +75,9 @@ export function createV2Mobility(world:ReturnType<typeof createExplorationWorld>
 export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacles,render,status,snapshot})=>{
   const world=createExplorationWorld(),{player}=world
   const {mobility,mobilityWorld}=createV2Mobility(world)
-  const bikeVisual=createBicycleVisual()
+  const fleet=createTransportFleet(mobility,player,mobilityWorld)
+  const bikeVisual=createBicycleVisual(),scooterVisual=createScooterVisual()
+  scooterVisual.update(fleet.vehicles.scooter.bicycle,false);scene.add(scooterVisual.model)
   bikeVisual.update(mobility.bicycle,false);scene.add(bikeVisual.model)
   const canvas=renderer.domElement,abort=new AbortController()
   const orbit:Orbit={yaw:0,pitch:.32,distance:5.5}
@@ -87,17 +91,20 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   const publish=(fps=0,cpuRenderMs=0)=>{
     if(disposed||!visual)return
     const a=visual.snapshot()
-    snapshot({x:player.x,y:player.y,z:player.z,heading:player.heading,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs,transport:{mode:mobility.mode,near:Math.hypot(player.x-mobility.bicycle.x,player.z-mobility.bicycle.z)<=2.4,message:mobility.message,parked:{x:mobility.bicycle.x,z:mobility.bicycle.z}}})
+    snapshot({x:player.x,y:player.y,z:player.z,heading:player.heading,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs,transport:fleet.snapshot()})
   }
   const updateVisual=(delta:number)=>{
-    bikeVisual.update(mobility.bicycle,mobility.mode==='bicycle')
-    visual?.update(mobility.mode==='bicycle'?{...player,cycling:{phase:mobility.bicycle.pedalPhase,steer:mobility.bicycle.steer,lean:mobility.bicycle.lean,pitch:mobility.bicycle.pitch}}:player,delta)
+    const mode=fleet.mode()
+    bikeVisual.update(mobility.bicycle,mode==='bicycle')
+    scooterVisual.update(fleet.vehicles.scooter.bicycle,mode==='scooter')
+    const vehicle=mode==='foot'?null:fleet.vehicles[mode].bicycle
+    visual?.update(vehicle?{...player,cycling:{standing:mode==='scooter',phase:vehicle.pedalPhase,steer:vehicle.steer,lean:vehicle.lean,pitch:vehicle.pitch}}:player,delta)
   }
-  const interact=()=>{if(!disposed&&!failed&&playing&&visual){toggleTransport(mobility,player,mobilityWorld);updateVisual(0);publish();render()}}
+  const interact=(kind?:VehicleKind)=>{if(!disposed&&!failed&&playing&&visual){fleet.interact(kind);updateVisual(0);publish();render()}}
   function stop(){
     loop?.dispose();loop=undefined
     input?.dispose();input=undefined
-    pauseMobility(mobility,player)
+    fleet.pause()
     if(visual){updateVisual(0);publish()}
   }
   function fail(){
@@ -108,13 +115,13 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   }
   function start(){
     if(disposed||failed||!visual||loop||!playing)return
-    input=attachLabInput(canvas,orbit,()=>pauseMobility(mobility,player),interact)
+    input=attachLabInput(canvas,orbit,()=>fleet.pause(),interact)
     follow(player,orbit,0)
     render()
     loop=createGameLoop(delta=>{
       if(!input||!visual)return
       const before=performance.now()
-      updateMobility(mobility,player,input.read(),orbit.yaw,delta,mobilityWorld)
+      fleet.update(input.read(),orbit.yaw,delta)
       physicsMs=performance.now()-before
       updateVisual(delta)
       follow(player,orbit,delta)
@@ -139,7 +146,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   // rearming a session after a context loss or route change.
   queueMicrotask(()=>{if(!disposed)void load()})
   return {
-    interact:()=>{interact();canvas.focus({preventScroll:true})},
+    interact:(kind?:VehicleKind)=>{interact(kind);canvas.focus({preventScroll:true})},
     position:()=>({x:player.x,y:player.y,z:player.z}),
     focus:()=>{if(!disposed&&!failed&&playing)canvas.focus({preventScroll:true})},
     setPlaying(enabled){
@@ -155,6 +162,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
       stop()
       if(visual){visual.dispose();disposeCharacter(visual.model);visual=undefined}
       disposeCharacter(bikeVisual.model)
+      disposeCharacter(scooterVisual.model)
     }
   }
 }

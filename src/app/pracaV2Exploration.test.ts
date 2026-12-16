@@ -4,6 +4,7 @@ import {updatePlayer,stopPlayer,PLAYER_CONFIG} from '../features/graphics-lab/pl
 import {createExplorationWorld,createV2Mobility,explorationBounds,ground} from './pracaV2Exploration'
 import {toggleTransport,updateMobility,pauseMobility} from '../features/graphics-lab/mobility'
 import {BICYCLE_CONFIG} from '../features/graphics-lab/bicycle'
+import {createTransportFleet,SCOOTER_CONFIG} from '../features/praca-v2/transportFleet'
 import survey from '../features/praca-v2/survey.json'
 import {signalPlacements,SIGNAL_RADIUS} from '../features/praca-v2/streetFurniture'
 import {centralStair,palaceEntrance} from '../features/praca-v2/cathedralGrade'
@@ -115,4 +116,30 @@ test('V2 bicycle starts close by, can mount, pedal, brake and dismount without e
   expect(world.colliders.every(c=>!blocked(p,c))).toBe(true)
   expect(Math.hypot(p.x-m.bicycle.x,p.z-m.bicycle.z)).toBeCloseTo(1.5,5)
   pauseMobility(m,p)
+})
+
+test('V2 fleet keeps both vehicles distinct and supports scooter selection, braking and safe parking',()=>{
+  const world=createExplorationWorld(),p=world.player
+  const {mobility,mobilityWorld}=createV2Mobility(world)
+  const fleet=createTransportFleet(mobility,p,mobilityWorld)
+  const bike=fleet.snapshot().parked, scooter=fleet.snapshot().scooter
+  expect(fleet.snapshot().near).toBe(true)
+  expect(fleet.snapshot().nearScooter).toBe(true)
+  expect(Math.hypot(bike.x-scooter.x,bike.z-scooter.z)).toBeGreaterThan(BICYCLE_CONFIG.radius+SCOOTER_CONFIG.radius)
+  expect(SCOOTER_CONFIG.maxStepHeight).toBeLessThan(BICYCLE_CONFIG.maxStepHeight)
+  expect(fleet.interact('scooter')).toBe(true)
+  expect(fleet.mode()).toBe('scooter')
+  for(let i=0;i<90;i++)fleet.update({forward:1,right:0,run:false},0,1/60)
+  expect(p.distance).toBeGreaterThan(.5)
+  expect(p.speed).toBeLessThanOrEqual(SCOOTER_CONFIG.maxSpeed+.01)
+  expect(fleet.vehicles.scooter.bicycle.wheelAngle).toBeGreaterThan(0)
+  expect(fleet.snapshot().parked).toEqual(bike)
+  expect(fleet.interact()).toBe(true)
+  for(let i=0;i<180&&fleet.mode()==='scooter';i++)fleet.update({forward:0,right:0,run:false},0,1/60)
+  expect(fleet.mode()).toBe('foot')
+  expect(p.speed).toBe(0)
+  expect(world.colliders.every(c=>!blocked(p,c))).toBe(true)
+  expect(fleet.snapshot().parked).toEqual(bike)
+  expect(fleet.snapshot().nearScooter).toBe(true)
+  fleet.pause()
 })

@@ -26,6 +26,8 @@ export function createMobility(
   }
 }
 export type MobilityState = ReturnType<typeof createMobility>
+export type MobilityProfile={config:typeof BICYCLE_CONFIG;label:string;id:string}
+const DEFAULT_PROFILE:MobilityProfile={config:BICYCLE_CONFIG,label:'Bicicleta',id:'mobility/bicycle'}
 function free(p: Point, radius: number, w: MobilityWorld) {
   const box = {
       minX: p.x - radius,
@@ -64,7 +66,7 @@ function pathClear(from: Point, to: Point, w: MobilityWorld) {
     })
   )
 }
-function dismount(m: MobilityState, p: PlayerState, w: MobilityWorld) {
+function dismount(m: MobilityState, p: PlayerState, w: MobilityWorld, profile:MobilityProfile) {
   const bike = m.bicycle
   for (const side of [-1, 1]) {
     const point = {
@@ -80,7 +82,7 @@ function dismount(m: MobilityState, p: PlayerState, w: MobilityWorld) {
       })
       m.mode = 'foot'
       m.dismountRequested = false
-      m.message = 'Bicicleta estacionada. E para montar por proximidade.'
+      m.message = profile===DEFAULT_PROFILE?'Bicicleta estacionada. E para montar por proximidade.':profile.label+' estacionado. E para montar por proximidade.'
       return true
     }
   }
@@ -91,7 +93,8 @@ function dismount(m: MobilityState, p: PlayerState, w: MobilityWorld) {
 export function toggleTransport(
   m: MobilityState,
   p: PlayerState,
-  w: MobilityWorld
+  w: MobilityWorld,
+  profile:MobilityProfile=DEFAULT_PROFILE
 ) {
   if (m.mode === 'bicycle') {
     if (m.bicycle.speed > 0.2 || !m.bicycle.grounded) {
@@ -99,7 +102,7 @@ export function toggleTransport(
       m.message = 'Freando para desmontar…'
       return true
     }
-    return dismount(m, p, w)
+    return dismount(m, p, w, profile)
   }
   const b = m.bicycle
   if (
@@ -107,7 +110,7 @@ export function toggleTransport(
     !p.grounded ||
     !b.grounded ||
     p.speed > 0.4 ||
-    !free(b, BICYCLE_CONFIG.radius, {
+    !free(b, profile.config.radius, {
       playable: w.playable,
       surface: w.surface,
       slope: w.slope,
@@ -116,14 +119,14 @@ export function toggleTransport(
     !pathClear(p, b, w)
   ) {
     m.message =
-      'Aproxime-se da bicicleta e pare em uma área livre para montar (E).'
+      profile===DEFAULT_PROFILE?'Aproxime-se da bicicleta e pare em uma área livre para montar (E).':'Aproxime-se do veículo e pare em uma área livre para montar (E).'
     return false
   }
   stopBicycle(b)
   stopPlayer(p)
   Object.assign(p, { x: b.x, y: b.y, z: b.z, heading: b.heading })
   m.mode = 'bicycle'
-  m.message = 'Bicicleta experimental · E para frear e desmontar.'
+  m.message = profile.label+' experimental · E para frear e desmontar.'
   return true
 }
 export function pauseMobility(m: MobilityState, p: PlayerState) {
@@ -137,7 +140,8 @@ export function updateMobility(
   input: PlayerInput,
   yaw: number,
   dt: number,
-  w: MobilityWorld
+  w: MobilityWorld,
+  profile:MobilityProfile=DEFAULT_PROFILE
 ) {
   if (m.mode === 'foot') {
     const floor = w.surface(m.bicycle.x, m.bicycle.z)
@@ -157,7 +161,7 @@ export function updateMobility(
         surface: w.surface,
         slope: w.slope,
         collisionSource: w.bicycleCollisionSource ?? w.collisionSource
-      }
+      },profile.config
     )
     const b = m.bicycle
     Object.assign(p, {
@@ -180,14 +184,14 @@ export function updateMobility(
     p.distance += b.distance - previousDistance
     if (m.dismountRequested && b.speed <= 0.2 && b.grounded) {
       stopBicycle(b)
-      dismount(m, p, w)
+      dismount(m, p, w, profile)
     }
   } else {
     const parked: Collider = {
-      id: 'mobility/bicycle',
+      id: profile.id,
       type: 'circle',
       center: m.bicycle,
-      radius: BICYCLE_CONFIG.radius
+      radius: profile.config.radius
     }
     updatePlayer(
       p,

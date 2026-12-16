@@ -83,7 +83,7 @@ export function createCharacterVisual(
       if (motion.cycling) {
         model.position.set(
           motion.x,
-          motion.y + (kind === 'human' ? 0.08 : 0.22),
+          motion.y + (motion.cycling.standing?.195:kind === 'human' ? 0.08 : 0.22),
           motion.z
         )
         model.rotation.set(0, Math.PI - motion.heading, 0)
