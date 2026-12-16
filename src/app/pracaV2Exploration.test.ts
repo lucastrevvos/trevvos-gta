@@ -3,6 +3,7 @@ import {blocked,moveWithCollisions,PLAYER_RADIUS} from '../features/graphics-lab
 import {updatePlayer,stopPlayer,PLAYER_CONFIG} from '../features/graphics-lab/player'
 import {createExplorationWorld,explorationBounds,ground} from './pracaV2Exploration'
 import survey from '../features/praca-v2/survey.json'
+import {signalPlacements,SIGNAL_RADIUS} from '../features/praca-v2/streetFurniture'
 import {centralStair,palaceEntrance} from '../features/praca-v2/cathedralGrade'
 
 test('spawn on a mapped path junction is free and can walk and run at real scale',()=>{
@@ -78,4 +79,17 @@ test('player reaches the palace exterior without crossing its solid footprint',(
   expect(p.collision).toBe('way/150819853')
   expect(blocked(p,w.colliders.find(c=>c.id==='way/150819853')!)).toBe(false)
   expect(p.y).toBeCloseTo(ground(p.x,p.z)+PLAYER_CONFIG.groundClearance,4)
+})
+
+test('rendered signal supports are guarded by matching physical circles',()=>{
+  const w=createExplorationWorld()
+  for(const p of signalPlacements()){
+    const c=w.colliders.find(c=>c.id===p.id)!
+    expect(c.type).toBe('circle')
+    if(c.type==='circle'){
+      expect(c.center).toEqual({x:p.x,z:p.z})
+      expect(c.radius).toBe(SIGNAL_RADIUS)
+      expect(blocked({x:p.x,z:p.z},c)).toBe(true)
+    }
+  }
 })
