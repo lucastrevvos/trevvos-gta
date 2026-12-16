@@ -15,12 +15,14 @@ import { createMonuments } from './monuments'
 import { createEquipment } from './equipment'
 import { createArchitecture, mappedBuildings, CATHEDRAL, PALACE } from './architecture'
 import type { ExplorerController, ExplorerSnapshot, ExplorerStatus, MountExplorer } from './explorationContract'
+import { EXPLORATION_QUALITY, prepareFoliageDetail, type ExplorationQuality } from './explorationQuality'
 import './survey.css'
 
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!
 const inspect=survey.records.filter(r=>['equipment','monument','tree','garden'].includes(r.category)||['way/131337293','way/150819853'].includes(r.id))
-type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;architecture:(visible:boolean)=>void;focus:(id:string)=>void;playing:(enabled:boolean)=>void;focusPlayer:()=>void;locate:(x:number,z:number)=>void}
+type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;architecture:(visible:boolean)=>void;focus:(id:string)=>void;playing:(enabled:boolean)=>void;focusPlayer:()=>void;quality:(value:ExplorationQuality)=>void;locate:(x:number,z:number)=>void}
 type Point={x:number;z:number;h:number}
+const initialQuality=():ExplorationQuality=>new URLSearchParams(window.location.search).get('quality')==='low'?'low':'balanced'
 export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?:MountExplorer}){
   const host=useRef<HTMLDivElement>(null),controls=useRef<Controls|null>(null)
   const [error,setError]=useState('')
@@ -34,15 +36,18 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
   const [playing,setPlaying]=useState(true)
   const [explorerStatus,setExplorerStatus]=useState<ExplorerStatus>('loading')
   const [snapshot,setSnapshot]=useState<ExplorerSnapshot|null>(null)
+  const [quality,setQuality]=useState<ExplorationQuality>(initialQuality)
+  const [automaticLow,setAutomaticLow]=useState(false)
   useEffect(()=>{
     const element=host.current
     if(!element)return
     let active=true
     let followPlayer=Boolean(mountExplorer)
     let explorer:ExplorerController|undefined
+    let currentQuality=initialQuality(),manualQuality=new URLSearchParams(window.location.search).has('quality'),slowReports=0
     let renderer:WebGLRenderer|undefined
     try{
-      renderer=new WebGLRenderer({antialias:true,alpha:false})
+      renderer=new WebGLRenderer({antialias:!mountExplorer,alpha:false})
     }catch{
       queueMicrotask(()=>{if(active)setError('WebGL indisponível neste navegador. A tabela de cotas continua acessível.')})
       return ()=>{active=false}
@@ -79,7 +84,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       sun.target.position.set(FIGUEIRA.x,0,FIGUEIRA.z)
       scene.add(sun.target)
       sun.castShadow=true
-      sun.shadow.mapSize.set(2048,2048)
+      sun.shadow.mapSize.set(mountExplorer?1024:2048,mountExplorer?1024:2048)
       const sc=sun.shadow.camera;sc.left=-35;sc.right=35;sc.top=35;sc.bottom=-35;sc.near=10;sc.far=270;sc.updateProjectionMatrix()
       sun.shadow.normalBias=.035;sun.shadow.bias=-.00015
     }
@@ -110,6 +115,16 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     pin.visible=false
     scene.add(pin)
     const render=()=>{if(active)gl.render(scene,camera)}
+    const setFoliage=mountExplorer&&artwork?prepareFoliageDetail(artwork.group):null
+    const applyQuality=(value:ExplorationQuality)=>{
+      if(!mountExplorer)return
+      currentQuality=value
+      const settings=EXPLORATION_QUALITY[value]
+      gl.setPixelRatio(Math.min(window.devicePixelRatio||1,settings.pixelRatio))
+      gl.shadowMap.enabled=settings.shadows
+      setFoliage?.(value)
+      render()
+    }
     const locate=(x:number,z:number)=>{
       const h=altitude(x,z)
       if(h===null)return
@@ -163,8 +178,13 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       explorer.setPlaying(enabled)
       if(!enabled){const p=explorer.position();orbit.target.set(p.x,p.y+1.15,p.z);orbit.update();render()}
     }
-    controls.current={reset,playing:setPlay,focusPlayer(){explorer?.focus()},overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){if(architectureGroup)architectureGroup.visible=visible;render()},focus,locate}
-    gl.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
+    controls.current={reset,playing:setPlay,focusPlayer(){explorer?.focus()},quality(value){manualQuality=true;slowReports=0;applyQuality(value)},overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){if(architectureGroup)architectureGroup.visible=visible;render()},focus,locate}
+    if(mountExplorer){
+      const settings=EXPLORATION_QUALITY[currentQuality]
+      gl.setPixelRatio(Math.min(window.devicePixelRatio||1,settings.pixelRatio))
+      gl.shadowMap.enabled=settings.shadows
+      setFoliage?.(currentQuality)
+    }else gl.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
     gl.domElement.setAttribute('aria-label','Terreno tridimensional da Praça XV')
     element.append(gl.domElement)
     const resize=()=>{
@@ -200,7 +220,16 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       artwork?.group.getObjectByName(FIGUEIRA.id)?.traverse(o=>{if(o instanceof Mesh&&!(o instanceof InstancedMesh))obstacles.push(o)})
       for(const tree of artwork?.vegetation.children??[])if(tree instanceof Group)tree.traverse(o=>{if(o instanceof Mesh&&!(o instanceof InstancedMesh))obstacles.push(o)})
       try{
-        explorer=mountExplorer({scene,camera,renderer:gl,obstacles,render,status:s=>{if(active)setExplorerStatus(s)},snapshot:s=>{if(active)setSnapshot(s)}})
+        explorer=mountExplorer({scene,camera,renderer:gl,obstacles,render,status:s=>{if(active)setExplorerStatus(s)},snapshot:s=>{
+          if(!active)return
+          setSnapshot(s)
+          if(!manualQuality&&followPlayer&&currentQuality==='balanced'&&s.fps>0){
+            slowReports=s.fps<5?slowReports+1:0
+            if(slowReports>=3){
+              setQuality('low');setAutomaticLow(true);applyQuality('low')
+            }
+          }
+        }})
       }catch{
         queueMicrotask(()=>{if(active)setExplorerStatus('error')})
       }
@@ -247,6 +276,8 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       {error&&<p role="alert">{error}</p>}
       {mountExplorer&&<section className="v2-explore-hud" aria-label="Exploração a pé">
         <p role="status" aria-label="Estado da exploração">{explorerStatus==='ready'?'Personagem pronto':explorerStatus==='loading'?'Carregando personagem…':'Personagem indisponível'}</p>
+        <label>Qualidade da exploração <select aria-label="Qualidade da exploração" value={quality} onChange={e=>{const value=e.target.value==='low'?'low':'balanced';setQuality(value);setAutomaticLow(false);controls.current?.quality(value)}}><option value="balanced">Equilibrado · sombras</option><option value="low">Leve · sem sombras, resolução e folhas reduzidas</option></select></label>
+        {automaticLow&&<p>Perfil leve ativado automaticamente devido à baixa taxa de quadros. Você pode voltar ao equilibrado.</p>}
         <p>{playing?'WASD / setas para andar · Shift para correr · arrastar para girar · roda para zoom. Clique em Controlar personagem para focar.':'Câmera livre · arraste, desloque e aproxime. O personagem permanece no mesmo ponto.'}</p>
         <p><output aria-label="Distância percorrida">{(snapshot?.distance??0).toFixed(2)}</output> m · <output aria-label="Velocidade em metros por segundo">{(snapshot?.speed??0).toFixed(2)}</output> m/s · <output aria-label="Animação atual">{snapshot?.animation??'idle'}</output></p>
         <p>Posição: <output aria-label="Posição do personagem">{snapshot?snapshot.x.toFixed(2)+' / '+snapshot.z.toFixed(2):'…'}</output> · <output aria-label="Avatar">{snapshot?.avatar==='human'?'Humano CC0':snapshot?.avatar==='original'?'Original MIT (referência/fallback)':'…'}</output></p>

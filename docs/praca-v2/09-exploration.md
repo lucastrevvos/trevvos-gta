@@ -32,3 +32,18 @@ Playwright com teclado real, câmera livre/retorno e capturas.
 Não houve benchmark em hardware do PO nem inspeção visual local.
 A validação de CI e percurso humano são gates; qualidade do avatar
 continua com as ressalvas anteriores. Integração final fica fora do escopo.
+
+## Correção após CI 49741491304
+Build, testes unitários e captura artística passaram; movimento no Chromium
+SwiftShader falhou (0,11 m em vez de >1 m em 45 s). Hipótese: renderização
+contínua cara, intervalos >250 ms causam a parada prevista da física.
+Não alteramos 120 Hz, teto de delta, velocidades ou asserts de deslocamento.
+Perfil equilibrado limita DPR a 1 e sombras a 1024; leve usa DPR 0,55, sem
+sombras e 25% das instâncias de folhas, distribuídas por toda a copa.
+Sem antialias MSAA na exploração. O perfil é reversível, não altera o
+terreno, os colisores nem a posição. A inspeção original fica inalterada.
+Sem preferência explícita, três relatórios consecutivos abaixo de 5 FPS
+ativam leve e exibem aviso; escolha manual desativa a adaptação.
+O teste usa a opção pública ?quality=low para SwiftShader e registra o
+HUD de caminhada/corrida. Reexecução pendente; causa ainda não confirmada.
+Não equivale a benchmark em GPU ou aprovação de qualidade artística.
