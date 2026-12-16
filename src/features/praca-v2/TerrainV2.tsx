@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   AmbientLight, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute,
-  GridHelper, Group, LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial,
+  GridHelper, Group, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial,
   PerspectiveCamera, Raycaster, Scene, SphereGeometry, Vector2, WebGLRenderer,
   ACESFilmicToneMapping, PCFSoftShadowMap, Fog, HemisphereLight,
   type Material
@@ -13,14 +13,15 @@ import { createFirstArt, FIGUEIRA } from './firstArt'
 import './survey.css'
 
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!
-const inspect=survey.records.filter(r=>['equipment','monument'].includes(r.category)||['node/5711754286','way/131337293','way/150819853'].includes(r.id))
-type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;locate:(x:number,z:number)=>void}
+const inspect=survey.records.filter(r=>['equipment','monument','tree','garden'].includes(r.category)||['way/131337293','way/150819853'].includes(r.id))
+type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;locate:(x:number,z:number)=>void}
 type Point={x:number;z:number;h:number}
 export function TerrainV2({art=false}:{art?:boolean}){
   const host=useRef<HTMLDivElement>(null),controls=useRef<Controls|null>(null)
   const [error,setError]=useState('')
   const [point,setPoint]=useState<Point|null>(null)
   const [overlay,setOverlay]=useState(!art)
+  const [vegetation,setVegetation]=useState(true)
   const [selected,setSelected]=useState('')
   useEffect(()=>{
     const element=host.current
@@ -108,7 +109,7 @@ export function TerrainV2({art=false}:{art?:boolean}){
       orbit.update()
       render()
     }
-    controls.current={reset,overlay(visible){outlines.visible=visible;render()},locate}
+    controls.current={reset,overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},locate}
     gl.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
     gl.domElement.setAttribute('aria-label','Terreno tridimensional da Praça XV')
     element.append(gl.domElement)
@@ -150,6 +151,7 @@ export function TerrainV2({art=false}:{art?:boolean}){
       gl.domElement.removeEventListener('webglcontextlost',lost)
       const geometries=new Set<BufferGeometry>(),materials=new Set<Material>()
       scene.traverse(o=>{
+        if(o instanceof InstancedMesh)o.dispose()
         if(o instanceof Mesh||o instanceof LineSegments){
           geometries.add(o.geometry)
           for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m)
@@ -165,8 +167,8 @@ export function TerrainV2({art=false}:{art?:boolean}){
     }
   },[art])
   return <section className="v2-survey" aria-label="Praça XV V2 terreno">
-    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'03':'02'}</p><h1>{art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Petit-pavé e Figueira · estudo autoral em escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a></div></header>
-    <div className="v2-notice">{art?<><strong>Primeira cena artística, não praça completa.</strong> Figueira em posição OSM; altura e DAP publicados, copa estimada. Caminhos com largura estimada e pedra autoral, sem reproduzir os mosaicos de Hassis. Áreas sem levantamento permanecem neutras, sem árvores ou canteiros inventados.</>:<><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</>}</div>
+    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'04':'02'}</p><h1>{art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Petit-pavé, Figueira e vegetação cadastrada · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a></div></header>
+    <div className="v2-notice">{art?<><strong>Primeira cena artística, não praça completa.</strong> Figueira em posição OSM; altura e DAP publicados, copa estimada. Caminhos com largura estimada e pedra autoral, sem reproduzir os mosaicos de Hassis. 13 árvores adicionais em pontos OSM (3 dentro, 10 no entorno), com porte e espécie não verificados. Os cinco jardins cadastrados ficam no entorno. Canteiros internos sem levantamento permanecem neutros.</>:<><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</>}</div>
     <div className="v2-metrics">
       <div><small>Amostras do recorte</small><strong>{dem.heights.length.toLocaleString('pt-BR')}</strong></div>
       <div><small>Dimensões da malha</small><strong>{dem.bounds[2]-dem.bounds[0]} × {dem.bounds[3]-dem.bounds[1]} m</strong></div>
@@ -178,6 +180,7 @@ export function TerrainV2({art=false}:{art?:boolean}){
       <div ref={host} className="v2-terrain-canvas"/>
       {error&&<p role="alert">{error}</p>}
       <p className="v2-map-foot">Arraste para girar, botão direito para deslocar, roda para aproximar. Clique no solo para consultar cota. Contornos: verde escuro = praça, cinza = caminhos, ocre = âncoras/footprints cadastrados. {art?'Referências cartográficas disponíveis no seletor.':'Grade de referência: 20 × 20 m.'}</p>
+      {art&&<label className="v2-inline"><input type="checkbox" checked={vegetation} onChange={e=>{setVegetation(e.target.checked);controls.current?.vegetation(e.target.checked)}}/> Mostrar vegetação cadastrada (comparar V2.03)</label>}
       <label className="v2-inline"><input type="checkbox" checked={overlay} onChange={e=>{setOverlay(e.target.checked);controls.current?.overlay(e.target.checked)}}/> Mostrar referências OSM</label>
     </div><aside className="v2-inventory">
       <h2>Conferência de elevação</h2>
@@ -194,6 +197,6 @@ export function TerrainV2({art=false}:{art?:boolean}){
       <h3>Limites</h3><p>Não foram alterados valores DEM para acomodar futuras construções. A interpolação segue a triangulação da superfície. Sem extrapolação fora da grade.</p>
       <p>Este visual de inspeção não é a direção artística final do jogo.</p>
     </aside></div>
-    <section className="v2-gaps"><h2>Fontes</h2><p>Elevação: Mapzen / Tilezen, USGS e NOAA; <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. <a href={dem.source}>Tile de origem</a>. <a href="/data/graphics-lab/LICENSE.txt">Atribuição e limitações</a>.</p><p>Traçados: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>. Geometrias e âncoras não foram deslocadas.</p><p>{art?'Primeira avaliação gráfica pendente. Canteiros, demais árvores e arquitetura ainda não reconstruídos.':'Etapa 02 provisória; o PO autorizou avançar com os dados disponíveis.'}</p></section>
+    <section className="v2-gaps"><h2>Fontes</h2><p>Elevação: Mapzen / Tilezen, USGS e NOAA; <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. <a href={dem.source}>Tile de origem</a>. <a href="/data/graphics-lab/LICENSE.txt">Atribuição e limitações</a>.</p><p>Traçados: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>. Geometrias e âncoras não foram deslocadas.</p><p>{art?'V2.03 aceita com ressalvas pelo PO. V2.04 acrescenta somente vegetação mapeada. Canteiros internos e arquitetura pendentes.':'Etapa 02 provisória; o PO autorizou avançar com os dados disponíveis.'}</p></section>
   </section>
 }
