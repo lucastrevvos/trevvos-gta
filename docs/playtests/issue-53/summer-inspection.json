@@ -1,0 +1,18 @@
+{
+  "rows": [
+    {
+      "art": "summer",
+      "before": "18.00 / 3.24 / -45.00",
+      "collisionPosition": "22.26 / 3.94 / -51.65",
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 0 descarregadasRecursos estimados: 34.6 MiB (buffers + dados; não é VRAM). Pico: 4 regiões.0:0 ready 1113ms · 0:-1 ready 426ms · 1:0 ready 982ms · 1:-1 ready 2132ms"
+    },
+    {
+      "art": "default",
+      "before": "18.00 / 3.24 / -45.00",
+      "collisionPosition": "22.26 / 3.94 / -51.65",
+      "streaming": "4 / 6 regiões residentes · 0 pendentes · 0 descarregadasRecursos estimados: 33.3 MiB (buffers + dados; não é VRAM). Pico: 4 regiões.0:0 ready 650ms · 0:-1 ready 1450ms · 1:0 ready 1198ms · 1:-1 ready 786ms"
+    }
+  ],
+  "errors": [],
+  "external": []
+}

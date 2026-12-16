@@ -1,0 +1,38 @@
+{
+  "viewport": "1280x800 DPR1",
+  "art": "default",
+  "profile": "balanced; simulated clear 14h paused; idle human; NPCs off to isolate architecture",
+  "observationPresetSHA256": "ab95c0b595bef5aed973e384d800d26198a0c4f9bf266b207e01606fef2390ec",
+  "errors": [],
+  "externalRequests": [],
+  "views": [
+    {
+      "view": "summerCorner",
+      "camera": {
+        "label": "Summer Floripa · banca e entorno",
+        "x": 13,
+        "z": -46,
+        "yaw": -0.95,
+        "pitch": 0.18,
+        "distance": 6.3
+      },
+      "position": "13.00 / 3.04 / -46.00",
+      "geographic": "-27.5970849 / -48.5496183 / 16.54",
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "view": "newsstand",
+      "camera": {
+        "label": "Banca Praça XV",
+        "x": 18,
+        "z": -45,
+        "yaw": -0.57,
+        "pitch": 0.14,
+        "distance": 6
+      },
+      "position": "18.00 / 3.24 / -45.00",
+      "geographic": "-27.5970939 / -48.5495677 / 16.74",
+      "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ]
+}
