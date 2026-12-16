@@ -182,7 +182,7 @@ export function TerrainV2({art=false}:{art?:boolean}){
     </div><aside className="v2-inventory">
       <h2>Conferência de elevação</h2>
       <p>Selecione um elemento existente para consultar o DEM no ponto de referência (não a altura do objeto).</p>
-      <label>Elemento<select className="v2-terrain-select" value={selected} onChange={e=>{
+      <label>Elemento<select aria-label="Elemento" className="v2-terrain-select" value={selected} onChange={e=>{
         setSelected(e.target.value)
         const r=inspect.find(r=>r.id===e.target.value)
         if(r){
