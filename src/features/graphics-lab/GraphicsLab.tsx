@@ -158,7 +158,7 @@ export function GraphicsLab({city=false}:{city?:boolean}={}) {
           {snapshot?.transport?.steering.toFixed(4) ?? '0'}
         </output>
         <p>{city?'Praça XV, Largo da Alfândega, Mercado Público e corredor até a Beira-Mar Norte. Catálogo costeiro de 22 células de 256 m, até seis residentes. Modelo regional simplificado; não é a reconstrução detalhada V2.':'Praça XV → Largo da Alfândega → Mercado Público. Regiões locais de 256 m; entorno experimental limitado.'}</p>
-        {city&&<p>Carro de 80 km/h em via, guias e terrenos abertos; água e regiões indisponíveis permanecem bloqueadas. {snapshot?.transport?.car?'Carro a '+Math.round(snapshot.transport.car.distance)+' m.':'Sem vaga experimental disponível no recorte inicial.'}</p>
+        {city&&<p>Carro de 80 km/h em via, guias e terrenos abertos; água e regiões indisponíveis permanecem bloqueadas. {snapshot?.transport?.car?'Carro a '+Math.round(snapshot.transport.car.distance)+' m.':'Sem vaga experimental disponível no recorte inicial.'}</p>}
         {snapshot?.streaming ? (
           <div role="status" aria-label="Streaming geográfico">
             <p>
