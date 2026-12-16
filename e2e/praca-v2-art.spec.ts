@@ -77,5 +77,13 @@ test('first art renders native WebGL and keeps mapped inspection accessible', as
     await page.getByRole('button',{name:'Aproximar edifício'}).click()
     await canvas.screenshot({path:`test-results/v2-first-art/${name}.png`})
   }
+  const facades=page.getByRole('checkbox',{name:/Detalhes de fachadas/})
+  await expect(facades).toBeChecked()
+  await page.getByLabel('Elemento',{exact:true}).selectOption('way/138150585')
+  await page.getByRole('button',{name:'Aproximar edifício'}).click()
+  await canvas.screenshot({path:'test-results/v2-first-art/facade-v215.png'})
+  await facades.uncheck()
+  await canvas.screenshot({path:'test-results/v2-first-art/facade-v214-baseline.png'})
+  await facades.check()
   expect(errors).toEqual([])
 })
