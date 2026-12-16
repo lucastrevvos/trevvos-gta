@@ -12,12 +12,12 @@ export interface ExplorerSnapshot{
   avatar:'human'|'original'
   fallback:boolean
   fps:number
-  transport?:{mode:'foot'|'bicycle';near:boolean;message:string;parked:{x:number;z:number}}
+  transport?:{mode:'foot'|'bicycle'|'scooter';near:boolean;nearScooter?:boolean;message:string;parked:{x:number;z:number};scooter?:{x:number;z:number}}
   physicsMs:number
   cpuRenderMs:number
 }
 export interface ExplorerController{
-  interact?:()=>void
+  interact?:(kind?:'bicycle'|'scooter')=>void
   setPlaying:(enabled:boolean)=>void
   focus:()=>void
   position:()=>{x:number;y:number;z:number}
