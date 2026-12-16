@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { PracaV2 } from './PracaV2'
@@ -24,4 +25,18 @@ test('selects named real features and makes gaps explicit without a WebGL scene'
   fireEvent.click(screen.getByRole('checkbox',{name:'Árvores'}))
   expect(within(list).queryByRole('button',{name:/^Velha Figueira node\/5711754286$/})).toBeNull()
   expect(screen.getByText('ACEITE ESPACIAL PENDENTE')).toBeInTheDocument()
+})
+
+test('exports exact original geometries for external GIS comparison', async () => {
+  const exported = JSON.parse(await readFile('public/data/praca-xv-v2.geojson', 'utf8'))
+  expect(exported.type).toBe('FeatureCollection')
+  expect(exported.license).toBe('ODbL-1.0')
+  expect(exported.features).toHaveLength(survey.records.length)
+  for (const [i, record] of survey.records.entries()) {
+    expect(exported.features[i].id).toBe(record.id)
+    expect(exported.features[i].geometry).toEqual({type:record.type, coordinates:record.geometry})
+    expect(exported.features[i].properties.intersects_plaza).toBe(record.inside)
+  }
+  expect(survey.records.find(r=>r.id==='way/985862702')?.inside).toBe(false)
+  expect(survey.records.filter(r=>r.category==='garden'&&r.inside)).toHaveLength(0)
 })

@@ -18,7 +18,7 @@ const toPath = (ring: number[][]) =>
   ring.map(([x, z], i) => `${i ? 'L' : 'M'}${x},${z}`).join(' ')
 const gaps = [
   ['Arborização', '4 pontos internos no snapshot; estudo de 2026: 175 indivíduos (resultado parcial). Faltam coordenadas, espécie e porte por indivíduo.'],
-  ['Jardins e grades', 'Faltam contornos internos medidos e configuração atual do paisagismo. Não derivar canteiros de caminhos.'],
+  ['Jardins e grades', 'Nenhum dos cinco jardins OSM do recorte intersecta o polígono da praça. Faltam contornos internos medidos e configuração atual do paisagismo. Não derivar canteiros de caminhos.'],
   ['Bancos, postes e lixeiras', 'Faltam posições e orientação dos itens sem cadastro.'],
   ['Equipamentos e monumentos', 'Footprints e pontos OSM disponíveis; confirmar posição, orientação das fachadas e medidas em referência atual.'],
   ['Terreno e pavimento', 'Faltam levantamento de cotas, limites dos degraus e padrões reais de pedra. Não iniciar a modelagem nesta etapa.']
@@ -30,6 +30,9 @@ const sources = [
   ['Prefeitura — revitalização, 22/09/2026', 'https://www.floripa.sc.gov.br/radio/noticia.php?id=86'],
   ['Referência de diagnóstico arbóreo — FloripAmanhã', 'https://floripamanha.org/2026/09/floripamanha-participa-de-nova-etapa-de-revitalizacao-da-figueira-centenaria-da-praca-xv/'],
   ['Banca — reportagem e fotografia UFSC', 'https://cotidiano.sites.ufsc.br/dona-solange-e-a-resistencia-de-uma-das-bancas-de-jornais-mais-antigas-de-florianopolis%EF%BF%BC/'],
+  ['Centro Leste — anteprojeto de requalificação do entorno (2022)', 'https://redeplanejamento.pmf.sc.gov.br/pt-BR/projetos/centro-leste'],
+  ['SIGSC — ortofoto e modelos de terreno de 2010', 'https://sigsc.sc.gov.br/download/'],
+  ['GeoPortal — canais oficiais de atendimento', 'https://redeplanejamento.pmf.sc.gov.br/pt-BR/servicos/perguntas-frequentes'],
   ['Direção artística (não é fonte geográfica)', 'https://summer-afternoon.vlucendo.com/']
 ]
 export function PracaV2() {
@@ -62,7 +65,7 @@ export function PracaV2() {
       </div>
       <div className="v2-workspace">
         <div className="v2-map-panel">
-          <div className="v2-toolbar"><strong>Planta métrica</strong><div><button onClick={()=>setScale(1)} disabled={scale===1}>Visão geral</button> <button onClick={()=>setScale(2.5)} disabled={scale===2.5}>Aproximar seleção</button></div></div>
+          <div className="v2-toolbar"><strong>Planta métrica</strong> <a href="/data/praca-xv-v2.geojson" download>Exportar GeoJSON (QGIS)</a><div><button onClick={()=>setScale(1)} disabled={scale===1}>Visão geral</button> <button onClick={()=>setScale(2.5)} disabled={scale===2.5}>Aproximar seleção</button></div></div>
           <svg role="img" aria-label="Planta georreferenciada da Praça XV" viewBox={`${centerX-width/2} ${centerZ-height/2} ${width} ${height}`} className="v2-map">
             {ordered.map(({r,color})=>(
               <g key={r.id} onClick={()=>select(r)} className="v2-feature">
@@ -85,13 +88,13 @@ export function PracaV2() {
         <aside className="v2-inventory">
           <h2>Conferir elementos</h2>
           <label>Buscar nome ou ID<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ex.: Figueira, Banca, Catedral"/></label>
-          <label className="v2-inline"><input type="checkbox" checked={insideOnly} onChange={e=>setInsideOnly(e.target.checked)}/> Apenas registros que tocam o interior</label>
+          <label className="v2-inline"><input type="checkbox" checked={insideOnly} onChange={e=>setInsideOnly(e.target.checked)}/> Apenas registros que intersectam a praça</label>
           <p>{results.length} registros visíveis na lista</p>
           <div className="v2-list" aria-label="Inventário cartográfico">{results.map(r=><button key={r.id} aria-pressed={selected===r.id} onClick={()=>select(r)}><strong>{r.name}</strong><small>{r.id}</small></button>)}</div>
           <section className="v2-detail" aria-label="Elemento selecionado">
             <h3>{entry.name}</h3><p>{entry.id} · v{entry.version} · {entry.type}</p>
             <p>Âncora de conferência: X {entry.anchor[0].toFixed(2)} m · Z {entry.anchor[1].toFixed(2)} m. Para polígonos, centro da caixa envolvente; não é porta, centroide ou posição medida.</p>
-            <p>Estado: registro OSM, sem vistoria atual. Altura, orientação e material não certificados.</p>
+            <p>Relação com a praça: {entry.inside ? 'intersecta o polígono OSM' : 'entorno, fora do polígono'}. Estado: registro OSM, sem vistoria atual. Altura, orientação e material não certificados.</p>
             <a href={`https://www.openstreetmap.org/${entry.id}`} target="_blank" rel="noreferrer">Conferir no OpenStreetMap</a>
             <details><summary>Coordenadas originais (longitude, latitude)</summary><pre>{JSON.stringify(entry.geometry,null,2)}</pre></details>
           </section>
