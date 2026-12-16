@@ -15,6 +15,7 @@ export interface CatalogRegion extends RegionSpec {
 }
 export interface RegionCatalog {
   dataset?: 'coastal'
+  variant?: 'west'
   capturedAt?: string
   coastalMask?: { bytes: number; sha256: string }
   schema: 1
@@ -31,6 +32,7 @@ export function parseCatalog(value: unknown): RegionCatalog {
   const c = value as RegionCatalog
   if (
     (c.dataset !== undefined && c.dataset !== 'coastal') ||
+    (c.variant !== undefined && (c.variant !== 'west'||c.dataset!=='coastal')) ||
     (c.capturedAt !== undefined && typeof c.capturedAt !== 'string') ||
     c.schema !== 1 ||
     c.size !== 256 ||
@@ -83,6 +85,7 @@ export function parseCatalog(value: unknown): RegionCatalog {
     throw new Error('Referência regional ausente')
   return c
 }
+const datasetFolder=(c:RegionCatalog)=>c.variant==='west'?'coastal-west':c.dataset==='coastal'?'coastal':'regions'
 export async function loadCoastalDomain(
   c: RegionCatalog,
   signal: AbortSignal
@@ -97,7 +100,7 @@ export async function loadCoastalDomain(
     !/^[a-f0-9]{64}$/.test(spec.sha256)
   )
     throw Error('Manifesto costeiro inválido')
-  const response = await fetch('/data/graphics-lab/coastal/mask.json', {
+  const response = await fetch(`/data/graphics-lab/${datasetFolder(c)}/mask.json`, {
     signal,
     credentials: 'same-origin'
   })
@@ -144,10 +147,8 @@ function validBounds(b: Bounds) {
   )
 }
 export async function loadCatalog(signal: AbortSignal) {
-  const dataset =
-    new URLSearchParams(window.location.search).get('coast') === 'off'
-      ? 'regions'
-      : 'coastal'
+  const params=new URLSearchParams(window.location.search)
+  const dataset=params.get('coast')==='off'?'regions':params.get('district')==='west'?'coastal-west':'coastal'
   const response = await fetch(
     `/data/graphics-lab/${dataset}/catalog.json`,
     {
@@ -156,7 +157,9 @@ export async function loadCatalog(signal: AbortSignal) {
     }
   )
   if (!response.ok) throw new Error('Catálogo indisponível')
-  return parseCatalog(await response.json())
+  const catalog=parseCatalog(await response.json())
+  if((dataset==='coastal-west')!==(catalog.variant==='west'))throw Error('Variante regional divergente')
+  return catalog
 }
 export function catalogData(c: RegionCatalog): LabData {
   return {
@@ -191,7 +194,7 @@ export async function loadRegion(
   signal: AbortSignal
 ) {
   const response = await fetch(
-    `/data/graphics-lab/${c.dataset === 'coastal' ? 'coastal' : 'regions'}/${spec.file}`,
+    `/data/graphics-lab/${datasetFolder(c)}/${spec.file}`,
     {
       signal,
       credentials: 'same-origin'
