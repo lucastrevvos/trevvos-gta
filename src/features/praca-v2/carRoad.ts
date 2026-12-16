@@ -5,7 +5,7 @@ import {BICYCLE_CONFIG,type MobilityWorld} from '../graphics-lab/bicycle'
 import {blocked} from '../graphics-lab/physics'
 import type {Point} from '../graphics-lab/geography'
 
-export const CAR_CONFIG={...BICYCLE_CONFIG,maxSpeed:8.33,reverseMaxSpeed:2,acceleration:2.2,braking:5.5,coasting:1.1,radius:2.05,wheelRadius:.31,wheelbase:2.42,maxStepHeight:.22,maxSlopeDegrees:28,groundSnap:.035}
+export const CAR_CONFIG={...BICYCLE_CONFIG,maxSpeed:80/3.6,reverseMaxSpeed:2,acceleration:4.5,braking:9,coasting:1.6,radius:2.05,wheelRadius:.31,wheelbase:2.42,maxStepHeight:.22,maxSlopeDegrees:28,groundSnap:.035}
 const permitted=new Set(survey.records.filter(r=>{
   const t=r.tags as Record<string,string|undefined>
   return ['secondary','tertiary','residential','living_street','unclassified','primary','service'].includes(t.highway??'')&&!['no','private'].includes(t.access??'')&&!['no','private'].includes(t.motor_vehicle??'')&&!['no','private'].includes(t.vehicle??'')
