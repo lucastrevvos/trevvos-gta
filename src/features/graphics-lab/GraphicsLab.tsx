@@ -56,7 +56,8 @@ export function GraphicsLab({city=false}:{city?:boolean}={}) {
       <nav className="lab-navigation" aria-label="Comparar experiências">
         <a href="/">Comparar com MapLibre</a>
         {city?<a href="/praca-xv-v2/explore">Praça XV detalhada (V2)</a>:<a href="/summer-floripa">Summer Floripa · Cidade</a>}
-        {city&&snapshot?.transport?.car&&<button type="button" disabled={status!=='ready'||(!snapshot.transport.car.resident)||(snapshot.transport.mode==='foot'&&snapshot.transport.car.distance>3.1)} onClick={()=>controller.current?.interactTransport?.('car')}>{snapshot.transport.mode==='car'?'Sair do carro':'Entrar no carro'}</button>}
+        {city&&<a href="/summer-floripa?start=car">Iniciar no carro (reinicia)</a>}
+        {city&&snapshot?.transport?.car&&<button type="button" disabled={status!=='ready'||snapshot.transport.mode==='bicycle'||(!snapshot.transport.car.resident)||(snapshot.transport.mode==='foot'&&snapshot.transport.car.distance>3.1)} onClick={()=>controller.current?.interactTransport?.('car')}>{snapshot.transport.mode==='car'?'Sair do carro':'Entrar no carro'}</button>}
         <button
           type="button"
           onClick={() => controller.current?.focus()}
@@ -138,7 +139,7 @@ export function GraphicsLab({city=false}:{city?:boolean}={}) {
         </output>
         <button
           type="button"
-          disabled={status !== 'ready'}
+          disabled={status !== 'ready'||snapshot?.transport?.mode==='car'}
           onClick={() => controller.current?.interactTransport?.(city?'bicycle':undefined)}
         >
           {snapshot?.transport?.mode === 'bicycle'
