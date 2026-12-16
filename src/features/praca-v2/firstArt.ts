@@ -1,6 +1,6 @@
 import {
   BufferGeometry, Color, DataTexture, Float32BufferAttribute, Group, InstancedMesh,
-  LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, Object3D,
+  LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, Object3D, IcosahedronGeometry,
   RepeatWrapping, RGBAFormat, SRGBColorSpace, Vector3, DoubleSide, type Texture
 } from 'three'
 import { clipSegment, dem } from './terrainModel'
@@ -282,8 +282,10 @@ export function createMappedVegetation(){
   group.name='V2.04 / vegetação cadastrada'
   const leafGeo=leafGeometry()
   const leafMat=new MeshStandardMaterial({color:'#ffffff',roughness:.92,side:DoubleSide})
+  const crownGeo=new IcosahedronGeometry(1,2)
+  const crownMat=new MeshStandardMaterial({color:'#ffffff',roughness:1,flatShading:true})
   const barkMat=new MeshStandardMaterial({vertexColors:true,roughness:1,side:DoubleSide})
-  const palette=['#345536','#4d7040','#65864a','#829a59'].map(v=>new Color(v))
+  const palette=['#294c32','#42653b','#648447','#829a59'].map(v=>new Color(v))
   const temp=new Object3D()
   for(const r of mappedTrees()){
     const [x,z]=r.anchor,h=altitude(x,z)
@@ -292,7 +294,7 @@ export function createMappedVegetation(){
     tree.name=r.id
     tree.position.set(x,h-dem.originAltitude,z)
     // No species, DAP or height is present for these thirteen points.
-    const height=6.4+random()*2.4,spread=2.2+random()*.8
+    const height=7.2+random()*4.2,spread=2.8+random()*1.8
     tree.userData={entityId:r.id,positionSource:'OSM snapshot',height,dimensionsSource:'artistic estimate; species unknown'}
     const v=(x:number,y:number,z:number)=>new Vector3(x,y,z)
     const trunkTop=v(.15,height*.72,-.13)
@@ -308,7 +310,7 @@ export function createMappedVegetation(){
         const angle=a+j*2.399963
         const tip=end.clone().add(v(Math.cos(angle)*.5,.35+random()*.6,Math.sin(angle)*.5))
         tubes.push([{p:end,r:.016},{p:tip,r:.008}])
-        clusters.push({p:tip,r:.65+random()*.28})
+        clusters.push({p:tip,r:.8+random()*.55})
       }
     }
     clusters.push({p:v(.22,height*.91,-.18),r:.75})
@@ -322,7 +324,7 @@ export function createMappedVegetation(){
       const radius=cluster.r*(.45+.55*Math.cbrt(random()))
       temp.position.copy(cluster.p).add(v(Math.cos(a)*rr*radius,y*radius*.75,Math.sin(a)*rr*radius))
       temp.rotation.set(random()*Math.PI,random()*Math.PI*2,random()*Math.PI)
-      const size=.16+random()*.19
+      const size=.25+random()*.25
       temp.scale.setScalar(size)
       temp.updateMatrix()
       leaves.setMatrixAt(n,temp.matrix)
@@ -334,6 +336,17 @@ export function createMappedVegetation(){
     leaves.computeBoundingSphere()
     leaves.castShadow=leaves.receiveShadow=true
     tree.add(leaves)
+    // Low-poly inner crown volume makes the existing branches read as a
+    // continuous canopy even at reduced leaf density. No new tree anchors.
+    const crown=new InstancedMesh(crownGeo,crownMat,clusters.length)
+    for(const [i,cluster] of clusters.entries()){
+      temp.position.copy(cluster.p);temp.rotation.set(0,random()*Math.PI*2,0)
+      temp.scale.set(cluster.r*.93,cluster.r*.72,cluster.r*.86);temp.updateMatrix()
+      crown.setMatrixAt(i,temp.matrix);crown.setColorAt(i,palette[i%palette.length])
+    }
+    crown.name='Volume interno de copa';crown.userData.keepFullDetail=true
+    crown.instanceMatrix.needsUpdate=true;if(crown.instanceColor)crown.instanceColor.needsUpdate=true
+    crown.computeBoundingSphere();crown.castShadow=crown.receiveShadow=true;tree.add(crown)
     group.add(tree)
   }
   const geometry=buildTerrain(),pos=geometry.attributes.position

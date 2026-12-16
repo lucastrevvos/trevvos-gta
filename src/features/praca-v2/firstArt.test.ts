@@ -64,6 +64,10 @@ test('stage 04 preserves every additional mapped tree and excludes guessed inner
       const leaf=tree.children.find(o=>o instanceof InstancedMesh) as InstancedMesh
       expect(leaf.count).toBe(1200)
       leaves.push(leaf)
+      const crown=tree.getObjectByName('Volume interno de copa') as InstancedMesh
+      expect(crown).toBeInstanceOf(InstancedMesh)
+      expect(crown.count).toBe(25)
+      expect(crown.userData.keepFullDetail).toBe(true)
     }
     expect(new Set(leaves.map(l=>l.geometry)).size).toBe(1)
     expect(new Set(leaves.map(l=>l.material)).size).toBe(1)

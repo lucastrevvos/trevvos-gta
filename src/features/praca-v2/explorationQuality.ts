@@ -12,7 +12,7 @@ export const EXPLORATION_QUALITY={
 export function prepareFoliageDetail(root:Object3D){
   const entries:{mesh:InstancedMesh;count:number}[]=[]
   root.traverse(o=>{
-    if(!(o instanceof InstancedMesh))return
+    if(!(o instanceof InstancedMesh)||o.userData.keepFullDetail)return
     const count=o.count,matrices=o.instanceMatrix.array,original=matrices.slice()
     const colors=o.instanceColor?.array,originalColors=colors?.slice()
     let dst=0

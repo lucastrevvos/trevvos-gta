@@ -125,6 +125,9 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
     render()
     loop=createGameLoop(delta=>{
       if(!input||!visual)return
+      // Bound the simulation after a slow render. Focus/visibility still pause
+      // the loop; never replay an unbounded backlog or teleport the player.
+      delta=Math.min(delta,.2)
       const before=performance.now()
       fleet.update(input.read(),orbit.yaw,delta)
       physicsMs=performance.now()-before
