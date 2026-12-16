@@ -508,6 +508,7 @@ export function mountGraphicsLab(
           y: world.surface(spawn.x, spawn.z) + 0.03
         })
       const cityFleet=city?createCityFleet(mobility,player,world,()=>currentData??data):undefined
+      if(cityFleet&&environmentParams.get('start')==='car'&&cityFleet.startInCar()){orbit.distance=9;orbit.pitch=.45;orbit.yaw=-player.heading}
       const carVisual=cityFleet?.car?createCarVisual():undefined
       if(carVisual&&cityFleet?.car){carVisual.update(cityFleet.car.bicycle,world.surface);scene.add(carVisual.model)}
       const bicycleVisual = createBicycleVisual()
@@ -544,12 +545,14 @@ export function mountGraphicsLab(
           if(cityFleet){
             cityFleet.interact(requestedKind)
             if(cityFleet.mode()==='car'){orbit.distance=9;orbit.pitch=.45;orbit.yaw=-player.heading}
+            else {orbit.distance=5.6;orbit.pitch=.35}
           }else toggleTransport(mobility, player, world)
           requestedKind=undefined
         }
         const physicsStart = performance.now()
         const queriesBefore = world.queryStats()
-        if(cityFleet)cityFleet.update(input.read(),orbit.yaw,delta)
+        if(cityFleet){const before=cityFleet.mode();cityFleet.update(input.read(),orbit.yaw,delta);if(before==='car'&&cityFleet.mode()!=='car'){orbit.distance=5.6;orbit.pitch=.35}}
+        
         else updateMobility(
           mobility,
           player,
@@ -625,7 +628,7 @@ export function mountGraphicsLab(
         sound?.update(
           {
             player,
-            mode: driving?'foot':mobility.mode,
+            mode,
             environment: readEnvironment(environment),
             listener: camera.position
           },
