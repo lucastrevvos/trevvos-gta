@@ -132,10 +132,10 @@ export function createPaving(){
 }
 type Sample={p:Vector3;r:number}
 // Swept tapered, ridged branches with shared vertex colours and true junctions.
-function woodGeometry(tubes:Sample[][]){
+function woodGeometry(tubes:Sample[][],detail=false){
   const p:number[]=[],c:number[]=[],idx:number[]=[]
   const base=new Color('#897158'),dark=new Color('#594b3b'),color=new Color()
-  const sides=14
+  const sides=detail?32:14
   for(const path of tubes){
     const start=p.length/3
     for(let i=0;i<path.length;i++){
@@ -145,10 +145,10 @@ function woodGeometry(tubes:Sample[][]){
       u.normalize()
       const v=axis.clone().cross(u).normalize()
       for(let j=0;j<=sides;j++){
-        const a=j/sides*Math.PI*2,r=s.r*(1+.12*Math.cos(a*5+i*.7)+.05*Math.sin(a*9+i))
+        const a=j/sides*Math.PI*2,r=s.r*(1+.12*Math.cos(a*5+i*.7)+.05*Math.sin(a*9+i)+(detail?.035*Math.sin(a*19+i*.8):0))
         const vtx=s.p.clone().addScaledVector(u,Math.cos(a)*r).addScaledVector(v,Math.sin(a)*r)
         p.push(vtx.x,vtx.y,vtx.z)
-        color.copy(base).lerp(dark,.24+.2*Math.cos(a*5+i*.7))
+        color.copy(base).lerp(dark,.24+.2*Math.cos(a*5+i*.7)+(detail?.13*(1+Math.sin(a*19+i*.8)):0))
         c.push(color.r,color.g,color.b)
         if(i<path.length-1&&j<sides){
           const k=start+i*(sides+1)+j,n=k+sides+1
@@ -169,12 +169,12 @@ function leafGeometry(){
   g.computeVertexNormals()
   return g
 }
-export function createFigueira(){
+export function createFigueira(detail=true){
   const root=new Group(),ground=altitude(FIGUEIRA.x,FIGUEIRA.z)
   if(ground===null)throw Error('Figueira outside terrain')
   root.name=FIGUEIRA.id
   root.position.set(FIGUEIRA.x,ground-dem.originAltitude,FIGUEIRA.z)
-  root.userData={entityId:FIGUEIRA.id,heightSource:'13 m published; DAP 3.10 m; crown and limbs estimated'}
+  root.userData={entityId:FIGUEIRA.id,heightSource:'13 m published; DAP 3.10 m; crown and limbs estimated',detail,illustrativeSupports:[] as number[][]}
   const random=rng(5711754286),tubes:Sample[][]=[],clusters:{p:Vector3;r:number}[]=[]
   const vec=(x:number,y:number,z:number)=>new Vector3(x,y,z)
   // Five coalescing buttresses, oriented by a deterministic artistic study.
@@ -195,6 +195,7 @@ export function createFigueira(){
     const a=i*2.399963+random()*.22,reach=9+random()*3.6,h=3.8+random()*1.7
     const direction=(r:number,y:number,offset=0)=>vec(Math.cos(a+offset)*r,y,Math.sin(a+offset)*r)
     const mid=direction(reach*.42,h+1.0),tip=direction(reach,h+1.4,.08)
+    if(i%2===0)root.userData.illustrativeSupports.push(direction(reach*.73,h+.55,.13).toArray())
     tubes.push([{p:direction(.8,h-.7),r:.58+random()*.24},{p:direction(2.8,h+.45,-.06),r:.5},{p:mid,r:.36},{p:direction(reach*.73,h+.55,.13),r:.23},{p:tip,r:.07}])
     for(let j=0;j<5;j++){
       const t=.35+j*.135,angle=a+(j%2?1:-1)*(.38+random()*.35)
@@ -223,7 +224,7 @@ export function createFigueira(){
     const a=i*2.399963,r=1.2+(i%5)*1.55
     clusters.push({p:vec(Math.cos(a)*r,10.2+random()*.8,Math.sin(a)*r),r:1.4+random()*.5})
   }
-  const wood=new Mesh(woodGeometry(tubes),new MeshStandardMaterial({vertexColors:true,roughness:1,side:DoubleSide}))
+  const wood=new Mesh(woodGeometry(tubes,detail),new MeshStandardMaterial({vertexColors:true,roughness:1,side:DoubleSide}))
   wood.castShadow=wood.receiveShadow=true
   root.add(wood)
   const per=140,count=clusters.length*per
@@ -234,7 +235,7 @@ export function createFigueira(){
     const y=1-2*(i+.5)/per,a=i*2.399963+random()*.32,rr=Math.sqrt(1-y*y),r=cluster.r*(.45+.55*Math.cbrt(random()))
     temp.position.copy(cluster.p).add(vec(Math.cos(a)*rr*r,y*r*.68,Math.sin(a)*rr*r))
     temp.rotation.set(random()*2.5,random()*Math.PI*2,random()*2.5)
-    const size=.20+random()*.23
+    const size=detail?.28+random()*.25:.20+random()*.23
     temp.scale.set(size,size,size)
     temp.updateMatrix()
     leaves.setMatrixAt(index,temp.matrix)
@@ -246,6 +247,20 @@ export function createFigueira(){
   leaves.computeBoundingSphere()
   leaves.castShadow=leaves.receiveShadow=true
   root.add(leaves)
+  if(detail){
+    // Modest inner lobes fill gaps while retaining the silhouette, branch
+    // coordinates and original individual-leaf budget.
+    const core=new InstancedMesh(new IcosahedronGeometry(1,1),new MeshStandardMaterial({color:'#ffffff',roughness:1,flatShading:true}),clusters.length)
+    const colors=['#294c30','#395e36','#51713c','#668447'].map(c=>new Color(c))
+    clusters.forEach((cluster,i)=>{
+      temp.position.copy(cluster.p);temp.rotation.set(.1,i*2.399963,0)
+      temp.scale.set(cluster.r*.86,cluster.r*.57,cluster.r*.82);temp.updateMatrix()
+      core.setMatrixAt(i,temp.matrix);core.setColorAt(i,colors[i%colors.length])
+    })
+    core.name='Figueira / núcleo da copa';core.userData.keepFullDetail=true
+    core.instanceMatrix.needsUpdate=true;if(core.instanceColor)core.instanceColor.needsUpdate=true
+    core.computeBoundingSphere();core.castShadow=core.receiveShadow=true;root.add(core)
+  }
   return root
 }
 // Stage 04: only the geometry actually present in the pinned OSM survey.
