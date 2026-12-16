@@ -11,7 +11,7 @@ import { createGameLoop } from '../features/graphics-lab/gameLoop'
 import { disposeCharacter } from '../shared/avatarAsset'
 import { dem } from '../features/praca-v2/terrainModel'
 import { urbanWalkAltitude } from '../features/praca-v2/sidewalks'
-import { signalPlacements,SIGNAL_RADIUS } from '../features/praca-v2/streetFurniture'
+import { signalPlacements,SIGNAL_RADIUS,updateSignalVisual } from '../features/praca-v2/streetFurniture'
 import survey from '../features/praca-v2/survey.json'
 import { createMobility } from '../features/graphics-lab/mobility'
 import { createBicycleVisual } from '../features/graphics-lab/bicycleVisual'
@@ -23,6 +23,7 @@ import {createCarVisual} from '../features/praca-v2/carVisual'
 import {createScooterVisual} from '../features/praca-v2/scooterVisual'
 import {createV2PedestrianSession} from '../features/praca-v2/pedestrianSimulation'
 import {SCOOTER_CONFIG} from '../features/praca-v2/transportFleet'
+import {Group} from 'three'
 import type { MountExplorer } from '../features/praca-v2/explorationContract'
 
 export const ground=(x:number,z:number)=>{
@@ -83,6 +84,9 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   const params=new URLSearchParams(window.location.search)
   const traffic=createTrafficSession({bounds:world.bounds,ground,collisions:world.source},params.get('traffic')!=='off',params.get('quality')==='low'?'low':'balanced')
   scene.add(traffic.root)
+  const signalGroup=scene.getObjectByName('V2.14 / semáforos cadastrados')
+  const syncSignals=()=>{if(signalGroup instanceof Group)updateSignalVisual(signalGroup,traffic.signals())}
+  syncSignals()
   const dynamicSource={query:(box:Parameters<typeof world.source.query>[0])=>[...world.source.query(box),...traffic.colliders()]}
   const fleet=createTransportFleet(mobility,player,{...mobilityWorld,collisionSource:dynamicSource,bicycleCollisionSource:dynamicSource})
   const bikeVisual=createBicycleVisual(),scooterVisual=createScooterVisual()
@@ -105,7 +109,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   const publish=(fps=0,cpuRenderMs=0)=>{
     if(disposed||!visual)return
     const a=visual.snapshot()
-    snapshot({x:player.x,y:player.y,z:player.z,heading:player.heading,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs,transport:fleet.snapshot(),traffic:traffic.snapshot(),pedestrians:pedestrians?.snapshot(),pedestriansUnavailable:pedestrianUnavailable})
+    snapshot({x:player.x,y:player.y,z:player.z,heading:player.heading,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs,transport:fleet.snapshot(),traffic:traffic.snapshot(),signals:traffic.signals(),pedestrians:pedestrians?.snapshot(),pedestriansUnavailable:pedestrianUnavailable})
   }
   const updateVisual=(delta:number)=>{
     const mode=fleet.mode()
@@ -149,6 +153,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
       const mode=fleet.mode()
       const parkedVehicles=[...(mode!=='bicycle'?[{...fleet.vehicles.bicycle.bicycle,radius:BICYCLE_CONFIG.radius}]:[]),...(mode!=='scooter'?[{...fleet.vehicles.scooter.bicycle,radius:SCOOTER_CONFIG.radius}]:[]),...(mode!=='car'&&fleet.vehicles.car?[{...fleet.vehicles.car.bicycle,radius:CAR_CONFIG.radius}]:[])]
       traffic.update(player,[{id:'player',x:player.x,z:player.z,radius:mode==='car'?CAR_CONFIG.radius:mode==='bicycle'?BICYCLE_CONFIG.radius:mode==='scooter'?SCOOTER_CONFIG.radius:.32},...parkedVehicles.map((v,i)=>({...v,id:'parked/'+i})),...(pedestrians?.obstacles()??[])],camera,delta)
+      syncSignals()
       pedestrians?.update({player,bicycle:fleet.vehicles.bicycle.bicycle,riding:mode!=='foot',parkedVehicles:[...parkedVehicles,...traffic.obstacles()],daylight:1,rain:0,profile:pedestrianProfile},camera,delta)
     },render,m=>publish(m.fps,m.cpuRenderMs),fail)
   }
