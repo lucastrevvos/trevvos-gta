@@ -3,7 +3,8 @@ import {
   LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, Object3D,
   RepeatWrapping, RGBAFormat, SRGBColorSpace, Vector3, DoubleSide, type Texture
 } from 'three'
-import { altitude, buildTerrain, clipSegment, dem } from './terrainModel'
+import { clipSegment, dem } from './terrainModel'
+import { artAltitude as altitude, buildArtTerrain as buildTerrain } from './cathedralGrade'
 import survey from './survey.json'
 
 const fig=survey.records.find(r=>r.id==='node/5711754286')!
