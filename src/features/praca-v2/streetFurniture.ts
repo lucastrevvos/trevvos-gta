@@ -1,4 +1,5 @@
 import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, SphereGeometry } from 'three'
+import type {SignalState} from './trafficSignals'
 import { dem } from './terrainModel'
 import { mappedRoadSegments } from './roadSurfaces'
 import { sidewalkRise, urbanWalkAltitude, CURB_HEIGHT } from './sidewalks'
@@ -63,7 +64,7 @@ export function createStreetFurniture(){
   group.name='V2.14 / semáforos cadastrados'
   const metal=new MeshStandardMaterial({color:'#656a68',roughness:.78})
   const casing=new MeshStandardMaterial({color:'#303535',roughness:.86})
-  const lenses=['#6c2525','#846a25','#285c42'].map(color=>new MeshStandardMaterial({color,roughness:.47}))
+  const lensColors=['#6c2525','#846a25','#285c42']
   const poleGeo=new CylinderGeometry(.065,.085,3.15,12)
   const baseGeo=new CylinderGeometry(SIGNAL_RADIUS,SIGNAL_RADIUS,.12,12)
   const headGeo=new BoxGeometry(.31,.86,.26),visorGeo=new BoxGeometry(.31,.07,.24)
@@ -82,12 +83,29 @@ export function createStreetFurniture(){
     add(headGeo,casing,0,2.82,0)
     for(let i=0;i<3;i++){
       const y=3.08-i*.26
-      const lens=add(lensGeo,lenses[i],0,y,.13);lens.scale.z=.38
+      const lens=add(lensGeo,new MeshStandardMaterial({color:lensColors[i],roughness:.47}),0,y,.13);lens.name='signal-lens/'+i;lens.scale.z=.38
       add(visorGeo,casing,0,y+.11,.2)
     }
     group.add(root)
   }
   // Dispose unused shared assets when no safe supports can be placed.
-  if(!group.children.length){for(const g of [poleGeo,baseGeo,headGeo,visorGeo,lensGeo])g.dispose();for(const m of [metal,casing,...lenses])m.dispose()}
+  if(!group.children.length){for(const g of [poleGeo,baseGeo,headGeo,visorGeo,lensGeo])g.dispose();for(const m of [metal,casing])m.dispose()}
   return group
+}
+
+export function updateSignalVisual(group:Group,states:SignalState[]){
+  const colors=['#ff3636','#ffc43c','#38f27e'],phases=['red','yellow','green']
+  for(const state of states){
+    const root=group.getObjectByName(state.id)
+    if(!root||root.userData.state===state.phase)continue
+    root.userData.state=state.phase
+    for(let i=0;i<3;i++){
+      const lens=root.getObjectByName('signal-lens/'+i)
+      if(lens instanceof Mesh&&lens.material instanceof MeshStandardMaterial){
+        const active=state.phase===phases[i]
+        lens.material.emissive.set(active?colors[i]:'#000000')
+        lens.material.emissiveIntensity=active?1.8:0
+      }
+    }
+  }
 }
