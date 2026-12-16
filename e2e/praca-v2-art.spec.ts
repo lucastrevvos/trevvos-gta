@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
 test('first art renders native WebGL and keeps mapped inspection accessible', async ({ page }) => {
+  test.setTimeout(120_000)
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
@@ -25,6 +26,10 @@ test('first art renders native WebGL and keeps mapped inspection accessible', as
   await monuments.uncheck()
   await canvas.screenshot({ path: 'test-results/v2-first-art/overview-v204-baseline.png' })
   await monuments.check()
+  const equipment=page.getByRole('checkbox',{name:/Mostrar equipamentos/})
+  await equipment.uncheck()
+  await canvas.screenshot({path:'test-results/v2-first-art/overview-v205-baseline.png'})
+  await equipment.check()
   await page.getByRole('checkbox', { name: 'Mostrar referências OSM' }).check()
   await page.getByLabel('Elemento', { exact: true }).selectOption('node/5711754286')
   await expect(page.getByLabel('Cota consultada')).toBeVisible()
@@ -40,5 +45,10 @@ test('first art renders native WebGL and keeps mapped inspection accessible', as
   await page.getByLabel('Elemento', { exact: true }).selectOption('node/9113972634')
   await page.getByRole('button', { name: 'Aproximar monumento' }).click()
   await canvas.screenshot({ path: 'test-results/v2-first-art/fernando-machado.png' })
+  for(const [id,name] of [['way/673893585','newsstand'],['way/673893584','florist']]){
+    await page.getByLabel('Elemento',{exact:true}).selectOption(id)
+    await page.getByRole('button',{name:'Aproximar equipamento'}).click()
+    await canvas.screenshot({path:`test-results/v2-first-art/${name}.png`})
+  }
   expect(errors).toEqual([])
 })

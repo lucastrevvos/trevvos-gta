@@ -11,11 +11,12 @@ import { altitude, buildTerrain, dem, drapedSegments } from './terrainModel'
 import survey from './survey.json'
 import { createFirstArt, FIGUEIRA } from './firstArt'
 import { createMonuments } from './monuments'
+import { createEquipment } from './equipment'
 import './survey.css'
 
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!
 const inspect=survey.records.filter(r=>['equipment','monument','tree','garden'].includes(r.category)||['way/131337293','way/150819853'].includes(r.id))
-type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;focus:(id:string)=>void;locate:(x:number,z:number)=>void}
+type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;focus:(id:string)=>void;locate:(x:number,z:number)=>void}
 type Point={x:number;z:number;h:number}
 export function TerrainV2({art=false}:{art?:boolean}){
   const host=useRef<HTMLDivElement>(null),controls=useRef<Controls|null>(null)
@@ -24,6 +25,7 @@ export function TerrainV2({art=false}:{art?:boolean}){
   const [overlay,setOverlay]=useState(!art)
   const [vegetation,setVegetation]=useState(true)
   const [monuments,setMonuments]=useState(true)
+  const [equipment,setEquipment]=useState(true)
   const [selected,setSelected]=useState('')
   useEffect(()=>{
     const element=host.current
@@ -58,6 +60,8 @@ export function TerrainV2({art=false}:{art?:boolean}){
     const artwork=art?createFirstArt():null
     const monumentGroup=art?createMonuments():null
     if(monumentGroup)scene.add(monumentGroup)
+    const equipmentGroup=art?createEquipment():null
+    if(equipmentGroup)scene.add(equipmentGroup)
     if(artwork){
       scene.add(artwork.group)
       sun.target.position.set(FIGUEIRA.x,0,FIGUEIRA.z)
@@ -114,12 +118,12 @@ export function TerrainV2({art=false}:{art?:boolean}){
       render()
     }
     const focus=(id:string)=>{
-      const r=inspect.find(r=>r.id===id&&r.category==='monument')
+      const r=inspect.find(r=>r.id===id&&['monument','equipment'].includes(r.category))
       if(!r)return
       const [x,z]=r.anchor,h=altitude(x,z)
       if(h===null)return
       const y=h-dem.originAltitude
-      const distance=r.type==='Polygon'?7:r.tags.memorial==='statue'?7:3.6
+      const distance=r.category==='equipment'?14:r.type==='Polygon'?7:r.tags.memorial==='statue'?7:3.6
       orbit.target.set(x,y+(r.type==='Polygon'?2.0:r.tags.memorial==='statue'?2.7:1.4),z)
       const ex=x+distance*.60,ez=z+distance*.80
       const eye=altitude(ex,ez)
@@ -127,7 +131,7 @@ export function TerrainV2({art=false}:{art?:boolean}){
       orbit.update()
       render()
     }
-    controls.current={reset,overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},focus,locate}
+    controls.current={reset,overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},focus,locate}
     gl.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
     gl.domElement.setAttribute('aria-label','Terreno tridimensional da Praça XV')
     element.append(gl.domElement)
@@ -185,8 +189,8 @@ export function TerrainV2({art=false}:{art?:boolean}){
     }
   },[art])
   return <section className="v2-survey" aria-label="Praça XV V2 terreno">
-    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'05':'02'}</p><h1>{art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Petit-pavé, vegetação e monumentos cadastrados · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a></div></header>
-    <div className="v2-notice">{art?<><strong>Primeira cena artística, não praça completa.</strong> Figueira em posição OSM; altura e DAP publicados, copa estimada. Caminhos com largura estimada e pedra autoral, sem reproduzir os mosaicos de Hassis. 13 árvores adicionais em pontos OSM (3 dentro, 10 no entorno), com porte e espécie não verificados. Os cinco jardins cadastrados ficam no entorno. Canteiros internos sem levantamento permanecem neutros. Seis monumentos em posições OSM; formas, alturas e orientações estilizadas, sem retratos certificados.</>:<><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</>}</div>
+    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'06':'02'}</p><h1>{art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Petit-pavé, vegetação, monumentos e equipamentos · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a></div></header>
+    <div className="v2-notice">{art?<><strong>Primeira cena artística, não praça completa.</strong> Figueira em posição OSM; altura e DAP publicados, copa estimada. Caminhos com largura estimada e pedra autoral, sem reproduzir os mosaicos de Hassis. 13 árvores adicionais em pontos OSM (3 dentro, 10 no entorno), com porte e espécie não verificados. Os cinco jardins cadastrados ficam no entorno. Canteiros internos sem levantamento permanecem neutros. Seis monumentos em posições OSM; formas, alturas e orientações estilizadas, sem retratos certificados. Banca, floricultura e posto representados pelos footprints OSM, com exteriores aproximados e situação atual não vistoriada.</>:<><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</>}</div>
     <div className="v2-metrics">
       <div><small>Amostras do recorte</small><strong>{dem.heights.length.toLocaleString('pt-BR')}</strong></div>
       <div><small>Dimensões da malha</small><strong>{dem.bounds[2]-dem.bounds[0]} × {dem.bounds[3]-dem.bounds[1]} m</strong></div>
@@ -200,6 +204,7 @@ export function TerrainV2({art=false}:{art?:boolean}){
       <p className="v2-map-foot">Arraste para girar, botão direito para deslocar, roda para aproximar. Clique no solo para consultar cota. Contornos: verde escuro = praça, cinza = caminhos, ocre = âncoras/footprints cadastrados. {art?'Referências cartográficas disponíveis no seletor.':'Grade de referência: 20 × 20 m.'}</p>
       {art&&<label className="v2-inline"><input type="checkbox" checked={vegetation} onChange={e=>{setVegetation(e.target.checked);controls.current?.vegetation(e.target.checked)}}/> Mostrar vegetação cadastrada (comparar V2.03)</label>}
       {art&&<label className="v2-inline"><input type="checkbox" checked={monuments} onChange={e=>{setMonuments(e.target.checked);controls.current?.monuments(e.target.checked)}}/> Mostrar monumentos (comparar V2.04)</label>}
+      {art&&<label className="v2-inline"><input type="checkbox" checked={equipment} onChange={e=>{setEquipment(e.target.checked);controls.current?.equipment(e.target.checked)}}/> Mostrar equipamentos (comparar V2.05)</label>}
       <label className="v2-inline"><input type="checkbox" checked={overlay} onChange={e=>{setOverlay(e.target.checked);controls.current?.overlay(e.target.checked)}}/> Mostrar referências OSM</label>
     </div><aside className="v2-inventory">
       <h2>Conferência de elevação</h2>
@@ -212,11 +217,11 @@ export function TerrainV2({art=false}:{art?:boolean}){
           if(h!==null){setPoint({x,z,h});controls.current?.locate(x,z)}
         }
       }}><option value="">Selecionar…</option>{inspect.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-      {art&&<button disabled={!inspect.some(r=>r.id===selected&&r.category==='monument')} onClick={()=>controls.current?.focus(selected)}>Aproximar monumento</button>}
+      {art&&<button disabled={!inspect.some(r=>r.id===selected&&['monument','equipment'].includes(r.category))} onClick={()=>controls.current?.focus(selected)}>{inspect.find(r=>r.id===selected)?.category==='equipment'?'Aproximar equipamento':'Aproximar monumento'}</button>}
       {point?<section className="v2-detail" aria-label="Cota consultada"><h3>Cota aproximada</h3><p><strong>{point.h.toFixed(2)} m</strong> no referencial vertical da fonte</p><p>X {point.x.toFixed(2)} m · Z {point.z.toFixed(2)} m</p><p>Y local {(point.h-dem.originAltitude).toFixed(2)} m · origem {dem.originAltitude} m</p></section>:<p>Nenhum ponto consultado.</p>}
       <h3>Limites</h3><p>Não foram alterados valores DEM para acomodar futuras construções. A interpolação segue a triangulação da superfície. Sem extrapolação fora da grade.</p>
       <p>Este visual de inspeção não é a direção artística final do jogo.</p>
     </aside></div>
-    <section className="v2-gaps"><h2>Fontes</h2><p>Elevação: Mapzen / Tilezen, USGS e NOAA; <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. <a href={dem.source}>Tile de origem</a>. <a href="/data/graphics-lab/LICENSE.txt">Atribuição e limitações</a>.</p><p>Traçados: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>. Geometrias e âncoras não foram deslocadas.</p><p>{art?'V2.05 inclui seis monumentos cadastrados. V2.03 aceita com ressalvas pelo PO. Canteiros internos, mobiliário e arquitetura pendentes.':'Etapa 02 provisória; o PO autorizou avançar com os dados disponíveis.'}</p></section>
+    <section className="v2-gaps"><h2>Fontes</h2><p>Elevação: Mapzen / Tilezen, USGS e NOAA; <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. <a href={dem.source}>Tile de origem</a>. <a href="/data/graphics-lab/LICENSE.txt">Atribuição e limitações</a>.</p><p>Traçados: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>. Geometrias e âncoras não foram deslocadas.</p><p>{art?'V2.06 inclui três equipamentos cadastrados. V2.03 aceita com ressalvas pelo PO. Canteiros internos, mobiliário e arquitetura pendentes.':'Etapa 02 provisória; o PO autorizou avançar com os dados disponíveis.'}</p></section>
   </section>
 }
