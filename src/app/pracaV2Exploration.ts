@@ -69,7 +69,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   const publish=(fps=0,cpuRenderMs=0)=>{
     if(disposed||!visual)return
     const a=visual.snapshot()
-    snapshot({x:player.x,y:player.y,z:player.z,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs})
+    snapshot({x:player.x,y:player.y,z:player.z,heading:player.heading,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs})
   }
   function stop(){
     loop?.dispose();loop=undefined

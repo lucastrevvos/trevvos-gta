@@ -11,6 +11,13 @@ test('walk and run the V2 scene with real keyboard input and switch camera witho
   await expect(page.getByRole('heading',{name:'Summer Floripa · exploração a pé'})).toBeVisible()
   await expect(page.getByLabel('Qualidade da exploração')).toHaveValue('low')
   await expect(page.getByLabel('Estado da exploração')).toHaveText('Personagem pronto',{timeout:90000})
+  const minimap=page.getByRole('img',{name:'Minimapa geográfico da Praça XV'})
+  await expect(minimap).toBeVisible()
+  const marker=page.getByTestId('minimap-player')
+  await expect(marker).toHaveCount(1)
+  const originalMarker=await marker.getAttribute('transform')
+  await page.getByLabel('Ponto de interesse',{exact:true}).selectOption('way/131337293')
+  await expect(page.getByText('em linha reta até a referência.',{exact:false})).toBeVisible()
   const canvas=page.getByLabel('Terreno tridimensional da Praça XV')
   await expect(canvas).toBeVisible()
   await page.getByRole('button',{name:'Controlar personagem'}).click()
@@ -19,6 +26,7 @@ test('walk and run the V2 scene with real keyboard input and switch camera witho
   try{
     await expect.poll(async()=>Number(await page.getByLabel('Distância percorrida').textContent()),{timeout:45000}).toBeGreaterThan(1)
   }finally{await page.keyboard.up('w');console.log('walk diagnostics:',await page.getByLabel('Exploração a pé').innerText())}
+  await expect(marker).not.toHaveAttribute('transform',originalMarker!)
   const before=Number(await page.getByLabel('Distância percorrida').textContent())
   await page.keyboard.down('Shift');await page.keyboard.down('w')
   try{
@@ -33,6 +41,8 @@ test('walk and run the V2 scene with real keyboard input and switch camera witho
   await expect(page.getByLabel('Posição do personagem')).toHaveText(position!)
   await expect(canvas).toBeFocused()
   await canvas.screenshot({path:'test-results/v2-first-art/exploration-player.png'})
+  await minimap.screenshot({path:'test-results/v2-first-art/minimap.png'})
+  await page.screenshot({path:'test-results/v2-first-art/integrated-exploration.png'})
   await expect(page.getByRole('alert')).toHaveCount(0)
   expect(errors).toEqual([])
 })

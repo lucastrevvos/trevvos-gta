@@ -6,3 +6,31 @@
 .v2-explore-hud{margin:12px 0;padding:12px;border:1px solid #c9d3ca;border-radius:8px;background:#f4f7f3;color:#25352c;font-size:.86rem}
 .v2-explore-hud p{margin:5px 0}
 .v2-terrain-canvas canvas:focus-visible{outline:3px solid #326c58;outline-offset:-3px}
+
+.v2-play{padding:clamp(10px,1.7vw,24px)}
+.v2-play .v2-head h1{font-size:clamp(24px,3vw,36px)}
+.v2-play .v2-head p{margin-bottom:4px}
+.v2-play .v2-workspace{grid-template-columns:minmax(0,1fr) minmax(225px,270px);gap:12px;margin-top:12px}
+.v2-play .v2-map-panel,.v2-play .v2-inventory{padding:10px}
+.v2-play .v2-terrain-canvas{height:clamp(370px,60vh,720px)}
+.v2-play-notes{font-size:12px;color:#535e56;margin:8px 0}
+.v2-play-notes p{margin-top:8px}
+.v2-mini-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.v2-mini-head strong,.v2-mini-head small{display:block}
+.v2-mini-head small,.v2-mini-caption{font-size:11px;color:#606b60}
+.v2-mini-head span{font-weight:700;color:#395b50}
+.v2-mini-map{display:block;width:100%;height:auto;max-height:330px;border:1px solid #bdc7bc;border-radius:6px}
+.v2-mini-plaza{fill:#d2e1c9;stroke:#73916e;stroke-width:.8}
+.v2-mini-garden{fill:#91b283}
+.v2-mini-building{fill:#b7b6aa;stroke:#8a8c82;stroke-width:.4}
+.v2-mini-partial{fill:#dddcd4;stroke:#8a8c82;stroke-dasharray:1.6 1.1}
+.v2-mini-equipment{fill:#b39c79;stroke:#9c8869;stroke-width:.6}
+.v2-mini-monument{fill:#8e8f81}
+.v2-mini-path{fill:none;stroke:#fdfbf4;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
+.v2-mini-caption{margin-top:5px!important}
+.v2-mini-destination{border-top:1px solid #d9d5ca;padding-top:9px;font-size:12px}
+.v2-mini-destination label{display:block;font-weight:700}
+.v2-mini-destination select{width:100%;font:inherit;padding:8px 4px;margin:5px 0 8px;background:#fffdf8;color:#263c42;border:1px solid #b9c1ba;border-radius:5px}
+.v2-mini-state{background:#edf0e7;padding:8px;border-radius:5px;font-size:12px}
+.v2-technical-hidden{display:none}
+@media(max-width:760px){.v2-play .v2-workspace{grid-template-columns:1fr}.v2-mini-map{max-height:300px}.v2-play .v2-terrain-canvas{height:clamp(360px,60vh,720px)}}
