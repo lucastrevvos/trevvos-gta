@@ -18,6 +18,7 @@ import { createBicycleVisual } from '../features/graphics-lab/bicycleVisual'
 import { BICYCLE_CONFIG } from '../features/graphics-lab/bicycle'
 import {createTransportFleet,type VehicleKind} from '../features/praca-v2/transportFleet'
 import {CAR_CONFIG} from '../features/praca-v2/carRoad'
+import {createTrafficSession} from '../features/praca-v2/trafficSession'
 import {createCarVisual} from '../features/praca-v2/carVisual'
 import {createScooterVisual} from '../features/praca-v2/scooterVisual'
 import {createV2PedestrianSession} from '../features/praca-v2/pedestrianSimulation'
@@ -79,7 +80,11 @@ export function createV2Mobility(world:ReturnType<typeof createExplorationWorld>
 export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacles,render,status,snapshot})=>{
   const world=createExplorationWorld(),{player}=world
   const {mobility,mobilityWorld}=createV2Mobility(world)
-  const fleet=createTransportFleet(mobility,player,mobilityWorld)
+  const params=new URLSearchParams(window.location.search)
+  const traffic=createTrafficSession({bounds:world.bounds,ground,collisions:world.source},params.get('traffic')!=='off',params.get('quality')==='low'?'low':'balanced')
+  scene.add(traffic.root)
+  const dynamicSource={query:(box:Parameters<typeof world.source.query>[0])=>[...world.source.query(box),...traffic.colliders()]}
+  const fleet=createTransportFleet(mobility,player,{...mobilityWorld,collisionSource:dynamicSource,bicycleCollisionSource:dynamicSource})
   const bikeVisual=createBicycleVisual(),scooterVisual=createScooterVisual()
   const carVisual=fleet.vehicles.car?createCarVisual():undefined
   if(carVisual&&fleet.vehicles.car){carVisual.update(fleet.vehicles.car.bicycle,ground);scene.add(carVisual.model)}
@@ -100,7 +105,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   const publish=(fps=0,cpuRenderMs=0)=>{
     if(disposed||!visual)return
     const a=visual.snapshot()
-    snapshot({x:player.x,y:player.y,z:player.z,heading:player.heading,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs,transport:fleet.snapshot(),pedestrians:pedestrians?.snapshot(),pedestriansUnavailable:pedestrianUnavailable})
+    snapshot({x:player.x,y:player.y,z:player.z,heading:player.heading,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs,transport:fleet.snapshot(),traffic:traffic.snapshot(),pedestrians:pedestrians?.snapshot(),pedestriansUnavailable:pedestrianUnavailable})
   }
   const updateVisual=(delta:number)=>{
     const mode=fleet.mode()
@@ -143,7 +148,8 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
       follow(player,orbit,delta)
       const mode=fleet.mode()
       const parkedVehicles=[...(mode!=='bicycle'?[{...fleet.vehicles.bicycle.bicycle,radius:BICYCLE_CONFIG.radius}]:[]),...(mode!=='scooter'?[{...fleet.vehicles.scooter.bicycle,radius:SCOOTER_CONFIG.radius}]:[]),...(mode!=='car'&&fleet.vehicles.car?[{...fleet.vehicles.car.bicycle,radius:CAR_CONFIG.radius}]:[])]
-      pedestrians?.update({player,bicycle:fleet.vehicles.bicycle.bicycle,riding:mode!=='foot',parkedVehicles,daylight:1,rain:0,profile:pedestrianProfile},camera,delta)
+      traffic.update(player,[{id:'player',x:player.x,z:player.z,radius:mode==='car'?CAR_CONFIG.radius:mode==='bicycle'?BICYCLE_CONFIG.radius:mode==='scooter'?SCOOTER_CONFIG.radius:.32},...parkedVehicles.map((v,i)=>({...v,id:'parked/'+i})),...(pedestrians?.obstacles()??[])],camera,delta)
+      pedestrians?.update({player,bicycle:fleet.vehicles.bicycle.bicycle,riding:mode!=='foot',parkedVehicles:[...parkedVehicles,...traffic.obstacles()],daylight:1,rain:0,profile:pedestrianProfile},camera,delta)
     },render,m=>publish(m.fps,m.cpuRenderMs),fail)
   }
   async function load(){
@@ -182,7 +188,8 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   queueMicrotask(()=>{if(!disposed)void load()})
   return {
     configurePedestrians(enabled,density){pedestrianEnabled=enabled;pedestrianDensity=density;pedestrians?.configure(enabled,density);if(enabled&&visual&&!pedestrians)void loadPedestrians();publish()},
-    pedestrianQuality(value){pedestrianProfile=value},
+    configureTraffic(enabled,density){traffic.configure(enabled,density);publish();render()},
+    pedestrianQuality(value){pedestrianProfile=value;traffic.quality(value)},
     interact:(kind?:VehicleKind)=>{interact(kind);canvas.focus({preventScroll:true})},
     position:()=>({x:player.x,y:player.y,z:player.z}),
     focus:()=>{if(!disposed&&!failed&&playing)canvas.focus({preventScroll:true})},
@@ -201,6 +208,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
       disposeCharacter(bikeVisual.model)
       disposeCharacter(scooterVisual.model)
       if(carVisual)disposeCharacter(carVisual.model)
+      traffic.dispose()
       pedestrians?.dispose();pedestrians=undefined
     }
   }
