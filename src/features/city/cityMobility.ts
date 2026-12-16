@@ -62,7 +62,7 @@ export function createCityFleet(bicycle:MobilityState,player:PlayerState,world:M
     car:{config:CAR_CONFIG,label:'Carro',id:'mobility/car',mountRange:3.1,exitDistance:2.6,updateVehicle:(b,input,dt,w,c)=>updateCar(b,input,dt,w,c,undefined,p=>roads.classify(p))}
   }
   const active=()=>selected==='car'&&car?car:bicycle
-  const mode=()=>'foot'===active().mode?'foot':selected
+  const mode=():'foot'|'bicycle'|'car'=>'foot'===active().mode?'foot':selected
   function support():MobilityWorld{
     const other=selected==='car'?bicycle:car
     const radius=selected==='car'?BICYCLE_CONFIG.radius:CAR_CONFIG.radius
