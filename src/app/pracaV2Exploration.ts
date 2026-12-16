@@ -23,7 +23,8 @@ import {createCarVisual} from '../features/praca-v2/carVisual'
 import {createScooterVisual} from '../features/praca-v2/scooterVisual'
 import {createV2PedestrianSession} from '../features/praca-v2/pedestrianSimulation'
 import {SCOOTER_CONFIG} from '../features/praca-v2/transportFleet'
-import {Group} from 'three'
+import {Group,Mesh,TorusGeometry,MeshBasicMaterial} from 'three'
+import {buildMissions,createMissionSession} from '../features/praca-v2/missions'
 import type { MountExplorer } from '../features/praca-v2/explorationContract'
 
 export const ground=(x:number,z:number)=>{
@@ -81,6 +82,12 @@ export function createV2Mobility(world:ReturnType<typeof createExplorationWorld>
 export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacles,render,status,snapshot})=>{
   const world=createExplorationWorld(),{player}=world
   const {mobility,mobilityWorld}=createV2Mobility(world)
+  let store:Storage|undefined
+  try{store=window.localStorage}catch{/* private or blocked storage */}
+  const missions=createMissionSession(buildMissions({bounds:world.bounds,ground,collisions:world.source}),store)
+  const missionMarker=new Mesh(new TorusGeometry(2.5,.085,8,48),new MeshBasicMaterial({color:'#f0b72e'}))
+  missionMarker.rotation.x=-Math.PI/2;missionMarker.visible=false;scene.add(missionMarker)
+  const syncMission=()=>{const target=missions.target();missionMarker.visible=!!target;if(target)missionMarker.position.set(target.x,ground(target.x,target.z)+.15,target.z)}
   const params=new URLSearchParams(window.location.search)
   const traffic=createTrafficSession({bounds:world.bounds,ground,collisions:world.source},params.get('traffic')!=='off',params.get('quality')==='low'?'low':'balanced')
   scene.add(traffic.root)
@@ -109,7 +116,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   const publish=(fps=0,cpuRenderMs=0)=>{
     if(disposed||!visual)return
     const a=visual.snapshot()
-    snapshot({x:player.x,y:player.y,z:player.z,heading:player.heading,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs,transport:fleet.snapshot(),traffic:traffic.snapshot(),signals:traffic.signals(),pedestrians:pedestrians?.snapshot(),pedestriansUnavailable:pedestrianUnavailable})
+    snapshot({x:player.x,y:player.y,z:player.z,heading:player.heading,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs,transport:fleet.snapshot(),mission:missions.snapshot(player),traffic:traffic.snapshot(),signals:traffic.signals(),pedestrians:pedestrians?.snapshot(),pedestriansUnavailable:pedestrianUnavailable})
   }
   const updateVisual=(delta:number)=>{
     const mode=fleet.mode()
@@ -151,6 +158,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
       updateVisual(delta)
       follow(player,orbit,delta)
       const mode=fleet.mode()
+      missions.update(player,mode,delta);syncMission()
       const parkedVehicles=[...(mode!=='bicycle'?[{...fleet.vehicles.bicycle.bicycle,radius:BICYCLE_CONFIG.radius}]:[]),...(mode!=='scooter'?[{...fleet.vehicles.scooter.bicycle,radius:SCOOTER_CONFIG.radius}]:[]),...(mode!=='car'&&fleet.vehicles.car?[{...fleet.vehicles.car.bicycle,radius:CAR_CONFIG.radius}]:[])]
       traffic.update(player,[{id:'player',x:player.x,z:player.z,radius:mode==='car'?CAR_CONFIG.radius:mode==='bicycle'?BICYCLE_CONFIG.radius:mode==='scooter'?SCOOTER_CONFIG.radius:.32},...parkedVehicles.map((v,i)=>({...v,id:'parked/'+i})),...(pedestrians?.obstacles()??[])],camera,delta)
       syncSignals()
@@ -192,6 +200,8 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   // rearming a session after a context loss or route change.
   queueMicrotask(()=>{if(!disposed)void load()})
   return {
+    startMission(id){if(!disposed&&!failed&&playing&&visual){missions.start(id);syncMission();publish();render();canvas.focus({preventScroll:true})}},
+    cancelMission(){missions.cancel();syncMission();publish();render()},
     configurePedestrians(enabled,density){pedestrianEnabled=enabled;pedestrianDensity=density;pedestrians?.configure(enabled,density);if(enabled&&visual&&!pedestrians)void loadPedestrians();publish()},
     configureTraffic(enabled,density){traffic.configure(enabled,density);publish();render()},
     pedestrianQuality(value){pedestrianProfile=value;traffic.quality(value)},
@@ -213,6 +223,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
       disposeCharacter(bikeVisual.model)
       disposeCharacter(scooterVisual.model)
       if(carVisual)disposeCharacter(carVisual.model)
+      disposeCharacter(missionMarker)
       traffic.dispose()
       pedestrians?.dispose();pedestrians=undefined
     }
