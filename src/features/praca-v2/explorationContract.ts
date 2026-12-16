@@ -13,6 +13,7 @@ export interface ExplorerSnapshot{
   fallback:boolean
   fps:number
   transport?:{mode:'foot'|'bicycle'|'scooter'|'car';near:boolean;nearScooter?:boolean;nearCar?:boolean;carSurface?:'road'|'pavement'|'offroad';car?:{x:number;z:number};message:string;parked:{x:number;z:number};scooter?:{x:number;z:number}}
+  signals?:{id:string;x:number;z:number;phase:'red'|'yellow'|'green';remaining:number;controlled:boolean}[]
   traffic?:{enabled:boolean;density:number;target:number;active:number;moving:number;routes:number;distance:number;vehicles:{id:string;x:number;z:number;heading:number}[]}
   pedestrians?:{enabled:boolean;density:number;active:number;walking:number;target:number;nodes:number;estimated:number;distance:number;rendered:number;cpuMs:number}
   pedestriansUnavailable?:boolean

@@ -69,7 +69,7 @@ export function createTrafficAgent(id:string,route:TrafficRoute,along:number,s:T
 }
 const obstacleCollider=(p:TrafficObstacle):Collider=>({id:p.id,type:'circle',center:p,radius:p.radius})
 export function trafficColliders(agents:TrafficAgent[]):Collider[]{return agents.map(a=>obstacleCollider({...a,radius:TRAFFIC_RADIUS}))}
-export function stepTraffic(agents:TrafficAgent[],s:TrafficSupport,obstacles:TrafficObstacle[],dt:number){
+export function stepTraffic(agents:TrafficAgent[],s:TrafficSupport,obstacles:TrafficObstacle[],dt:number,signalClearance:(agent:TrafficAgent)=>number=()=>Infinity){
   if(!Number.isFinite(dt)||dt<=0)return
   const delta=Math.min(dt,.2)
   // Sequential deterministic update; no two vehicles reserve the same space.
@@ -78,7 +78,7 @@ export function stepTraffic(agents:TrafficAgent[],s:TrafficSupport,obstacles:Tra
     const look=Math.min(remaining,Math.max(3,a.speed*a.speed/8+2))
     const others=[...obstacles,...agents.filter(b=>b!==a).map(b=>({...b,radius:TRAFFIC_RADIUS}))]
     const colliders=others.map(obstacleCollider)
-    let clear=remaining
+    let clear=Math.min(remaining,signalClearance(a))
     for(let d=.25;d<=look+.25;d+=.25){
       const p=routePosition(a.route,a.along+Math.min(d,look))
       if(colliders.some(c=>blocked(p,c,TRAFFIC_RADIUS+.65))){clear=Math.min(clear,Math.max(0,d-.25));break}
