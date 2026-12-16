@@ -90,7 +90,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   let physicsMs=0
   let pedestrians:ReturnType<typeof createV2PedestrianSession>|undefined
   let pedestrianEnabled=new URLSearchParams(window.location.search).get('pedestrians')!=='off',pedestrianDensity=1,pedestrianProfile:'low'|'balanced'=new URLSearchParams(window.location.search).get('quality')==='low'?'low':'balanced'
-  let pedestrianUnavailable=false
+  let pedestrianUnavailable=false,pedestrianLoading=false
   const follow=createThirdPersonCamera(camera,obstacles,ground)
   canvas.tabIndex=0
   const publish=(fps=0,cpuRenderMs=0)=>{
@@ -148,25 +148,29 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
       publish()
       if(playing)start()
       else render()
-      void loadPedestrians()
+      if(pedestrianEnabled)void loadPedestrians()
     }catch{if(!abort.signal.aborted)fail()}
   }
   async function loadPedestrians(){
+    if(disposed||failed||pedestrians||pedestrianLoading||!pedestrianEnabled)return
+    pedestrianLoading=true
     try{
       const template=await loadOriginalAvatar(abort.signal)
       if(disposed||failed){disposeCharacter(template);return}
       try{pedestrians=createV2PedestrianSession(template,{bounds:world.bounds,ground,collisions:world.source})}
       catch(error){disposeCharacter(template);throw error}
+      pedestrianUnavailable=false
       pedestrians.configure(pedestrianEnabled,pedestrianDensity)
       scene.add(pedestrians.root)
       publish();render()
     }catch{if(!abort.signal.aborted){pedestrianUnavailable=true;publish()}}
+    finally{pedestrianLoading=false}
   }
   // An async boundary prevents a StrictMode cleanup or stale load from
   // rearming a session after a context loss or route change.
   queueMicrotask(()=>{if(!disposed)void load()})
   return {
-    configurePedestrians(enabled,density){pedestrianEnabled=enabled;pedestrianDensity=density;pedestrians?.configure(enabled,density);publish()},
+    configurePedestrians(enabled,density){pedestrianEnabled=enabled;pedestrianDensity=density;pedestrians?.configure(enabled,density);if(enabled&&visual&&!pedestrians)void loadPedestrians();publish()},
     pedestrianQuality(value){pedestrianProfile=value},
     interact:(kind?:VehicleKind)=>{interact(kind);canvas.focus({preventScroll:true})},
     position:()=>({x:player.x,y:player.y,z:player.z}),
