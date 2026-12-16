@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, feat/55-praca-xv-v2-survey, feat/57-praca-xv-v2-terrain, feat/59-praca-xv-v2-first-art, feat/61-praca-xv-v2-vegetation, feat/63-praca-xv-v2-monuments]
+    branches: [main, feat/55-praca-xv-v2-survey, feat/57-praca-xv-v2-terrain, feat/59-praca-xv-v2-first-art, feat/61-praca-xv-v2-vegetation, feat/63-praca-xv-v2-monuments, feat/65-praca-xv-v2-equipment]
   push:
     branches: [main]
 
@@ -33,13 +33,13 @@ jobs:
       - name: Run all checks
         run: npm run check
       - name: Install Chromium for V2 visual smoke
-        if: github.event.pull_request.base.ref == 'feat/57-praca-xv-v2-terrain' || github.event.pull_request.base.ref == 'feat/59-praca-xv-v2-first-art' || github.event.pull_request.base.ref == 'feat/61-praca-xv-v2-vegetation' || github.event.pull_request.base.ref == 'feat/63-praca-xv-v2-monuments'
+        if: github.event.pull_request.base.ref == 'feat/57-praca-xv-v2-terrain' || github.event.pull_request.base.ref == 'feat/59-praca-xv-v2-first-art' || github.event.pull_request.base.ref == 'feat/61-praca-xv-v2-vegetation' || github.event.pull_request.base.ref == 'feat/63-praca-xv-v2-monuments' || github.event.pull_request.base.ref == 'feat/65-praca-xv-v2-equipment'
         run: npx playwright install --with-deps chromium
       - name: Render first V2 graphics in Chromium
-        if: github.event.pull_request.base.ref == 'feat/57-praca-xv-v2-terrain' || github.event.pull_request.base.ref == 'feat/59-praca-xv-v2-first-art' || github.event.pull_request.base.ref == 'feat/61-praca-xv-v2-vegetation' || github.event.pull_request.base.ref == 'feat/63-praca-xv-v2-monuments'
+        if: github.event.pull_request.base.ref == 'feat/57-praca-xv-v2-terrain' || github.event.pull_request.base.ref == 'feat/59-praca-xv-v2-first-art' || github.event.pull_request.base.ref == 'feat/61-praca-xv-v2-vegetation' || github.event.pull_request.base.ref == 'feat/63-praca-xv-v2-monuments' || github.event.pull_request.base.ref == 'feat/65-praca-xv-v2-equipment'
         run: npm run test:e2e -- e2e/praca-v2-art.spec.ts
       - name: Upload V2 graphical evidence
-        if: always() && (github.event.pull_request.base.ref == 'feat/57-praca-xv-v2-terrain' || github.event.pull_request.base.ref == 'feat/59-praca-xv-v2-first-art' || github.event.pull_request.base.ref == 'feat/61-praca-xv-v2-vegetation' || github.event.pull_request.base.ref == 'feat/63-praca-xv-v2-monuments')
+        if: always() && (github.event.pull_request.base.ref == 'feat/57-praca-xv-v2-terrain' || github.event.pull_request.base.ref == 'feat/59-praca-xv-v2-first-art' || github.event.pull_request.base.ref == 'feat/61-praca-xv-v2-vegetation' || github.event.pull_request.base.ref == 'feat/63-praca-xv-v2-monuments' || github.event.pull_request.base.ref == 'feat/65-praca-xv-v2-equipment')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: v2-first-art-evidence
