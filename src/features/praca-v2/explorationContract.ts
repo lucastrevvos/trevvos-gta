@@ -1,0 +1,30 @@
+import type { Object3D, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
+
+export type ExplorerStatus='loading'|'ready'|'error'
+export interface ExplorerSnapshot{
+  x:number; y:number; z:number
+  speed:number; distance:number
+  animation:'idle'|'walk'|'run'
+  grounded:boolean
+  collision:string|null
+  boundary:boolean
+  groundBlock:'slope'|'step'|null
+  avatar:'human'|'original'
+  fallback:boolean
+  fps:number
+  physicsMs:number
+  cpuRenderMs:number
+}
+export interface ExplorerController{
+  setPlaying:(enabled:boolean)=>void
+  focus:()=>void
+  position:()=>{x:number;y:number;z:number}
+  dispose:()=>void
+}
+export type MountExplorer=(config:{
+  scene:Scene;camera:PerspectiveCamera;renderer:WebGLRenderer
+  obstacles:Object3D[]
+  render:()=>void
+  status:(s:ExplorerStatus)=>void
+  snapshot:(s:ExplorerSnapshot)=>void
+})=>ExplorerController
