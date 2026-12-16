@@ -4,7 +4,7 @@ import {updateCar,wheelContacts,grip} from './carPhysics'
 import {CAR_CONFIG} from './carRoad'
 import {createCarVisual} from './carVisual'
 import {disposeCharacter} from '../../shared/avatarAsset'
-const world=(surface:MobilityWorld['surface']):MobilityWorld=>({playable:{minX:-100,maxX:100,minZ:-100,maxZ:100},surface,slope:()=>({x:0,z:0}),collisionSource:{query:()=>[]}})
+const world=(surface:MobilityWorld['surface']):MobilityWorld=>({playable:{minX:-500,maxX:500,minZ:-500,maxZ:500},surface,slope:()=>({x:0,z:0}),collisionSource:{query:()=>[]}})
 const forward={forward:1,right:0,run:false}
 test('car climbs a 12 cm sidewalk and descends onto open terrain',()=>{
   const w=world((_x,z)=>z< -4&&z> -10?.12:0),car=createBicycle({x:0,z:0},w.surface)
