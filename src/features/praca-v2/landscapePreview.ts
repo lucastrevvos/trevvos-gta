@@ -75,11 +75,12 @@ export const GARDEN_OFFSET=.065
 function gardenGeometry(o:InventoryObject){
   const points=o.points.map(p=>new Vector2(...p)),triangles=ShapeUtils.triangulateShape(points,[])
   const positions:number[]=[]
+  const maxDepth=Math.max(0,Math.min(7,Math.floor(Math.log(16000/Math.max(1,triangles.length))/Math.log(4))))
   // Subdivide long triangle edges before sampling artistic terrain. This
   // approximates terrain draping; it is not a measured curb profile.
   const mid=(a:XY,b:XY):XY=>[(a[0]+b[0])/2,(a[1]+b[1])/2]
   function triangle(a:XY,b:XY,c:XY,depth=0){
-    if(Math.max(dist(a,b),dist(b,c),dist(c,a))<=1.5||depth>=8){
+    if(Math.max(dist(a,b),dist(b,c),dist(c,a))<=1.5||depth>=maxDepth){
       for(const p of [a,b,c])positions.push(p[0],elevation(p)+GARDEN_OFFSET,p[1])
       return
     }
