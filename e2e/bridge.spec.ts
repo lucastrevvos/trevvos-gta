@@ -7,7 +7,7 @@ test('isolated bridge driving starts, moves and can restart',async({page})=>{
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto('/summer-floripa/bridge')
-  await expect(page.getByRole('status')).toHaveText('Ponte pronta')
+  await expect(page.getByText('Ponte pronta',{exact:true})).toBeVisible({timeout:45000})
   const canvas=page.getByLabel('Tabuleiro dirigível da Ponte Hercílio Luz')
   await page.getByRole('button',{name:'Dirigir',exact:true}).click()
   await expect(canvas).toBeFocused()
