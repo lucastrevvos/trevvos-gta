@@ -13,6 +13,7 @@ test('expanded city loads the regional catalog and drives an initialized car',as
   await expect(page.getByLabel('Modo de transporte')).toHaveText('Carro')
   await expect(page.getByRole('link',{name:'Praça XV detalhada (V2)'})).toHaveAttribute('href','/praca-xv-v2/explore')
   await page.getByText('Laboratório e fontes',{exact:true}).click()
+  await page.getByLabel('Qualidade gráfica',{exact:true}).selectOption('low')
   await expect.poll(()=>requests.some(r=>r.endsWith('/catalog.json'))).toBe(true)
   await page.getByRole('button',{name:'Explorar cenário'}).click()
   const canvas=page.getByLabel('Cenário Graphics Lab em Florianópolis')
