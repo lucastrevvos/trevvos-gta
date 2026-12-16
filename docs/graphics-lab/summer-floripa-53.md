@@ -182,3 +182,42 @@ novo código. O teste unitário foi atualizado para verificar a seleção de
 igualdade física e ciclo de vida. Não executei localmente nem capturei
 render do novo commit; aguardar CI e playtest, medir custos antes de aceitar.
 Nenhuma afirmação de realismo alcançado, FPS ou aprovação visual nesta iteração.
+
+## Iteração 3 — Direção A: jardim estilizado (16/12/2026)
+
+Decisão do PO: reconstrução estilizada da Praça XV inteira inspirada na
+qualidade artística de Summer Afternoon. A opção B (materiais/visual mais
+realistas) só será considerada se a direção A não agradar. Sem expansão,
+Blender obrigatório, serviços pagos ou alterações da física.
+
+Primeira intervenção estrutural na camada de renderização (commit `937d92a`
+e correção subsequente de orientação das folhas e amostragem de textura):
+
+- Copas fechadas substituídas por geometria de folhas individuais, com nervura,
+  orientação e tonalidades autorais, compartilhada por instancing. 144 folhas
+  (576 triângulos) por volume próximo e 56 (224 triângulos) por volume distante.
+  Árvores existentes e Figueira mantêm âncoras; não são inseridas novas árvores
+  em posições não levantadas. Sem animação de vento nesta revisão.
+- Figueira: tronco central volumoso, raízes e ramos afilados, copa mais alta e
+  irregular, mantendo o colisor da base e as âncoras das escoras anteriores.
+  Referências de contexto e espécie: [UFSC, 14/05/2024](https://noticias.ufsc.br/2024/05/pesquisadores-da-ufsc-finalizam-sequenciamento-genetico-da-figueira-da-praca-xv/)
+  e [Prefeitura, revitalização de 2026](https://www.floripa.sc.gov.br/radio/noticia.php?id=86).
+  A geometria é interpretação estilizada, não scan nem reprodução da nova
+  estrutura de sustentação anunciada em 2026.
+- Piso: relevo procedimental em espaço do mundo, alinhado às juntas das pedras,
+  com atenuação por distância. Não altera alturas físicas ou desenho medido.
+- Iluminação: mapa de radiância exterior original 128×64, gerado em memória,
+  para iluminação/reflexo indireto nos materiais PBR. Intensidade acompanha
+  hora e nebulosidade; sol direcional permanece responsável pelas sombras.
+  Não é HDRI fotográfico. Filtragem do ambiente pelo Three.js, sem download,
+  descartado ao encerrar sessão.
+- Testes de geometria determinística, limites e radiância; regressão física
+  existente preservada. Corrigido descarte de geometrias de canteiros no abort.
+
+O cenário convencional permanece disponível. Essa é uma intervenção no
+paisagismo e na renderização da praça inteira, **não uma homologação da
+reconstrução completa**. Ainda faltam a revisão de monumentos, equipamentos,
+fachadas, mobiliário e levantamento da arborização/canteiros. Capturas e
+benchmarks históricos acima não validam esta revisão. CI, teste de shader
+em navegador real, comparação visual e desempenho no computador do PO
+são necessários. Nenhuma promessa de realismo atingido ou de 60 FPS.

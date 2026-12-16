@@ -5,7 +5,7 @@ import {
   EquirectangularReflectionMapping,
   Float32BufferAttribute,
   FloatType,
-  LinearFilter,
+  NearestFilter,
   RGBAFormat,
   Vector3
 } from 'three'
@@ -57,7 +57,7 @@ export function summerLeafCluster(detail: 'near' | 'far') {
       const shade = j === 0 ? 0.76 : j === 4 ? 1.04 : 0.94
       color.push(c.r * shade, c.g * shade, c.b * shade)
     }
-    for (let j = 0; j < 4; j++) indices.push(base + j, base + 4, base + (j + 1) % 4)
+    for (let j = 0; j < 4; j++) indices.push(base + j, base + (j + 1) % 4, base + 4)
   }
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new Float32BufferAttribute(position, 3))
@@ -96,7 +96,7 @@ export function summerOutdoorEnvironment() {
   }
   const texture = new DataTexture(data, width, height, RGBAFormat, FloatType)
   texture.mapping = EquirectangularReflectionMapping
-  texture.minFilter = texture.magFilter = LinearFilter
+  texture.minFilter = texture.magFilter = NearestFilter
   texture.name = 'Summer Floripa / radiância exterior autoral'
   texture.needsUpdate = true
   return texture
