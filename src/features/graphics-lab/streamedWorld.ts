@@ -64,12 +64,13 @@ export async function createStreamingWorld(
   signal: AbortSignal,
   initial: Point,
   onData: (data: LabData) => void,
-  optimized = true
+  optimized = true,
+  summer = false
 ): Promise<LabWorld> {
   if (!c.regions.some((s) => s.id === regionId(initial)))
     throw Error('Posição inicial fora do catálogo')
   const root = new Group(),
-    palette = createMaterials(),
+    palette = createMaterials(summer),
     metadata = catalogData(c)
   const active = new Map<string, { world: LabWorld; data: LabData }>()
   const obstacles: LabWorld['obstacles'] = [],
@@ -98,7 +99,7 @@ export async function createStreamingWorld(
       const world = await createWorldAsync(
         data,
         optimized,
-        { palette, regional: true, ownedIds: data.ownedIds },
+        { palette, regional: true, ownedIds: data.ownedIds, summer },
         abort
       )
       const resources = regionResources(

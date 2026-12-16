@@ -7,6 +7,7 @@ import {
 } from './session'
 import type { LabData } from './geography'
 import { LabHud } from './LabHud'
+import { PlazaSurvey } from './PlazaSurvey'
 import './graphicsLab.css'
 import { REFERENCE_VIEWS } from './referenceViews'
 import { EnvironmentPanel } from './EnvironmentPanel'
@@ -14,6 +15,15 @@ import { AudioPanel } from './AudioPanel'
 import { PedestrianPanel } from './PedestrianPanel'
 
 export function GraphicsLab() {
+  const summer =
+    new URLSearchParams(window.location.search).get('art') === 'summer'
+  const comparison = new URLSearchParams(window.location.search)
+  comparison.set(
+    'view',
+    comparison.get('view') ?? 'plaza'
+  )
+  if (summer) comparison.delete('art')
+  else comparison.set('art', 'summer')
   const container = useRef<HTMLDivElement>(null),
     controller = useRef<LabController | null>(null)
   const [attempt, setAttempt] = useState(0),
@@ -49,11 +59,22 @@ export function GraphicsLab() {
     >
       <div className="lab-canvas" ref={container} />
       <header className="lab-header">
-        <p className="lab-eyebrow">Trevvos / Living City Lab</p>
-        <h1>Centro Histórico</h1>
-        <p>Florianópolis · Graphics Lab experimental</p>
+        <p className="lab-eyebrow">
+          {summer
+            ? 'Trevvos / Art Direction Lab'
+            : 'Trevvos / Living City Lab'}
+        </p>
+        <h1>{summer ? 'Summer Floripa' : 'Centro Histórico'}</h1>
+        <p>
+          {summer
+            ? 'Praça XV · revisão espacial experimental'
+            : 'Florianópolis · Graphics Lab experimental'}
+        </p>
       </header>
       <nav className="lab-navigation" aria-label="Comparar experiências">
+        <a href={`/graphics-lab?${comparison.toString()}`}>
+          {summer ? 'Versão convencional' : 'Summer Floripa'}
+        </a>
         <a href="/">Comparar com MapLibre</a>
         <button
           type="button"
@@ -313,6 +334,12 @@ export function GraphicsLab() {
           />{' '}
           Luz solar de estudo
         </label>
+        {summer && (
+          <details>
+            <summary>Planta de conferência espacial</summary>
+            <PlazaSurvey data={data} player={snapshot?.player} />
+          </details>
+        )}
         <p>
           <strong>Real:</strong> traçados, footprints, árvores e pontos
           presentes no extrato OSM. Coordenadas locais em metros, norte =
@@ -331,7 +358,7 @@ export function GraphicsLab() {
         </p>
         <p>
           <strong>Artístico:</strong> fachadas, janelas, telhados, texturas
-          e mobiliário sem cadastro, mosaico de pavimento e iluminação solar
+          e, no modo convencional, mobiliário sem cadastro; mosaico de pavimento e iluminação solar
           fixa. Não é reconstrução arquitetônica fiel nem clima real.
         </p>
         <p>

@@ -20,6 +20,7 @@ import {
 } from 'three'
 import type { EnvironmentSnapshot } from './environment'
 import type { LabWorld } from './world'
+import { summerOutdoorEnvironment } from './summerNature'
 
 // Original procedural atmosphere, MIT. One sky draw, one bounded rain draw,
 // at most two local lights; no per-lamp shadow maps or postprocessing.
@@ -28,7 +29,8 @@ export function createEnvironmentVisual(
   renderer: WebGLRenderer,
   sun: DirectionalLight,
   hemi: HemisphereLight,
-  world: Pick<LabWorld, 'lamps' | 'materials'>
+  world: Pick<LabWorld, 'lamps' | 'materials'>,
+  summer = false
 ) {
   const uniforms = {
     zenith: { value: new Color() },
@@ -98,15 +100,19 @@ export function createEnvironmentVisual(
     light.name = 'Living City / poste sem sombra'
   })
   scene.add(sky, rain, ...lights)
+  const outdoor = summer ? summerOutdoorEnvironment() : null
+  if (outdoor) scene.environment = outdoor
   sun.shadow.autoUpdate = false
-  const dayZenith = new Color('#4d8fb8'),
+  const dayZenith = new Color(summer ? '#589bc8' : '#4d8fb8'),
     nightZenith = new Color('#070e22'),
-    dayHorizon = new Color('#c7d8dc'),
+    dayHorizon = new Color(summer ? '#d9e7e5' : '#c7d8dc'),
     nightHorizon = new Color('#17243a'),
     dusk = new Color('#e09264'),
     cloudColor = new Color('#77838e'),
     hemiDay = new Color('#d6eaf6'),
-    groundDay = new Color('#9e916f')
+    groundDay = new Color('#9e916f'),
+    summerSky = new Color('#d7ebe5'),
+    summerGround = new Color('#d5bc91')
   let phase = 0,
     materialTimer = 1,
     selectionTimer = 1,
@@ -172,6 +178,16 @@ export function createEnvironmentVisual(
       hemi.groundColor.set('#34425a').lerp(groundDay, e.daylight)
       hemi.intensity = 0.95 + e.daylight * 1.25 * (1 - e.cloud * 0.25)
       renderer.toneMappingExposure = 1.02 + night * 0.15
+      if (summer) {
+        sun.color.set('#ffe4b7').lerp(dusk, twilight * 0.75)
+        sun.intensity *= 0.88
+        hemi.color.lerp(summerSky, e.daylight * 0.5)
+        hemi.groundColor.lerp(summerGround, e.daylight * 0.65)
+        hemi.intensity *= 0.90
+        scene.environmentIntensity = 0.06 + e.daylight * (0.48 - e.cloud * 0.18)
+        renderer.toneMappingExposure *= 1 + e.daylight * 0.02
+        fog.density *= 2.2
+      }
       localLights = profile === 'low' ? 0 : profile === 'high' ? 2 : 1
       selectionTimer += dt
       if (selectionTimer >= 0.5) {
@@ -270,6 +286,10 @@ export function createEnvironmentVisual(
       skyMaterial.dispose()
       geometry.dispose()
       rainMaterial.dispose()
+      if (outdoor) {
+        if (scene.environment === outdoor) scene.environment = null
+        outdoor.dispose()
+      }
     }
   }
 }

@@ -38,7 +38,7 @@ try {
       process.env.TREVVOS_CAPTURE_VIEWS.split(',').includes(key)
   )) {
     await page.goto(
-      `${url}/graphics-lab?view=${view}&clock=paused&hour=14&weather=clear&pedestrians=off`
+      `${url}/graphics-lab?view=${view}&art=${process.env.TREVVOS_CAPTURE_ART ?? 'default'}&clock=paused&hour=14&weather=clear&pedestrians=off`
     )
     await expect(
       page.getByRole('status', { name: 'Estado do Graphics Lab' })
@@ -65,6 +65,7 @@ try {
     JSON.stringify(
       {
         viewport: '1280x800 DPR1',
+        art: process.env.TREVVOS_CAPTURE_ART ?? 'default',
         profile:
           'balanced; simulated clear 14h paused; idle human; NPCs off to isolate architecture',
         observationPresetSHA256: createHash('sha256')

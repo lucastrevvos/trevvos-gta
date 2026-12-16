@@ -5,6 +5,7 @@ import { mkdir, writeFile, readFile, stat } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
+import { cpus, platform, release } from 'node:os'
 const [origin = 'http://127.0.0.1:5176', label = 'before', mode = 'on'] =
   process.argv.slice(2)
 const output = process.env.TREVVOS_BENCH_OUTPUT ?? 'docs/playtests/issue-32'
@@ -218,7 +219,7 @@ const samples = []
 try {
   for (const scenario of cases) {
     await page.goto(
-      `${origin}/graphics-lab?coast=${process.env.TREVVOS_BENCH_COAST ?? 'off'}&view=${scenario.view}&optimization=${mode}&streaming=${process.env.TREVVOS_BENCH_STREAMING ?? 'off'}&clock=paused&environment=${process.env.TREVVOS_BENCH_ENV ?? 'reference'}&hour=${process.env.TREVVOS_BENCH_HOUR ?? '14'}&weather=${process.env.TREVVOS_BENCH_WEATHER ?? 'clear'}&pedestrians=${process.env.TREVVOS_BENCH_NPCS ?? 'off'}`
+      `${origin}/graphics-lab?art=${process.env.TREVVOS_BENCH_ART ?? 'default'}&coast=${process.env.TREVVOS_BENCH_COAST ?? 'off'}&view=${scenario.view}&optimization=${mode}&streaming=${process.env.TREVVOS_BENCH_STREAMING ?? 'off'}&clock=paused&environment=${process.env.TREVVOS_BENCH_ENV ?? 'reference'}&hour=${process.env.TREVVOS_BENCH_HOUR ?? '14'}&weather=${process.env.TREVVOS_BENCH_WEATHER ?? 'clear'}&pedestrians=${process.env.TREVVOS_BENCH_NPCS ?? 'off'}`
     )
     await expect(
       page.getByRole('status', { name: 'Estado do Graphics Lab' })
@@ -376,6 +377,11 @@ try {
         triangles: p.renderer.info.render.triangles,
         geometries: p.renderer.info.memory.geometries,
         textures: p.renderer.info.memory.textures,
+        resources: performance.getEntriesByType('resource').map((r) => ({
+          path: new URL(r.name).pathname,
+          transferBytes: r.transferSize,
+          encodedBytes: r.encodedBodySize
+        })),
         candidatesPerFrame: p.candidates / p.measuredFrames,
         surfaceCandidatesPerFrame: p.surfaces / p.measuredFrames,
         cpuRender: stats(p.cpu),
@@ -439,6 +445,10 @@ try {
   const sourceHashes = {}
   for (const file of [
     'world.ts',
+    'summer.ts',
+    'summerMaterials.ts',
+    'materials.ts',
+    'referenceViews.ts',
     'physics.ts',
     'player.ts',
     'session.ts',
@@ -484,8 +494,14 @@ try {
           ).trim()
         ),
         browser: browser.version(),
+        hardware: {
+          cpu: cpus()[0]?.model,
+          platform: platform(),
+          osRelease: release()
+        },
         origin,
         mode,
+        art: process.env.TREVVOS_BENCH_ART ?? 'default',
         coast: process.env.TREVVOS_BENCH_COAST ?? 'off',
         sea: process.env.TREVVOS_BENCH_SEA ?? 'on',
         hour: process.env.TREVVOS_BENCH_HOUR ?? '14',

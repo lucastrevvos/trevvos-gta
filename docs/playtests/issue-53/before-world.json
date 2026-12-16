@@ -1,0 +1,762 @@
+{
+  "commit": "5d623c33d15248ebf6e101dc45e38b7bdb92750f",
+  "sourceHashes": {
+    "world.ts": "8328c0ba35d35762fb833fd302768884a33a5daa70baeb75ef4f3fb2fd1d3183",
+    "summer.ts": "96c661d15ecf43f5461afe869d962463e93b4579737fdae838983678a8767f92",
+    "summerMaterials.ts": "c2a2cd24bd986db2c5d9098b8ac9dd248e24fb0ac602cd916526973e86ea5a86",
+    "materials.ts": "024d0dbbf48c11b554b6a1fc11681fe947a82c22e0d6a048598bf3bb5ce0586d",
+    "referenceViews.ts": "ab95c0b595bef5aed973e384d800d26198a0c4f9bf266b207e01606fef2390ec",
+    "physics.ts": "2453130021bba7bdbcf1ff6e660b7e01fde5b5d7a37701a11284186f3c073f19",
+    "player.ts": "bac515e0afd7ffb66d2c29401e21f856ce7ab7d52ac0e97f695a7c8017186ba9",
+    "session.ts": "e652bebd0c1503c4b4e6c6c4da0a1c567bc8ed738068a83367267ba833f4c48e",
+    "worldRendering.ts": "14dd2ffeed8a251b403ea7f973e0b57107671deb03d05108a60e3c1dd89c3ae8",
+    "spatialIndex.ts": "392acc41908c8d524d86c15950ba1b7fb6155c40ab6285c30fcd99a4f236958b",
+    "environment.ts": "37a401d4347fc34b0784318102bd9a04a160bf6815a52dec3a37bbaba314c257",
+    "environmentVisual.ts": "0023ea47d0824f3875969100bf2512ef37ebd1de449536a04567266072926fc9",
+    "soundscape.ts": "d88b634e08b825a410bdb50740586772cb71eec67cc1f8d8c1a373b3c1e318b6",
+    "soundAssets.ts": "1278a2a9661406efd78b9e7cc981b796521658a773ee98acbc1e9ca1c0138aaf",
+    "soundModel.ts": "d8b0868757933807b720dbe683bc0acb50ce9c29be1ebb11719ff8fb2f9392ab",
+    "pedestrians.ts": "80f49bc52e27b0b092d99997e71af7466548ff83d0caf2e799ec8ffe4f2af635",
+    "pedestrianGraph.ts": "ac696d5172eea03a7095ab100ed24186484087c9363e177c3101df83e6d59c76",
+    "pedestrianSession.ts": "eb00f3099d10d1f9646312600cff7f2129955b1a068cc05c0b08f1088b555f1e",
+    "pedestrianVisual.ts": "47ef6518cd49751ca799ec4afaebcb897cdf4d8efc3108bf839dcffee2e20090",
+    "coast.ts": "0c91a7477b12f2068f8440fdc95a8aeb5aabb9a2934f0507684f059760e6d726",
+    "sea.ts": "3f37e392bf3758396c63ba9ad17715c44d052daf6edc5b17b50c4e473ea1cab0",
+    "streamedWorld.ts": "44b9b1d8b4b2caf0b6e9c29a3ab9326278cd96f2e4a20ccc9016d170fab13fa1",
+    "regionData.ts": "fdb1c3063a4ea196d2ad045bb3a969061158d0578da111c06a336f592eddcde3"
+  },
+  "sourceDirty": false,
+  "browser": "160.0.8195.19",
+  "hardware": {
+    "cpu": "AMD Ryzen 7 5700U with Radeon Graphics         ",
+    "platform": "win32",
+    "osRelease": "10.0.26300"
+  },
+  "origin": "http://127.0.0.1:5173",
+  "mode": "on",
+  "art": "default",
+  "coast": "pilot",
+  "sea": "on",
+  "hour": "14",
+  "weather": "clear",
+  "fadeAblation": false,
+  "audio": "on",
+  "pedestrians": "on",
+  "warmupTicks": 120,
+  "bicycle": false,
+  "measuredTicks": 480,
+  "method": "Vite observational route instrumentation, no app files changed; fixed 60Hz simulation; warm-up/measured tick counts configured below (30 extra ticks to mount bicycle), native RAF rendering; 1280x800 DPR1 D3D11, no throttle, caches retained. Count instrumentation adds overhead; identical probes before/after. GPU only valid non-disjoint elapsed queries, asynchronous.",
+  "errors": [],
+  "assets": {
+    "public/models/human/casual-walker.glb": {
+      "bytes": 1789516,
+      "sha256": "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7"
+    },
+    "public/models/human/locomotion.json": {
+      "bytes": 79076,
+      "sha256": "75e3de8b6d1c56a850600c67da9ef178a5ca509f9c6e3b1fbd0918d1ef22e487"
+    },
+    "public/data/graphics-lab/praca-xv.json": {
+      "bytes": 197029,
+      "sha256": "013dbea33a7918928c2f1b7993d068c54415a8fbf9abe5069905d74391bb7396"
+    },
+    "public/data/graphics-lab/terrain.json": {
+      "bytes": 2350,
+      "sha256": "4f3e1984ed6242aed3429a8c00e4f0c131a9baf90879abe18d533451ff1079fd"
+    },
+    "public/data/graphics-lab/coastal/catalog.json": {
+      "bytes": 5334,
+      "sha256": "8497e5fed457edb6b7ba38211af5061f80a11155842dfda680b5e8630d184ec9"
+    },
+    "public/data/graphics-lab/coastal/mask.json": {
+      "bytes": 20296,
+      "sha256": "cb957f405ff8fa29e28312ff5b47399101475488e4ca34c49a622fa93a84c6f1"
+    }
+  },
+  "samples": [
+    {
+      "view": "newsstand",
+      "profile": "balanced",
+      "walk": false,
+      "measurement": {
+        "fps": "60.0",
+        "frameIntervals": {
+          "samples": 480,
+          "meanMs": 16.766041666672876,
+          "p95Ms": 20.30000000447035,
+          "p99Ms": 26.099999994039536,
+          "maxMs": 93.20000000298023
+        },
+        "frameMs": "16.67",
+        "p95Ms": "16.80",
+        "physicsMs": "0.058",
+        "physicsP95Ms": "0.200",
+        "loadMs": "2525",
+        "heap": "123000000",
+        "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "position": {
+          "x": 18,
+          "y": 3.24143124999411,
+          "z": -45,
+          "distance": 0
+        },
+        "camera": {
+          "position": [
+            14.793886279647758,
+            5.228689937859529,
+            -39.99801712300382
+          ],
+          "quaternion": [
+            -0.06712146846750101,
+            -0.28046889676828324,
+            -0.01966495269375655,
+            0.9573114415131058
+          ]
+        },
+        "calls": 565,
+        "triangles": 429949,
+        "geometries": 458,
+        "textures": 15,
+        "resources": [
+          {
+            "path": "/@vite/client",
+            "transferBytes": 224427,
+            "encodedBytes": 224127
+          },
+          {
+            "path": "/src/main.tsx",
+            "transferBytes": 2307,
+            "encodedBytes": 2007
+          },
+          {
+            "path": "/@react-refresh",
+            "transferBytes": 119269,
+            "encodedBytes": 118969
+          },
+          {
+            "path": "/node_modules/.vite/deps/react.js",
+            "transferBytes": 1055,
+            "encodedBytes": 755
+          },
+          {
+            "path": "/node_modules/.vite/deps/react-dom_client.js",
+            "transferBytes": 3132257,
+            "encodedBytes": 3131957
+          },
+          {
+            "path": "/src/app/App.tsx",
+            "transferBytes": 4847,
+            "encodedBytes": 4547
+          },
+          {
+            "path": "/src/app/styles.css",
+            "transferBytes": 1295,
+            "encodedBytes": 995
+          },
+          {
+            "path": "/node_modules/.vite/deps/react_jsx-dev-runtime.js",
+            "transferBytes": 36024,
+            "encodedBytes": 35724
+          },
+          {
+            "path": "/node_modules/vite/dist/client/env.mjs",
+            "transferBytes": 3690,
+            "encodedBytes": 3390
+          },
+          {
+            "path": "/node_modules/.vite/deps/react-BGmjL7Fo.js",
+            "transferBytes": 135578,
+            "encodedBytes": 135278
+          },
+          {
+            "path": "/node_modules/.vite/deps/rolldown-runtime-B8NLbhFH.js",
+            "transferBytes": 1564,
+            "encodedBytes": 1264
+          },
+          {
+            "path": "/node_modules/.vite/deps/react-dom-B5foxx3p.js",
+            "transferBytes": 51227,
+            "encodedBytes": 50927
+          },
+          {
+            "path": "/src/features/graphics-lab/GraphicsLab.tsx",
+            "transferBytes": 85188,
+            "encodedBytes": 84888
+          },
+          {
+            "path": "/src/features/graphics-lab/session.ts",
+            "transferBytes": 73100,
+            "encodedBytes": 72800
+          },
+          {
+            "path": "/src/features/graphics-lab/graphicsLab.css",
+            "transferBytes": 7525,
+            "encodedBytes": 7225
+          },
+          {
+            "path": "/src/features/graphics-lab/LabHud.tsx",
+            "transferBytes": 21084,
+            "encodedBytes": 20784
+          },
+          {
+            "path": "/src/features/graphics-lab/referenceViews.ts",
+            "transferBytes": 5308,
+            "encodedBytes": 5008
+          },
+          {
+            "path": "/src/features/graphics-lab/EnvironmentPanel.tsx",
+            "transferBytes": 15549,
+            "encodedBytes": 15249
+          },
+          {
+            "path": "/src/features/graphics-lab/AudioPanel.tsx",
+            "transferBytes": 9903,
+            "encodedBytes": 9603
+          },
+          {
+            "path": "/src/features/graphics-lab/PedestrianPanel.tsx",
+            "transferBytes": 13347,
+            "encodedBytes": 13047
+          },
+          {
+            "path": "/node_modules/.vite/deps/three.js",
+            "transferBytes": 45666,
+            "encodedBytes": 45366
+          },
+          {
+            "path": "/src/features/graphics-lab/sea.ts",
+            "transferBytes": 12963,
+            "encodedBytes": 12663
+          },
+          {
+            "path": "/node_modules/.vite/deps/three_addons_objects_Sky__js.js",
+            "transferBytes": 30065,
+            "encodedBytes": 29765
+          },
+          {
+            "path": "/src/features/graphics-lab/assets.ts",
+            "transferBytes": 16397,
+            "encodedBytes": 16097
+          },
+          {
+            "path": "/src/shared/avatarAsset.ts",
+            "transferBytes": 7557,
+            "encodedBytes": 7257
+          },
+          {
+            "path": "/src/features/graphics-lab/characterVisual.ts",
+            "transferBytes": 16989,
+            "encodedBytes": 16689
+          },
+          {
+            "path": "/src/features/graphics-lab/geography.ts",
+            "transferBytes": 18910,
+            "encodedBytes": 18610
+          },
+          {
+            "path": "/src/features/graphics-lab/world.ts",
+            "transferBytes": 144909,
+            "encodedBytes": 144609
+          },
+          {
+            "path": "/src/features/graphics-lab/player.ts",
+            "transferBytes": 31580,
+            "encodedBytes": 31280
+          },
+          {
+            "path": "/src/features/graphics-lab/input.ts",
+            "transferBytes": 11653,
+            "encodedBytes": 11353
+          },
+          {
+            "path": "/src/features/graphics-lab/camera.ts",
+            "transferBytes": 6255,
+            "encodedBytes": 5955
+          },
+          {
+            "path": "/src/features/graphics-lab/gameLoop.ts",
+            "transferBytes": 7934,
+            "encodedBytes": 7634
+          },
+          {
+            "path": "/src/features/graphics-lab/regionData.ts",
+            "transferBytes": 23205,
+            "encodedBytes": 22905
+          },
+          {
+            "path": "/src/features/graphics-lab/streamedWorld.ts",
+            "transferBytes": 28050,
+            "encodedBytes": 27750
+          },
+          {
+            "path": "/src/features/graphics-lab/mobility.ts",
+            "transferBytes": 17746,
+            "encodedBytes": 17446
+          },
+          {
+            "path": "/src/features/graphics-lab/bicycleVisual.ts",
+            "transferBytes": 14399,
+            "encodedBytes": 14099
+          },
+          {
+            "path": "/src/features/graphics-lab/physics.ts",
+            "transferBytes": 26269,
+            "encodedBytes": 25969
+          },
+          {
+            "path": "/src/features/graphics-lab/bicycle.ts",
+            "transferBytes": 17895,
+            "encodedBytes": 17595
+          },
+          {
+            "path": "/src/features/graphics-lab/environment.ts",
+            "transferBytes": 10258,
+            "encodedBytes": 9958
+          },
+          {
+            "path": "/src/features/graphics-lab/environmentVisual.ts",
+            "transferBytes": 30349,
+            "encodedBytes": 30049
+          },
+          {
+            "path": "/src/features/graphics-lab/soundscape.ts",
+            "transferBytes": 34935,
+            "encodedBytes": 34635
+          },
+          {
+            "path": "/src/features/graphics-lab/soundModel.ts",
+            "transferBytes": 16528,
+            "encodedBytes": 16228
+          },
+          {
+            "path": "/src/features/graphics-lab/pedestrianSession.ts",
+            "transferBytes": 15123,
+            "encodedBytes": 14823
+          },
+          {
+            "path": "/node_modules/.vite/deps/three.module-C7xdA_t5.js",
+            "transferBytes": 5998992,
+            "encodedBytes": 5998692
+          },
+          {
+            "path": "/node_modules/.vite/deps/three_addons_utils_BufferGeometryUtils__js.js",
+            "transferBytes": 115473,
+            "encodedBytes": 115173
+          },
+          {
+            "path": "/src/features/graphics-lab/coast.ts",
+            "transferBytes": 22549,
+            "encodedBytes": 22249
+          },
+          {
+            "path": "/node_modules/.vite/deps/three_addons_loaders_KTX2Loader__js.js",
+            "transferBytes": 252400,
+            "encodedBytes": 252100
+          },
+          {
+            "path": "/node_modules/.vite/deps/three_addons_loaders_GLTFLoader__js.js",
+            "transferBytes": 370355,
+            "encodedBytes": 370055
+          },
+          {
+            "path": "/node_modules/.vite/deps/three_addons_libs_meshopt___decoder__module__js.js",
+            "transferBytes": 75185,
+            "encodedBytes": 74885
+          },
+          {
+            "path": "/src/shared/avatarAnimation.ts",
+            "transferBytes": 2510,
+            "encodedBytes": 2210
+          },
+          {
+            "path": "/src/features/graphics-lab/cyclingPose.ts",
+            "transferBytes": 11604,
+            "encodedBytes": 11304
+          },
+          {
+            "path": "/src/features/graphics-lab/coordinates.ts",
+            "transferBytes": 5388,
+            "encodedBytes": 5088
+          },
+          {
+            "path": "/src/features/graphics-lab/materials.ts",
+            "transferBytes": 20021,
+            "encodedBytes": 19721
+          },
+          {
+            "path": "/src/features/graphics-lab/equipment.ts",
+            "transferBytes": 37728,
+            "encodedBytes": 37428
+          },
+          {
+            "path": "/src/features/graphics-lab/summer.ts",
+            "transferBytes": 29131,
+            "encodedBytes": 28831
+          },
+          {
+            "path": "/src/features/graphics-lab/summerMaterials.ts",
+            "transferBytes": 9430,
+            "encodedBytes": 9130
+          },
+          {
+            "path": "/src/features/graphics-lab/regionResources.ts",
+            "transferBytes": 10338,
+            "encodedBytes": 10038
+          },
+          {
+            "path": "/src/features/graphics-lab/harborLandmarks.ts",
+            "transferBytes": 20160,
+            "encodedBytes": 19860
+          },
+          {
+            "path": "/src/features/graphics-lab/spatialIndex.ts",
+            "transferBytes": 9085,
+            "encodedBytes": 8785
+          },
+          {
+            "path": "/src/features/graphics-lab/worldRendering.ts",
+            "transferBytes": 30811,
+            "encodedBytes": 30511
+          },
+          {
+            "path": "/src/features/graphics-lab/landmarks.ts",
+            "transferBytes": 37277,
+            "encodedBytes": 36977
+          },
+          {
+            "path": "/src/features/graphics-lab/urbanDetails.ts",
+            "transferBytes": 13147,
+            "encodedBytes": 12847
+          },
+          {
+            "path": "/src/features/graphics-lab/streaming.ts",
+            "transferBytes": 26773,
+            "encodedBytes": 26473
+          },
+          {
+            "path": "/src/features/graphics-lab/urbanGeometry.ts",
+            "transferBytes": 11239,
+            "encodedBytes": 10939
+          },
+          {
+            "path": "/src/features/graphics-lab/soundAssets.ts",
+            "transferBytes": 14334,
+            "encodedBytes": 14034
+          },
+          {
+            "path": "/src/features/graphics-lab/pedestrianGraph.ts",
+            "transferBytes": 32315,
+            "encodedBytes": 32015
+          },
+          {
+            "path": "/src/features/graphics-lab/pedestrians.ts",
+            "transferBytes": 35750,
+            "encodedBytes": 35450
+          },
+          {
+            "path": "/src/features/graphics-lab/pedestrianVisual.ts",
+            "transferBytes": 24838,
+            "encodedBytes": 24538
+          },
+          {
+            "path": "/node_modules/.vite/deps/polygon-clipping.js",
+            "transferBytes": 243806,
+            "encodedBytes": 243506
+          },
+          {
+            "path": "/node_modules/.vite/deps/three_addons_geometries_RoundedBoxGeometry__js.js",
+            "transferBytes": 19251,
+            "encodedBytes": 18951
+          },
+          {
+            "path": "/data/graphics-lab/coastal/catalog.json",
+            "transferBytes": 0,
+            "encodedBytes": 0
+          },
+          {
+            "path": "/data/graphics-lab/coastal/catalog.json",
+            "transferBytes": 5634,
+            "encodedBytes": 5334
+          },
+          {
+            "path": "/data/graphics-lab/coastal/0_0.json",
+            "transferBytes": 272806,
+            "encodedBytes": 272506
+          },
+          {
+            "path": "/data/graphics-lab/coastal/0_-1.json",
+            "transferBytes": 272538,
+            "encodedBytes": 272238
+          },
+          {
+            "path": "/data/graphics-lab/coastal/1_0.json",
+            "transferBytes": 247766,
+            "encodedBytes": 247466
+          },
+          {
+            "path": "/data/graphics-lab/coastal/mask.json",
+            "transferBytes": 20596,
+            "encodedBytes": 20296
+          },
+          {
+            "path": "/models/trevvos-citizen.glb",
+            "transferBytes": 55108,
+            "encodedBytes": 54808
+          },
+          {
+            "path": "/models/human/casual-walker.glb",
+            "transferBytes": 1789816,
+            "encodedBytes": 1789516
+          },
+          {
+            "path": "/models/human/locomotion.json",
+            "transferBytes": 79376,
+            "encodedBytes": 79076
+          },
+          {
+            "path": "/vendor/basis/basis_transcoder.js",
+            "transferBytes": 57829,
+            "encodedBytes": 57529
+          },
+          {
+            "path": "/vendor/basis/basis_transcoder.wasm",
+            "transferBytes": 527633,
+            "encodedBytes": 527333
+          },
+          {
+            "path": "/data/graphics-lab/coastal/1_-1.json",
+            "transferBytes": 228806,
+            "encodedBytes": 228506
+          }
+        ],
+        "candidatesPerFrame": 0.4270833333333333,
+        "surfaceCandidatesPerFrame": 55.61666666666667,
+        "cpuRender": {
+          "samples": 480,
+          "meanMs": 4.365624999860302,
+          "p95Ms": 5.800000004470348,
+          "p99Ms": 7.899999998509884,
+          "maxMs": 81.70000000298023
+        },
+        "environmentCpu": {
+          "samples": 480,
+          "meanMs": 0.04208333333954215,
+          "p95Ms": 0.20000000298023224,
+          "p99Ms": 0.29999999701976776,
+          "maxMs": 0.30000000447034836
+        },
+        "audioCpu": {
+          "samples": 160,
+          "meanMs": 0.0481249999254942,
+          "p95Ms": 0.10000000149011612,
+          "p99Ms": 0.19999999552965164,
+          "maxMs": 0.19999999552965164
+        },
+        "audio": "Praça XV · 6/9 fontes · 24 nós · 3.90 MiB PCM · 0 passos · CPU áudio 0.000 ms",
+        "pedestrians": {
+          "enabled": true,
+          "density": 1,
+          "target": 16,
+          "active": 12,
+          "visible": 4,
+          "rendered": 12,
+          "bufferBytes": 72576,
+          "batches": 17,
+          "capacity": 24,
+          "mixers": 0,
+          "preparing": false,
+          "walking": 8,
+          "waiting": 0,
+          "observing": 4,
+          "leaving": 0,
+          "distance": 18.53880476548778,
+          "spawned": 12,
+          "retired": 0,
+          "plans": 8,
+          "decisions": 85,
+          "neighborCandidates": 160,
+          "nodes": 861,
+          "estimated": 220,
+          "joins": 14,
+          "cpuMs": 0.10000000149011612,
+          "animationMs": 0.20000000298023224,
+          "graphMs": 0,
+          "graphPeakMs": 2.7000000029802322,
+          "purposes": [
+            "ped-1: Percorrer Caminho público OSM",
+            "ped-2: Percorrer Caminho público OSM",
+            "ped-3: Percorrer Caminho público OSM"
+          ]
+        },
+        "npcCpu": {
+          "samples": 480,
+          "meanMs": 0.07999999990376333,
+          "p95Ms": 0.3999999985098839,
+          "p99Ms": 0.7999999970197678,
+          "maxMs": 1.5
+        },
+        "npcAnimation": {
+          "samples": 480,
+          "meanMs": 0.14312499988203248,
+          "p95Ms": 0.29999999701976776,
+          "p99Ms": 0.30000000447034836,
+          "maxMs": 0.3999999985098839
+        },
+        "npcGraph": {
+          "samples": 480,
+          "meanMs": 0.00020833333643774192,
+          "p95Ms": 0,
+          "p99Ms": 0,
+          "maxMs": 0.10000000149011612
+        },
+        "workload": {
+          "callsMean": 562.4541666666667,
+          "callsP95": 565,
+          "trianglesMean": 426453.4,
+          "trianglesP95": 429949
+        },
+        "longTasks": [
+          {
+            "start": 7663.0999999940395,
+            "ms": 82
+          }
+        ],
+        "warmupLongTasks": [
+          {
+            "start": 502.5,
+            "ms": 482
+          },
+          {
+            "start": 1174.8999999985099,
+            "ms": 84
+          },
+          {
+            "start": 1274.5,
+            "ms": 54
+          },
+          {
+            "start": 1618,
+            "ms": 107
+          },
+          {
+            "start": 1985,
+            "ms": 1014
+          },
+          {
+            "start": 3043.5,
+            "ms": 109
+          },
+          {
+            "start": 3334.2999999970198,
+            "ms": 76
+          },
+          {
+            "start": 3550.5,
+            "ms": 50
+          },
+          {
+            "start": 3618.5,
+            "ms": 77
+          },
+          {
+            "start": 3788.5999999940395,
+            "ms": 334
+          },
+          {
+            "start": 4303.89999999851,
+            "ms": 517
+          }
+        ],
+        "environment": "14:00 · Limpo · simulado",
+        "environmentResources": "0 gotas · 1 luzes locais sem sombras · CPU ambiente 0.000 ms",
+        "gpuTime": {
+          "samples": 480,
+          "meanMs": 5.475793354166661,
+          "p95Ms": 10.37654,
+          "p99Ms": 21.91985,
+          "maxMs": 81.53795
+        },
+        "gpuUnsupported": false,
+        "disjointSamples": 0,
+        "largestGroups": [
+          {
+            "name": "Group",
+            "triangles": 433650
+          },
+          {
+            "name": "Group",
+            "triangles": 303678
+          },
+          {
+            "name": "Group",
+            "triangles": 217958
+          },
+          {
+            "name": "Group",
+            "triangles": 204482
+          }
+        ],
+        "optimization": {
+          "enabled": true,
+          "lodNodes": 200,
+          "far": 114,
+          "transitions": 0
+        },
+        "streaming": {
+          "states": [
+            {
+              "id": "0:0",
+              "state": "ready",
+              "ms": 741.8999999985099
+            },
+            {
+              "id": "0:-1",
+              "state": "ready",
+              "ms": 2168.39999999851
+            },
+            {
+              "id": "1:0",
+              "state": "ready",
+              "ms": 1686.2999999970198
+            },
+            {
+              "id": "1:-1",
+              "state": "ready",
+              "ms": 448.70000000298023
+            }
+          ],
+          "resident": 4,
+          "pending": 0,
+          "failed": 0,
+          "unloaded": 0,
+          "cancelled": 0,
+          "peak": 4,
+          "bytes": 34893596,
+          "loads": [
+            {
+              "id": "0:0",
+              "ms": 741.8999999985099,
+              "bytes": 24566682
+            },
+            {
+              "id": "0:-1",
+              "ms": 2168.39999999851,
+              "bytes": 4360030
+            },
+            {
+              "id": "1:0",
+              "ms": 1686.2999999970198,
+              "bytes": 3033498
+            },
+            {
+              "id": "1:-1",
+              "ms": 448.70000000298023,
+              "bytes": 2933386
+            }
+          ],
+          "maxResident": 6
+        }
+      }
+    }
+  ]
+}

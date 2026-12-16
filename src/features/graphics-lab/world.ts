@@ -36,6 +36,9 @@ import {
 } from './geography'
 import { createMaterials } from './materials'
 import { createEquipmentModel } from './equipment'
+import { createSummerNewsstand, createSummerTree } from './summer'
+import { summerLeafCluster } from './summerNature'
+import { plazaRings as getPlazaRings } from './plazaLandscape'
 import { regionResources, type WorldMaterials } from './regionResources'
 import { decorateHarborLandmark, HARBOR_IDS } from './harborLandmarks'
 import {
@@ -186,6 +189,7 @@ function clipSegment(a: Point, b: Point, bounds: Bounds) {
 }
 
 interface WorldOptions {
+  summer?: boolean
   ownedIds?: ReadonlySet<string>
   palette?: WorldMaterials
   regional?: boolean
@@ -230,7 +234,7 @@ function* buildWorld(
   options: WorldOptions
 ): Generator<void, LabWorldValue, void> {
   const root = new Group(),
-    materials = options.palette ?? createMaterials()
+    materials = options.palette ?? createMaterials(options.summer)
   const lamps: { x: number; y: number; z: number }[] = []
   const lod = new WorldLod()
   const colliders: Collider[] = [],
@@ -250,7 +254,9 @@ function* buildWorld(
     crowns: Object3D[] = []
   const bounds = data.bounds,
     playable = playableBounds(bounds)
+  const square = options.summer ? getPlazaRings(data) : []
   let artisticFurniture = 0
+  let summerTrees = 0
   let completed = false
   try {
     const owns = (id: string, point: Point) =>
@@ -559,12 +565,15 @@ function* buildWorld(
             bounds: box
           })
           if (!owns(entity.id, center)) continue
-          const equipment = createEquipmentModel(
-            entity.id,
-            rings[0],
-            data.ground,
-            materials
-          )
+          const equipment =
+            options.summer && entity.id === 'way/673893585'
+              ? createSummerNewsstand(rings[0], data.ground, materials)
+              : createEquipmentModel(
+                  entity.id,
+                  rings[0],
+                  data.ground,
+                  materials
+                )
           if (equipment) {
             equipment.userData.geo = data.coordinates.toGeo({
               x: center.x,
@@ -773,6 +782,8 @@ function* buildWorld(
             continue
           }
           const anchor = new Group()
+          anchor.name = entity.id
+          anchor.userData = { entityId: entity.id, detail: 'mapped-memorial' }
           anchor.position.set(
             center.x,
             data.ground(center.x, center.z),
@@ -911,6 +922,19 @@ function* buildWorld(
             )
             continue
           }
+          if (options.summer && square.length && insideRing(point, square[0])) {
+            summerTrees++
+            const model = createSummerTree(entity.id, point, y, materials, crowns)
+            model.userData.geo = data.coordinates.toGeo({ ...point, y })
+            root.add(model)
+            colliders.push({
+              id: entity.id,
+              type: 'circle',
+              center: point,
+              radius: 0.2
+            })
+            continue
+          }
           const trunk = new Object3D()
           trunk.position.set(point.x, y + h * 0.38, point.z)
           trunk.scale.set(fig ? 1.1 : 0.18, h * 0.76, fig ? 1.1 : 0.18)
@@ -936,6 +960,8 @@ function* buildWorld(
         }
         if (tags.amenity === 'bench') {
           const bench = new Group()
+          bench.name = entity.id
+          bench.userData = { entityId: entity.id, detail: 'mapped-bench' }
           bench.position.set(point.x, y, point.z)
           addBox(bench, 0, 0.46, 0, 1.7, 0.12, 0.5, materials.wood)
           addBox(bench, 0, 0.8, 0.25, 1.7, 0.6, 0.09, materials.wood)
@@ -957,6 +983,8 @@ function* buildWorld(
         }
         if (tags.historic === 'memorial' || tags.historic === 'monument') {
           const memorial = new Group()
+          memorial.name = entity.id
+          memorial.userData = { entityId: entity.id, detail: 'mapped-memorial' }
           memorial.position.set(point.x, y, point.z)
           addBox(memorial, 0, 0.5, 0, 0.7, 1, 0.7, materials.monument)
           const bust = new Mesh(
@@ -983,6 +1011,8 @@ function* buildWorld(
         }
         if (tags.highway === 'street_lamp') {
           const lamp = new Group()
+          lamp.name = entity.id
+          lamp.userData = { entityId: entity.id, detail: 'mapped-lamp' }
           lamp.position.set(point.x, y, point.z)
           addBox(lamp, 0, 2.4, 0, 0.1, 4.8, 0.1, materials.metal)
           addBox(lamp, 0, 4.8, 0, 0.55, 0.2, 0.55, materials.lamp)
@@ -999,9 +1029,11 @@ function* buildWorld(
       plaza?.geometry.type === 'Polygon'
         ? plaza.geometry.coordinates.map((ring) => localPoints(data, ring))
         : []
+    // The Summer layout deliberately excludes inferred garden polygons.
+    // Paths alone do not identify actual planting beds.
     const furniturePoints: Point[] = []
     for (const path of surfaces) {
-      if (artisticFurniture >= 6 || path.width > 2.5 || !plazaRings.length)
+      if (options.summer || artisticFurniture >= 6 || path.width > 2.5 || !plazaRings.length)
         continue
       const dx = path.b.x - path.a.x,
         dz = path.b.z - path.a.z,
@@ -1093,13 +1125,13 @@ function* buildWorld(
           lod,
           shadow,
           (mesh, local, original) => {
-            if (material === materials.leaf)
+            if (material === materials.leaf || (options.summer && material === materials.summer[6]))
               mesh.setColorAt(
                 local,
                 new Color().setHSL(
                   0.23 + (original % 5) * 0.008,
                   0.23,
-                  0.55 + (original % 7) * 0.025
+                  (options.summer ? 0.72 : 0.55) + (original % 7) * 0.025
                 )
               )
           }
@@ -1112,13 +1144,13 @@ function* buildWorld(
       objects.forEach((object, i) => {
         object.updateMatrix()
         mesh.setMatrixAt(i, object.matrix)
-        if (material === materials.leaf)
+        if (material === materials.leaf || (options.summer && material === materials.summer[6]))
           mesh.setColorAt(
             i,
             new Color().setHSL(
               0.23 + (i % 5) * 0.008,
               0.23,
-              0.55 + (i % 7) * 0.025
+              (options.summer ? 0.72 : 0.55) + (i % 7) * 0.025
             )
           )
       })
@@ -1176,10 +1208,10 @@ function* buildWorld(
     )
     instances(
       crowns,
-      new IcosahedronGeometry(1, 1),
-      materials.leaf,
+      options.summer ? summerLeafCluster('near') : new IcosahedronGeometry(1, 1),
+      options.summer ? materials.summer[6] : materials.leaf,
       true,
-      optimized ? new IcosahedronGeometry(1, 0) : null
+      optimized ? (options.summer ? summerLeafCluster('far') : new IcosahedronGeometry(1, 0)) : null
     )
     const edgePoints = [
       { x: playable.minX, z: playable.minZ },
@@ -1410,7 +1442,9 @@ function* buildWorld(
       summary: {
         buildings: entityRoots.size,
         trees:
-          trunks.length + Number(landmarkRoots.has(LANDMARK_IDS.figueira)),
+          trunks.length +
+          summerTrees +
+          Number(landmarkRoots.has(LANDMARK_IDS.figueira)),
         windows: windows.length,
         places: places.length,
         artisticFurniture

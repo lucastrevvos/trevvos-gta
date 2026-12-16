@@ -249,11 +249,44 @@ export function createFigueira(m: Materials, crowns: Object3D[]) {
     b = new UrbanBatch()
   const supports: Point[] = []
   b.add(new CylinderGeometry(3.55, 3.55, 0.09, 32), m.ground, 0, 0.045, 0)
-  function branch(points: Vector3[], radius: number) {
-    b.add(
-      new TubeGeometry(new CatmullRomCurve3(points), 10, radius, 6, false),
-      m.trunk
-    )
+  const summer = m.summer.length > 0
+  function branch(points: Vector3[], radius: number, endScale = 0.30) {
+    const curve = new CatmullRomCurve3(points)
+    const segments = summer ? 20 : 10, sides = summer ? 12 : 6
+    const g = new TubeGeometry(curve, segments, radius, sides, false)
+    if (summer) {
+      const p = g.attributes.position
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments
+        const center = curve.getPointAt(t)
+        for (let j = 0; j <= sides; j++) {
+          const index = i * (sides + 1) + j
+          const taper = (1 - t) + endScale * t
+          const ridge = 1 + 0.10 * Math.cos((j / sides) * Math.PI * 6 + t * 4)
+          const scale = taper * ridge
+          p.setXYZ(index,
+            center.x + (p.getX(index) - center.x) * scale,
+            center.y + (p.getY(index) - center.y) * scale,
+            center.z + (p.getZ(index) - center.z) * scale)
+        }
+      }
+      g.computeVertexNormals()
+    }
+    b.add(g, m.trunk)
+  }
+  if (summer) {
+    // Old figueira: substantial fluted trunk, inside the existing root-bed
+    // collider. Shape is interpreted, not a scan or a new measured footprint.
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI * 2 / 5
+      const x = Math.cos(a), z = Math.sin(a)
+      branch([
+        new Vector3(x * 0.72, 0.10, z * 0.72),
+        new Vector3(x * 0.52, 1.7, z * 0.52),
+        new Vector3(x * 0.42, 3.1, z * 0.42),
+        new Vector3(x * 1.8, 4.5, z * 1.8)
+      ], 0.86, 0.38)
+    }
   }
   // Intertwined buttress roots, low spreading limbs and supports, all original estimates.
   for (let i = 0; i < 9; i++) {
@@ -267,7 +300,7 @@ export function createFigueira(m: Materials, crowns: Object3D[]) {
         new Vector3(sx * 0.6, 2.8, sz * 0.6),
         new Vector3(sx * 1.9, 4.2, sz * 1.9)
       ],
-      0.35 + (i % 3) * 0.08
+      (summer ? 0.48 : 0.35) + (i % 3) * 0.08
     )
     const reach = 9 + (i % 3) * 1.2
     branch(
@@ -277,7 +310,7 @@ export function createFigueira(m: Materials, crowns: Object3D[]) {
         new Vector3(sx * reach * 0.75, 4.2, sz * reach * 0.75),
         new Vector3(sx * reach, 6, sz * reach)
       ],
-      0.22 + (i % 2) * 0.1
+      (summer ? 0.50 : 0.22) + (i % 2) * 0.1
     )
     b.add(
       new CylinderGeometry(0.055, 0.07, 4.1, 6),
@@ -302,13 +335,31 @@ export function createFigueira(m: Materials, crowns: Object3D[]) {
           angle = ta + Math.sin(k * 5 + i) * 0.12
         leaf.position.set(
           Math.sin(angle) * (6 + k * 2),
-          7.8 + Math.sin(i * 3 + k) * 0.7,
+          7.8 + Math.sin(i * 3 + k) * 0.7 + (summer ? (k === 0 ? 2.4 : 0.7) : 0),
           Math.cos(angle) * (6 + k * 2)
         )
-        leaf.scale.set(2.4 + Math.sin(i), 1.4, 2.1 + Math.cos(k + i) * 0.4)
+        leaf.scale.set(
+          2.4 + Math.sin(i) + (summer ? 0.65 : 0),
+          summer ? 2.1 : 1.4,
+          2.1 + Math.cos(k + i) * 0.4 + (summer ? 0.55 : 0)
+        )
         leaf.rotation.set(i * 0.1, angle, k * 0.1)
         crowns.push(leaf)
       }
+    }
+  }
+  if (summer) {
+    for (let i = 0; i < 12; i++) {
+      const a = i * 2.399963
+      const leaf = new Object3D()
+      const r = 1.8 + (i % 4) * 1.05
+      const x = Math.cos(a) * r, z = Math.sin(a) * r
+      const h = 9.1 + Math.sin(i * 1.7) * 1.05
+      branch([new Vector3(0, 3.4, 0), new Vector3(x * 0.72, 6.8, z * 0.72), new Vector3(x, h - 1.0, z)], 0.15, 0.22)
+      leaf.position.set(x, h, z)
+      leaf.scale.set(2.5, 2.0 + (i % 3) * 0.25, 2.4)
+      leaf.rotation.y = a
+      crowns.push(leaf)
     }
   }
   // Low protective railing around the root bed, not an invented solid wall.
@@ -317,8 +368,11 @@ export function createFigueira(m: Materials, crowns: Object3D[]) {
       x = Math.sin(a) * 3.6,
       z = Math.cos(a) * 3.6
     b.add(new CylinderGeometry(0.025, 0.025, 0.85, 5), m.metal, x, 0.55, z)
-    const rail = new TorusGeometry(3.6, 0.025, 4, 48).rotateX(Math.PI / 2)
-    if (i === 0) b.add(rail, m.metal, 0, 0.85, 0)
+    if (i === 0) {
+      const rail = new TorusGeometry(3.6, 0.025, 4, 48).rotateX(Math.PI / 2)
+      b.add(rail, m.metal, 0, 0.85, 0)
+      if (summer) b.add(new TorusGeometry(3.6, 0.025, 4, 48).rotateX(Math.PI / 2), m.metal, 0, 0.30, 0)
+    }
   }
   b.finish(group, 'Velha Figueira · raízes, galhos e apoios estimados')
   group.userData = {
