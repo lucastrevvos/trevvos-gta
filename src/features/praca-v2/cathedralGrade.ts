@@ -8,10 +8,27 @@ const [a,b]=ring
 // Provisional floor tied to the mapped front, not the highest rear DEM sample.
 export const cathedralFloor=altitude((a[0]+b[0])/2,(a[1]+b[1])/2)!+.08
 const target=cathedralFloor-.08
+const palace=survey.records.find(r=>r.id==='way/150819853')!
+const palaceRing=palace.paths[0].slice(0,-1)
+// Plaza-facing facade segment and a central bay in the existing stylized model.
+// Door location and floor are artistic estimates, not a surveyed entrance.
+export const palaceFrontEdge=3
+const pa=palaceRing[palaceFrontEdge],pb=palaceRing[palaceFrontEdge+1]
+const pdx=pb[0]-pa[0],pdz=pb[1]-pa[1],plen=Math.hypot(pdx,pdz)
+const bays=Math.max(1,Math.floor(plen/3.05))
+export const palaceDoorBay=Math.floor(bays/2)
+const fraction=(palaceDoorBay+.5)/bays
+const winding=Math.sign(palaceRing.reduce((sum,p,i)=>{
+  const q=palaceRing[(i+1)%palaceRing.length]
+  return sum+p[0]*q[1]-p[1]*q[0]
+},0))
+export const palaceEntrance={x:pa[0]+pdx*fraction,z:pa[1]+pdz*fraction,nx:pdz/plen*winding,nz:-pdx/plen*winding}
+const palaceTarget=altitude(palaceEntrance.x,palaceEntrance.z)!
+export const palaceFloor=palaceTarget+.08
 const step=dem.step/2
 const [minX,minZ,maxX,maxZ]=dem.bounds
 const columns=(maxX-minX)/step+1,rows=(maxZ-minZ)/step+1
-function footprintDistance(x:number,z:number){
+function footprintDistance(x:number,z:number,ring:number[][]){
   let inside=false,nearest=Infinity
   for(let i=0,j=ring.length-1;i<ring.length;j=i++){
     const a=ring[j],b=ring[i],dx=b[0]-a[0],dz=b[1]-a[1]
@@ -21,14 +38,17 @@ function footprintDistance(x:number,z:number){
   }
   return inside?0:nearest
 }
-// Derived artistic grade only. Cut excessive high samples locally; never
-// raise the public approach. The pinned DEM and technical route are unchanged.
+// Derived artistic grade only. Cut high samples at the cathedral; locally
+// blend both low and high samples at the palace to its provisional platform. The pinned DEM and technical route are unchanged.
 // A 2 m interpolated mesh is NOT a new measurement or increased source accuracy.
 const heights=Array.from({length:columns*rows},(_,i)=>{
   const x=minX+(i%columns)*step,z=minZ+Math.floor(i/columns)*step
   const raw=altitude(x,z)!
-  const t=Math.max(0,Math.min(1,(footprintDistance(x,z)-3)/4))
-  return raw-Math.max(0,raw-target)*(1-t*t*(3-2*t))
+  const t=Math.max(0,Math.min(1,(footprintDistance(x,z,ring)-3)/4))
+  const cathedral=raw-Math.max(0,raw-target)*(1-t*t*(3-2*t))
+  const p=Math.max(0,Math.min(1,(footprintDistance(x,z,palaceRing)-3)/5))
+  if(p===1)return cathedral
+  return palaceTarget+(cathedral-palaceTarget)*p*p*(3-2*p)
 })
 export function artAltitude(x:number,z:number):number|null{
   if(!Number.isFinite(x)||!Number.isFinite(z)||x<minX||x>maxX||z<minZ||z>maxZ)return null
