@@ -1,3 +1,4 @@
+import {cityCoreData} from '../city/cityCore'
 import { Group } from 'three'
 import { createMaterials } from './materials'
 import { disposePalette, regionResources } from './regionResources'
@@ -64,7 +65,8 @@ export async function createStreamingWorld(
   signal: AbortSignal,
   initial: Point,
   onData: (data: LabData) => void,
-  optimized = true
+  optimized = true,
+  cityCore=false
 ): Promise<LabWorld> {
   if (!c.regions.some((s) => s.id === regionId(initial)))
     throw Error('Posição inicial fora do catálogo')
@@ -86,7 +88,8 @@ export async function createStreamingWorld(
   }
   const manager = new RegionStreamer(c.regions, async (raw, abort) => {
     const spec = raw as CatalogRegion,
-      data = await loadRegion(spec, c, abort)
+      rawData = await loadRegion(spec, c, abort),
+      data=cityCore?{...rawData,...cityCoreData(rawData)}:rawData
     const previous = buildQueue
     let release!: () => void
     buildQueue = new Promise<void>((resolve) => {
@@ -98,7 +101,7 @@ export async function createStreamingWorld(
       const world = await createWorldAsync(
         data,
         optimized,
-        { palette, regional: true, ownedIds: data.ownedIds },
+        { palette, regional: true, ownedIds: data.ownedIds, cityCore },
         abort
       )
       const resources = regionResources(

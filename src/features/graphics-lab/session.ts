@@ -380,7 +380,8 @@ export function mountGraphicsLab(
           publishData,
           new URLSearchParams(window.location.search).get(
             'optimization'
-          ) !== 'off'
+          ) !== 'off',
+          city&&environmentParams.get('core')!=='off'
         )
       else
         world = createWorld(

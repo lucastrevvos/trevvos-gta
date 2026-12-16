@@ -1,3 +1,5 @@
+import {cityCoreBuilding,cityCoreFigueira,matchesCityCore} from '../city/cityCore'
+import {prepareFoliageDetail} from '../praca-v2/explorationQuality'
 import {
   clipCoastalGeometry,
   coastalColliders,
@@ -188,6 +190,7 @@ interface WorldOptions {
   ownedIds?: ReadonlySet<string>
   palette?: WorldMaterials
   regional?: boolean
+  cityCore?: boolean
 }
 export function createWorld(
   data: LabData,
@@ -249,6 +252,7 @@ function* buildWorld(
     crowns: Object3D[] = []
   const bounds = data.bounds,
     playable = playableBounds(bounds)
+  let coreFoliage:ReturnType<typeof prepareFoliageDetail>|undefined
   let artisticFurniture = 0
   let completed = false
   try {
@@ -558,6 +562,16 @@ function* buildWorld(
             bounds: box
           })
           if (!owns(entity.id, center)) continue
+          const replacement=options.cityCore?cityCoreBuilding(entity,data):undefined
+          if(replacement){
+            root.add(replacement);entityRoots.set(entity.id,replacement)
+            replacement.traverse(o=>{if(o instanceof Mesh)obstacles.push(o)})
+            if(entity.id===LANDMARK_IDS.cathedral||entity.id===LANDMARK_IDS.palace){
+              landmarkRoots.set(entity.id,replacement)
+              places.push({id:entity.id,name:tags.name,point:center,kind:'local OSM'})
+            }
+            continue
+          }
           const height = buildingHeight(tags),
             base =
               Math.min(...rings[0].map((p) => data.ground(p.x, p.z))) - 0.2
@@ -802,7 +816,7 @@ function* buildWorld(
               id: entity.id,
               type: 'circle',
               center: point,
-              radius: entity.id === LANDMARK_IDS.figueira ? 3.65 : 0.2
+              radius: entity.id === LANDMARK_IDS.figueira ? (options.cityCore&&matchesCityCore(entity)?4.85:3.65) : 0.2
             })
           if (options.regional && tags.amenity === 'bench')
             colliders.push({
@@ -852,6 +866,13 @@ function* buildWorld(
           const fig = entity.id === 'node/5711754286',
             h = 5 + (Number(entity.id.split('/')[1]) % 5) * 0.3
           if (fig) {
+            if(options.cityCore&&matchesCityCore(entity)){
+              const tree=cityCoreFigueira(data,point)
+              root.add(tree);landmarkRoots.set(entity.id,tree)
+              coreFoliage=prepareFoliageDetail(tree)
+              colliders.push({id:entity.id,type:'circle',center:point,radius:4.85})
+              continue
+            }
             const leaves: Object3D[] = [],
               model = createFigueira(materials, leaves),
               figueira = model.root
@@ -1285,6 +1306,7 @@ function* buildWorld(
         delta: number
       ) => {
         if (optimized) lod.update(camera, height, profile, delta)
+        coreFoliage?.(profile==='low'?'low':'balanced')
       },
       optimizationStats: () => ({ enabled: optimized, ...lod.stats() }),
       // DEM gradient excludes the separate, artistic paving offsets (9–18 cm).
