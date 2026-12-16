@@ -20,6 +20,7 @@ export function createV2PedestrianSession(template:Object3D,support:PedestrianSu
       visual.update(state.agents,camera,delta,input.profile)
       ms=performance.now()-start
     },
+    obstacles(){return state.agents.map(a=>({x:a.x,z:a.z,radius:.32,id:a.id}))},
     snapshot(){return {enabled:state.enabled,density:state.density,active:state.agents.length,walking:state.agents.filter(a=>a.speed>.05).length,target:state.target,nodes:graph.nodes.length,estimated:graph.nodes.filter(n=>n.estimated).length,distance:state.agents.reduce((sum,a)=>sum+a.distance,0),rendered:visual.snapshot().rendered,cpuMs:ms}},
     dispose(){if(disposed)return;disposed=true;visual.dispose();state.agents.length=0}
   }

@@ -7,7 +7,7 @@ test('walk and run the V2 scene with real keyboard input and switch camera witho
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
   // Explicit public low-quality profile for the software renderer, not a physics override.
-  await page.goto('/praca-xv-v2/explore?quality=low&pedestrians=off')
+  await page.goto('/praca-xv-v2/explore?quality=low&pedestrians=off&traffic=off')
   await expect(page.getByRole('heading',{name:'Summer Floripa · exploração a pé'})).toBeVisible()
   await expect(page.getByLabel('Qualidade da exploração')).toHaveValue('low')
   await expect(page.getByLabel('Estado da exploração')).toHaveText('Personagem pronto',{timeout:90000})
@@ -53,7 +53,7 @@ test('mount and ride the V2 bicycle with real keyboard input',async({page})=>{
   test.setTimeout(180_000)
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
-  await page.goto('/praca-xv-v2/explore?quality=low&pedestrians=off')
+  await page.goto('/praca-xv-v2/explore?quality=low&pedestrians=off&traffic=off')
   await expect(page.getByLabel('Estado da exploração')).toHaveText('Personagem pronto',{timeout:90000})
   const canvas=page.getByLabel('Terreno tridimensional da Praça XV')
   await page.getByRole('button',{name:'Controlar personagem'}).click()
@@ -76,7 +76,7 @@ test('mount and ride the V2 bicycle with real keyboard input',async({page})=>{
 
 test('select and ride the scooter without moving the parked bicycle',async({page})=>{
   test.setTimeout(180_000)
-  await page.goto('/praca-xv-v2/explore?quality=low&pedestrians=off')
+  await page.goto('/praca-xv-v2/explore?quality=low&pedestrians=off&traffic=off')
   await expect(page.getByLabel('Estado da exploração')).toHaveText('Personagem pronto',{timeout:90000})
   const bike=page.getByTestId('minimap-bicycle')
   await expect(bike).toBeVisible()
@@ -103,7 +103,7 @@ test('simulated pedestrians populate the V2 network and can be disabled',async({
   test.setTimeout(180_000)
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
-  await page.goto('/praca-xv-v2/explore?quality=low')
+  await page.goto('/praca-xv-v2/explore?quality=low&traffic=off')
   await expect(page.getByLabel('Estado da exploração')).toHaveText('Personagem pronto',{timeout:90000})
   await expect.poll(async()=>Number(await page.getByLabel('Nós de circulação').textContent()),{timeout:45000}).toBeGreaterThan(30)
   await expect.poll(async()=>Number(await page.getByLabel('Pedestres ativos').textContent()),{timeout:45000}).toBeGreaterThan(0)
@@ -112,6 +112,25 @@ test('simulated pedestrians populate the V2 network and can be disabled',async({
   await page.getByLabel('Terreno tridimensional da Praça XV').screenshot({path:'test-results/v2-first-art/pedestrians-v218.png'})
   await page.getByRole('checkbox',{name:'Pedestres simulados'}).uncheck()
   await expect.poll(async()=>Number(await page.getByLabel('Pedestres ativos').textContent()),{timeout:45000}).toBe(0)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('traffic NPCs follow validated corridors and can be disabled',async({page})=>{
+  test.setTimeout(180_000)
+  const errors:string[]=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto('/praca-xv-v2/explore?quality=low&pedestrians=off')
+  await expect(page.getByLabel('Estado da exploração')).toHaveText('Personagem pronto',{timeout:90000})
+  await expect.poll(async()=>Number(await page.getByLabel('Corredores de tráfego').textContent()),{timeout:45000}).toBeGreaterThan(0)
+  await expect.poll(async()=>Number(await page.getByLabel('Carros NPC ativos').textContent()),{timeout:45000}).toBeGreaterThan(0)
+  await expect.poll(async()=>Number(await page.getByLabel('Distância do tráfego').textContent()),{timeout:60000}).toBeGreaterThan(0)
+  await expect(page.getByTestId('minimap-traffic').first()).toBeVisible()
+  await mkdir('test-results/v2-first-art',{recursive:true})
+  await page.getByLabel('Terreno tridimensional da Praça XV').screenshot({path:'test-results/v2-first-art/traffic-v220.png'})
+  await page.getByRole('checkbox',{name:'Tráfego simulado'}).uncheck()
+  await expect(page.getByLabel('Carros NPC ativos')).toHaveText('0')
+  await expect(page.getByTestId('minimap-traffic')).toHaveCount(0)
   await expect(page.getByRole('alert')).toHaveCount(0)
   expect(errors).toEqual([])
 })

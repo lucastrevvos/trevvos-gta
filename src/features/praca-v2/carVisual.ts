@@ -3,10 +3,10 @@ import {wheelContacts} from './carPhysics'
 import type {BicycleState} from '../graphics-lab/bicycle'
 
 // Original stylized compact, 3.6 x 1.7 m; no manufacturer identity.
-export function createCarVisual(){
+export function createCarVisual(color='#4b718c'){
   const model=new Group(),body=new Group()
   model.name='Carro compacto experimental';model.add(body)
-  const paint=new MeshStandardMaterial({color:'#4b718c',roughness:.36,metalness:.42})
+  const paint=new MeshStandardMaterial({color,roughness:.36,metalness:.42})
   const glass=new MeshStandardMaterial({color:'#344b59',roughness:.24,metalness:.3})
   const rubber=new MeshStandardMaterial({color:'#242728',roughness:.94})
   const trim=new MeshStandardMaterial({color:'#aeb6b6',roughness:.5,metalness:.5})

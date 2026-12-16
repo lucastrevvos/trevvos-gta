@@ -31,6 +31,7 @@ export const mapFeatures=survey.records.filter(r=>r.type!=='Point'&&['plaza','pa
 export function collisionLabel(id:string|null){
   if(!id)return null
   if(id==='road/restricted')return 'Limite de circulação do carro'
+  if(id.startsWith('traffic/'))return 'Carro NPC'
   if(id==='mobility/car')return 'Carro estacionado'
   if(id==='stream/unsupported')return 'Terreno indisponível'
   const r=survey.records.find(r=>r.id===id)
