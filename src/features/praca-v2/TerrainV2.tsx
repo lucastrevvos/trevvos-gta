@@ -44,7 +44,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
   const [playing,setPlaying]=useState(true)
   const [explorerStatus,setExplorerStatus]=useState<ExplorerStatus>('loading')
   const [snapshot,setSnapshot]=useState<ExplorerSnapshot|null>(null)
-  const [pedestrianEnabled,setPedestrianEnabled]=useState(true)
+  const [pedestrianEnabled,setPedestrianEnabled]=useState(()=>new URLSearchParams(window.location.search).get('pedestrians')!=='off')
   const [pedestrianDensity,setPedestrianDensity]=useState(1)
   const [quality,setQuality]=useState<ExplorationQuality>(initialQuality)
   const [automaticLow,setAutomaticLow]=useState(false)
