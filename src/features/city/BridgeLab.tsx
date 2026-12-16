@@ -15,7 +15,7 @@ export function BridgeLab(){
     const element=canvas.current
     if(!element)return
     let renderer:WebGLRenderer
-    try{renderer=new WebGLRenderer({canvas:element,antialias:true})}catch{setStatus('WebGL indisponível');return}
+    try{renderer=new WebGLRenderer({canvas:element,antialias:true})}catch{const frame=requestAnimationFrame(()=>setStatus('WebGL indisponível'));return ()=>cancelAnimationFrame(frame)}
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5))
     renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=1.1
     const scene=new Scene(),camera=new PerspectiveCamera(62,1,.1,1800)
@@ -48,7 +48,7 @@ export function BridgeLab(){
       if(now-published>150){published=now;setSpeed(car.speed*3.6);setProgress(bridgeProjection(car).along)}
       frame=requestAnimationFrame(draw)
     }
-    setStatus('Ponte pronta');frame=requestAnimationFrame(draw)
+    frame=requestAnimationFrame(now=>{setStatus('Ponte pronta');draw(now)})
     return ()=>{disposed=true;cancelAnimationFrame(frame);observer.disconnect();input.dispose();disposeCharacter(bridge);disposeCharacter(sea);disposeCharacter(visual.model);renderer.dispose();reset.current=()=>{}}
   },[])
   return <section style={{padding:'1rem',maxWidth:1500,margin:'auto'}}>
