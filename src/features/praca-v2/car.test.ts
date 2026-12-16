@@ -1,8 +1,8 @@
 import {expect,test} from 'vitest'
-import {CAR_CONFIG,carCanDrive,findCarParking} from './carRoad'
+import {CAR_CONFIG,carCanDrive} from './carRoad'
 import {createCarVisual} from './carVisual'
 import {createBicycle,updateBicycle,type MobilityWorld} from '../graphics-lab/bicycle'
-import {createMobility} from '../graphics-lab/mobility'
+import {createMobility,toggleTransport,updateMobility} from '../graphics-lab/mobility'
 import {createPlayer} from '../graphics-lab/player'
 import {createTransportFleet} from './transportFleet'
 import {createExplorationWorld,createV2Mobility} from '../../app/pracaV2Exploration'
@@ -34,24 +34,18 @@ test('car kinematics accelerate, brake, reverse and reject departure from allowe
   for(let i=0;i<10;i++)updateBicycle(car,{forward:-1,right:0,run:false},.1,flat,CAR_CONFIG)
   expect(car.speed).toBeCloseTo(0)
 })
-test('fleet preserves parked vehicles and enters/exits a car without moving the others',()=>{
-  const player=createPlayer(flat.surface)
-  const parking=findCarParking({x:0,z:0},flat,[])
-  expect(parking).toBeDefined()
-  // Place the test pedestrian at a legal road parking candidate only for this unit test.
-  Object.assign(player,{x:parking!.x+2.9,z:parking!.z,y:.03,grounded:true})
-  const bike=createMobility({x:player.x+1.85,z:player.z},flat.surface)
-  const fleet=createTransportFleet(bike,player,flat)
-  expect(fleet.vehicles.car).toBeDefined()
-  const car=fleet.vehicles.car!.bicycle
-  const before=fleet.snapshot()
-  Object.assign(player,{x:car.x+2.6,z:car.z,y:.03,grounded:true,speed:0})
-  expect(fleet.interact('car')).toBe(true)
-  expect(fleet.mode()).toBe('car')
-  expect(fleet.interact()).toBe(true)
-  expect(fleet.mode()).toBe('foot')
-  expect(fleet.snapshot().parked).toEqual(before.parked)
-  expect(fleet.snapshot().scooter).toEqual(before.scooter)
+test('enter, drive and exit using the car profile without teleporting during movement',()=>{
+  const player=createPlayer(flat.surface),mobility=createMobility({x:0,z:0},flat.surface)
+  const profile={config:CAR_CONFIG,label:'Carro',id:'mobility/car',mountRange:3.1,exitDistance:2.6,canDrive:()=>true}
+  Object.assign(player,{x:2.6,z:0,y:.03,grounded:true,speed:0})
+  expect(toggleTransport(mobility,player,flat,profile)).toBe(true)
+  expect(mobility.mode).toBe('bicycle')
+  for(let i=0;i<20;i++)updateMobility(mobility,player,{forward:1,right:0,run:false},0,.1,flat,profile)
+  expect(player.distance).toBeGreaterThan(1)
+  expect(toggleTransport(mobility,player,flat,profile)).toBe(true)
+  for(let i=0;i<30&&mobility.mode==='bicycle';i++)updateMobility(mobility,player,{forward:0,right:0,run:false},0,.1,flat,profile)
+  expect(mobility.mode).toBe('foot')
+  expect(Math.hypot(player.x-mobility.bicycle.x,player.z-mobility.bicycle.z)).toBeCloseTo(2.6)
 })
 test('car visual follows anchor and fits conservative collision circle',()=>{
   const visual=createCarVisual(),state=createBicycle({x:12,z:-3},()=>0)
