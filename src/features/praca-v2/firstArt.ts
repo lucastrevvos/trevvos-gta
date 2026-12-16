@@ -52,11 +52,15 @@ function texture(bytes:Uint8Array,size:number,color=false){
 }
 // Original irregular stone cells, seamless tile; no copied mosaic motifs.
 // Each cell's distance to its neighbouring bisectors controls the bevel.
-export function stoneTextures(size=512){
+export type PavingStyle='detailed'|'baseline'|'study'
+export function stoneTextures(size=512,style:PavingStyle='detailed'){
   const cells=22
+  const baseline=style==='baseline'
   const color=new Uint8Array(size*size*4),height=new Uint8Array(color.length)
   const wrap=(n:number)=>((n%cells)+cells)%cells
-  const seed=(x:number,y:number)=>[x+.5+(hash(wrap(x),wrap(y))-.5)*.66,y+.5+(hash(wrap(y)+91,wrap(x)+23)-.5)*.66]
+  const jitter=baseline?.66:.46
+  const seeds=Array.from({length:cells*cells},(_,i)=>{const x=i%cells,y=Math.floor(i/cells);return [(hash(x,y)-.5)*jitter,(hash(y+91,x+23)-.5)*jitter]})
+  const seed=(x:number,y:number)=>{const s=seeds[wrap(y)*cells+wrap(x)];return [x+.5+s[0],y+.5+s[1]]}
   for(let py=0;py<size;py++)for(let px=0;px<size;px++){
     const x=(px+.5)/size*cells,y=(py+.5)/size*cells,bx=Math.floor(x),by=Math.floor(y)
     let best=Infinity,cx=bx,cy=by,ax=0,ay=0
@@ -71,13 +75,17 @@ export function stoneTextures(size=512){
       edge=Math.min(edge,((s[0]-x)**2+(s[1]-y)**2-best)/(2*Math.hypot(dx,dy)))
     }
     const r=hash(wrap(cx)+17,wrap(cy)+66),grain=(hash(px+201,py+37)-.5)*14
-    const bevel=Math.max(0,Math.min(1,(edge-.035)/.065))
-    const dark=r<.07,base=dark?83:181+r*37
+    const bevel=Math.max(0,Math.min(1,(edge-(baseline?.035:.025))/(baseline?.065:.045)))
+    // Original abstract lozenge sample, NOT a reconstruction of any Hassis panel.
+    const ix=wrap(cx),iy=wrap(cy),diamond=Math.abs(ix-10.5)+Math.abs(iy-10.5)
+    const dark=style==='study'?(diamond>=6&&diamond<=8||diamond>=13&&diamond<=15):r<(baseline?.07:.035)
+    const base=baseline?(dark?83:181+r*37):(dark?48+r*22:207+r*28)
     const k=(py*size+px)*4
     const value=base+grain
-    color[k]=Math.round(76+(value+8-76)*bevel)
-    color[k+1]=Math.round(72+(value+4-72)*bevel)
-    color[k+2]=Math.round(64+(value-64)*bevel)
+    const mortar=baseline?76:112
+    color[k]=Math.round(mortar+(value+(baseline?8:3)-mortar)*bevel)
+    color[k+1]=Math.round(mortar-4+(value+(baseline?4:1)-(mortar-4))*bevel)
+    color[k+2]=Math.round(mortar-12+(value-(mortar-12))*bevel)
     color[k+3]=255
     const h=Math.round(35+bevel*(170+r*25+grain))
     height[k]=height[k+1]=height[k+2]=h;height[k+3]=255
@@ -128,7 +136,15 @@ export function createPaving(){
   const mesh=new Mesh(geometry,material)
   mesh.name='Pavimento / apenas caminhos OSM'
   mesh.receiveShadow=true
-  return {mesh,textures:[map,bump,mask]}
+  const textures=[map,bump,mask],styles=new Map<PavingStyle,{map:DataTexture;bump:DataTexture}>([['detailed',{map,bump}]])
+  function setStyle(style:PavingStyle){
+    let entry=styles.get(style)
+    if(!entry){entry=stoneTextures(512,style);styles.set(style,entry);textures.push(entry.map,entry.bump)}
+    material.map=entry.map;material.bumpMap=entry.bump;material.bumpScale=style==='baseline'?.018:.009;material.needsUpdate=true
+    mesh.userData.pavingStyle=style
+  }
+  setStyle('detailed')
+  return {mesh,textures,setStyle}
 }
 type Sample={p:Vector3;r:number}
 // Swept tapered, ridged branches with shared vertex colours and true junctions.
@@ -392,5 +408,5 @@ export function createFirstArt(){
   const roadGroup=new Group();roadGroup.name='V2.12 / vias cadastradas';roadGroup.add(...roads.meshes)
   const sidewalkGroup=new Group();sidewalkGroup.name='V2.13 / calçadas estimadas';sidewalkGroup.add(...sidewalks.meshes)
   group.add(paving.mesh,createFigueira(),vegetation.group,roadGroup,sidewalkGroup)
-  return {group,vegetation:vegetation.group,roads:roadGroup,sidewalks:sidewalkGroup,textures:[...paving.textures,vegetation.texture,...roads.textures,...sidewalks.textures] as Texture[]}
+  return {group,vegetation:vegetation.group,roads:roadGroup,sidewalks:sidewalkGroup,setPavingStyle:paving.setStyle,get textures(){return [...paving.textures,vegetation.texture,...roads.textures,...sidewalks.textures] as Texture[]}}
 }
