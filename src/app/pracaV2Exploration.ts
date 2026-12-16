@@ -89,7 +89,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   let loop:ReturnType<typeof createGameLoop>|undefined
   let physicsMs=0
   let pedestrians:ReturnType<typeof createV2PedestrianSession>|undefined
-  let pedestrianEnabled=true,pedestrianDensity=1,pedestrianProfile:'low'|'balanced'=new URLSearchParams(window.location.search).get('quality')==='low'?'low':'balanced'
+  let pedestrianEnabled=new URLSearchParams(window.location.search).get('pedestrians')!=='off',pedestrianDensity=1,pedestrianProfile:'low'|'balanced'=new URLSearchParams(window.location.search).get('quality')==='low'?'low':'balanced'
   let pedestrianUnavailable=false
   const follow=createThirdPersonCamera(camera,obstacles,ground)
   canvas.tabIndex=0
