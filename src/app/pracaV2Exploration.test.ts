@@ -1,7 +1,9 @@
 import {expect,test} from 'vitest'
 import {blocked,moveWithCollisions,PLAYER_RADIUS} from '../features/graphics-lab/physics'
 import {updatePlayer,stopPlayer,PLAYER_CONFIG} from '../features/graphics-lab/player'
-import {createExplorationWorld,explorationBounds,ground} from './pracaV2Exploration'
+import {createExplorationWorld,createV2Mobility,explorationBounds,ground} from './pracaV2Exploration'
+import {toggleTransport,updateMobility,pauseMobility} from '../features/graphics-lab/mobility'
+import {BICYCLE_CONFIG} from '../features/graphics-lab/bicycle'
 import survey from '../features/praca-v2/survey.json'
 import {signalPlacements,SIGNAL_RADIUS} from '../features/praca-v2/streetFurniture'
 import {centralStair,palaceEntrance} from '../features/praca-v2/cathedralGrade'
@@ -92,4 +94,25 @@ test('rendered signal supports are guarded by matching physical circles',()=>{
       expect(blocked({x:p.x,z:p.z},c)).toBe(true)
     }
   }
+})
+
+test('V2 bicycle starts close by, can mount, pedal, brake and dismount without entering obstacles',()=>{
+  const world=createExplorationWorld(),p=world.player
+  const {mobility:m,mobilityWorld:w}=createV2Mobility(world)
+  expect(Math.hypot(p.x-m.bicycle.x,p.z-m.bicycle.z)).toBeLessThanOrEqual(2.4)
+  expect(world.colliders.every(c=>!blocked(m.bicycle,c,BICYCLE_CONFIG.radius))).toBe(true)
+  expect(toggleTransport(m,p,w)).toBe(true)
+  expect(m.mode).toBe('bicycle')
+  for(let i=0;i<120;i++)updateMobility(m,p,{forward:1,right:0,run:false},0,1/60,w)
+  expect(p.distance).toBeGreaterThan(1)
+  expect(p.speed).toBeGreaterThan(0)
+  expect(p.speed).toBeLessThanOrEqual(BICYCLE_CONFIG.maxSpeed+.01)
+  expect(m.bicycle.wheelAngle).toBeGreaterThan(0)
+  expect(toggleTransport(m,p,w)).toBe(true)
+  for(let i=0;i<180&&m.mode==='bicycle';i++)updateMobility(m,p,{forward:1,right:0,run:false},0,1/60,w)
+  expect(m.mode).toBe('foot')
+  expect(p.speed).toBe(0)
+  expect(world.colliders.every(c=>!blocked(p,c))).toBe(true)
+  expect(Math.hypot(p.x-m.bicycle.x,p.z-m.bicycle.z)).toBeCloseTo(1.5,5)
+  pauseMobility(m,p)
 })

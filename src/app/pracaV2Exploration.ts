@@ -1,7 +1,7 @@
 // Composition root: reuse the tested Lab capabilities without importing
 // another feature from within the V2 renderer or changing the old sessions.
 import { blocked, colliderBounds, type Collider } from '../features/graphics-lab/physics'
-import { createPlayer, updatePlayer, stopPlayer, PLAYER_CONFIG } from '../features/graphics-lab/player'
+import { createPlayer, surfaceGradient, PLAYER_CONFIG } from '../features/graphics-lab/player'
 import { StaticSpatialIndex } from '../features/graphics-lab/spatialIndex'
 import { loadLabAvatar, LAB_AVATAR } from '../features/graphics-lab/assets'
 import { createCharacterVisual, type CharacterVisual } from '../features/graphics-lab/characterVisual'
@@ -13,6 +13,9 @@ import { dem } from '../features/praca-v2/terrainModel'
 import { urbanWalkAltitude } from '../features/praca-v2/sidewalks'
 import { signalPlacements,SIGNAL_RADIUS } from '../features/praca-v2/streetFurniture'
 import survey from '../features/praca-v2/survey.json'
+import { createMobility,pauseMobility,toggleTransport,updateMobility } from '../features/graphics-lab/mobility'
+import { createBicycleVisual } from '../features/graphics-lab/bicycleVisual'
+import { BICYCLE_CONFIG } from '../features/graphics-lab/bicycle'
 import type { MountExplorer } from '../features/praca-v2/explorationContract'
 
 export const ground=(x:number,z:number)=>{
@@ -58,8 +61,20 @@ export function createExplorationWorld(){
   return {player,colliders,source,bounds:explorationBounds,ground}
 }
 
+export function createV2Mobility(world:ReturnType<typeof createExplorationWorld>){
+  const {player,source,bounds,colliders}=world
+  const mobilityWorld={playable:bounds,collisionSource:source,bicycleCollisionSource:source,surface:ground,slope:(x:number,z:number)=>surfaceGradient(ground,x,z)}
+  const candidates=[1.85,2.1,2.3].flatMap(d=>[0,Math.PI,Math.PI/4,3*Math.PI/4].map(a=>({x:player.x+d*Math.cos(a),z:player.z+d*Math.sin(a)})))
+  const point=candidates.find(p=>p.x>BICYCLE_CONFIG.radius+bounds.minX&&p.x<bounds.maxX-BICYCLE_CONFIG.radius&&p.z>bounds.minZ+BICYCLE_CONFIG.radius&&p.z<bounds.maxZ-BICYCLE_CONFIG.radius&&Number.isFinite(ground(p.x,p.z))&&!colliders.some(c=>blocked(p,c,BICYCLE_CONFIG.radius))&&Math.abs(ground(p.x,p.z)-ground(player.x,player.z))<.18&&Array.from({length:9},(_,i)=>({x:player.x+(p.x-player.x)*i/8,z:player.z+(p.z-player.z)*i/8})).every(q=>!colliders.some(c=>blocked(q,c))&&Math.abs(ground(q.x,q.z)-ground(player.x,player.z))<.2))
+  if(!point)throw Error('No supported V2 bicycle spawn')
+  return {mobility:createMobility(point,ground),mobilityWorld}
+}
+
 export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacles,render,status,snapshot})=>{
-  const world=createExplorationWorld(),{player,source,bounds}=world
+  const world=createExplorationWorld(),{player}=world
+  const {mobility,mobilityWorld}=createV2Mobility(world)
+  const bikeVisual=createBicycleVisual()
+  bikeVisual.update(mobility.bicycle,false);scene.add(bikeVisual.model)
   const canvas=renderer.domElement,abort=new AbortController()
   const orbit:Orbit={yaw:0,pitch:.32,distance:5.5}
   let disposed=false,playing=true,failed=false
@@ -72,13 +87,18 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   const publish=(fps=0,cpuRenderMs=0)=>{
     if(disposed||!visual)return
     const a=visual.snapshot()
-    snapshot({x:player.x,y:player.y,z:player.z,heading:player.heading,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs})
+    snapshot({x:player.x,y:player.y,z:player.z,heading:player.heading,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs,transport:{mode:mobility.mode,near:Math.hypot(player.x-mobility.bicycle.x,player.z-mobility.bicycle.z)<=2.4,message:mobility.message,parked:{x:mobility.bicycle.x,z:mobility.bicycle.z}}})
   }
+  const updateVisual=(delta:number)=>{
+    bikeVisual.update(mobility.bicycle,mobility.mode==='bicycle')
+    visual?.update(mobility.mode==='bicycle'?{...player,cycling:{phase:mobility.bicycle.pedalPhase,steer:mobility.bicycle.steer,lean:mobility.bicycle.lean,pitch:mobility.bicycle.pitch}}:player,delta)
+  }
+  const interact=()=>{if(!disposed&&!failed&&playing&&visual){toggleTransport(mobility,player,mobilityWorld);updateVisual(0);publish();render()}}
   function stop(){
     loop?.dispose();loop=undefined
     input?.dispose();input=undefined
-    stopPlayer(player)
-    if(visual){visual.update(player,0);publish()}
+    pauseMobility(mobility,player)
+    if(visual){updateVisual(0);publish()}
   }
   function fail(){
     if(disposed||failed)return
@@ -88,15 +108,15 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   }
   function start(){
     if(disposed||failed||!visual||loop||!playing)return
-    input=attachLabInput(canvas,orbit,()=>stopPlayer(player))
+    input=attachLabInput(canvas,orbit,()=>pauseMobility(mobility,player),interact)
     follow(player,orbit,0)
     render()
     loop=createGameLoop(delta=>{
       if(!input||!visual)return
       const before=performance.now()
-      updatePlayer(player,input.read(),orbit.yaw,delta,source,bounds,ground)
+      updateMobility(mobility,player,input.read(),orbit.yaw,delta,mobilityWorld)
       physicsMs=performance.now()-before
-      visual.update(player,delta)
+      updateVisual(delta)
       follow(player,orbit,delta)
     },render,m=>publish(m.fps,m.cpuRenderMs),fail)
   }
@@ -119,6 +139,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
   // rearming a session after a context loss or route change.
   queueMicrotask(()=>{if(!disposed)void load()})
   return {
+    interact:()=>{interact();canvas.focus({preventScroll:true})},
     position:()=>({x:player.x,y:player.y,z:player.z}),
     focus:()=>{if(!disposed&&!failed&&playing)canvas.focus({preventScroll:true})},
     setPlaying(enabled){
@@ -133,6 +154,7 @@ export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacle
       abort.abort()
       stop()
       if(visual){visual.dispose();disposeCharacter(visual.model);visual=undefined}
+      disposeCharacter(bikeVisual.model)
     }
   }
 }

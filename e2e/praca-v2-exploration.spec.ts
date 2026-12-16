@@ -46,3 +46,28 @@ test('walk and run the V2 scene with real keyboard input and switch camera witho
   await expect(page.getByRole('alert')).toHaveCount(0)
   expect(errors).toEqual([])
 })
+
+test('mount and ride the V2 bicycle with real keyboard input',async({page})=>{
+  test.setTimeout(180_000)
+  const errors:string[]=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto('/praca-xv-v2/explore?quality=low')
+  await expect(page.getByLabel('Estado da exploração')).toHaveText('Personagem pronto',{timeout:90000})
+  const canvas=page.getByLabel('Terreno tridimensional da Praça XV')
+  await page.getByRole('button',{name:'Controlar personagem'}).click()
+  await expect(canvas).toBeFocused()
+  await expect(page.getByTestId('minimap-bicycle')).toBeVisible()
+  await page.keyboard.press('e')
+  await expect(page.getByLabel('Modo de transporte')).toHaveText('Bicicleta')
+  await page.keyboard.down('w')
+  try{
+    await expect.poll(async()=>Number(await page.getByLabel('Distância percorrida').textContent()),{timeout:45000}).toBeGreaterThan(1)
+  }finally{await page.keyboard.up('w')}
+  await mkdir('test-results/v2-first-art',{recursive:true})
+  await canvas.screenshot({path:'test-results/v2-first-art/bicycle-v216.png'})
+  await page.keyboard.press('e')
+  await expect(page.getByLabel('Modo de transporte')).toHaveText('A pé',{timeout:45000})
+  await expect(page.getByTestId('minimap-bicycle')).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
