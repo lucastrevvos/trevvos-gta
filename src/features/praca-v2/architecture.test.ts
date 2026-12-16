@@ -1,6 +1,6 @@
 import { expect,test } from 'vitest'
 import { Box3,Mesh,Vector3,type Material } from 'three'
-import { createArchitecture,mappedBuildings,buildingSpec,CATHEDRAL,PALACE } from './architecture'
+import { createArchitecture,mappedBuildings,buildingSpec,CATHEDRAL,PALACE,facadeKind,facadeFront } from './architecture'
 import { dem } from './terrainModel'
 import { artAltitude as altitude } from './cathedralGrade'
 import survey from './survey.json'
@@ -43,6 +43,36 @@ test('architecture preserves all fully supported building IDs and excludes parti
   }finally{
     const mats=new Set<Material>()
     group.traverse(o=>{if(o instanceof Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)}})
+    mats.forEach(m=>m.dispose())
+  }
+})
+
+test('tag-aware facade details keep original landmarks, footprint and roof height',()=>{
+  const entries=mappedBuildings(),before=createArchitecture(false),after=createArchitecture(true)
+  try{
+    const commercial=entries.filter(r=>facadeKind(r)!=='context')
+    expect(commercial).toHaveLength(23)
+    expect(facadeKind(entries.find(r=>r.id==='way/138150585')!)).toBe('retail')
+    expect(facadeKind(entries.find(r=>r.id==='way/518431489')!)).toBe('bank')
+    expect(commercial.some(r=>facadeFront(r)>=0)).toBe(true)
+    for(const r of entries){
+      const a=before.getObjectByName(r.id)!,b=after.getObjectByName(r.id)!
+      const A=(a.children[0] as Mesh).geometry,B=(b.children[0] as Mesh).geometry
+      expect(a.position.toArray()).toEqual(b.position.toArray())
+      expect(a.userData.footprint).toEqual(b.userData.footprint)
+      expect(b.userData.frontEdge).toBeLessThan(r.paths[0].length-1)
+      expect(new Box3().setFromObject(a).max.y).toBeCloseTo(new Box3().setFromObject(b).max.y,5)
+      if(r.id===CATHEDRAL||r.id===PALACE)expect(A.attributes.position.array).toEqual(B.attributes.position.array)
+      else expect(B.attributes.position.count).toBeGreaterThanOrEqual(A.attributes.position.count)
+      const ba=new Box3().setFromObject(a),bb=new Box3().setFromObject(b)
+      expect(bb.min.x).toBeGreaterThanOrEqual(ba.min.x-.10)
+      expect(bb.max.x).toBeLessThanOrEqual(ba.max.x+.10)
+      expect(bb.min.z).toBeGreaterThanOrEqual(ba.min.z-.10)
+      expect(bb.max.z).toBeLessThanOrEqual(ba.max.z+.10)
+    }
+  }finally{
+    const mats=new Set<Material>()
+    for(const g of [before,after])g.traverse(o=>{if(o instanceof Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])mats.add(m)}})
     mats.forEach(m=>m.dispose())
   }
 })

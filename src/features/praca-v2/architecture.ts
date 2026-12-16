@@ -2,6 +2,7 @@ import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, Mesh,
 import { dem } from './terrainModel'
 import { artAltitude as altitude, cathedralFloor, palaceFloor, palaceFrontEdge, palaceDoorBay } from './cathedralGrade'
 import survey from './survey.json'
+import { mappedRoadSegments } from './roadSurfaces'
 
 export const CATHEDRAL='way/131337293'
 export const PALACE='way/150819853'
@@ -35,9 +36,38 @@ function signedArea(ring:P2[]){
 }
 function hash(s:string){let n=2166136261;for(const c of s)n=Math.imul(n^c.charCodeAt(0),16777619);return (n>>>0)/4294967296}
 
-export function createArchitecture(){
+export type FacadeKind='retail'|'office'|'bank'|'context'
+export function facadeKind(r:Entry):FacadeKind{
+  if(isLandmark(r.id))return 'context'
+  if(r.tags.amenity==='bank')return 'bank'
+  if(r.tags.building==='retail'||r.tags.shop||['pharmacy','fast_food'].includes(r.tags.amenity??''))return 'retail'
+  return r.tags.building==='commercial'?'office':'context'
+}
+const streets=mappedRoadSegments()
+// The nearest street-facing edge is inferred, never a surveyed entrance.
+export function facadeFront(r:Entry):number{
+  const ring=r.paths[0].slice(0,-1).map(([x,z]):P2=>[x,z])
+  const sign=signedArea(ring)>0?1:-1
+  let best=Infinity,selected=-1
+  for(let i=0;i<ring.length;i++){
+    const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)
+    if(l<3)continue
+    const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,nx=dz/l*sign,nz=-dx/l*sign
+    for(const street of streets){
+      const vx=street.b[0]-street.a[0],vz=street.b[1]-street.a[1]
+      const t=Math.max(0,Math.min(1,((x-street.a[0])*vx+(z-street.a[1])*vz)/(vx*vx+vz*vz||1)))
+      const qx=street.a[0]+vx*t-x,qz=street.a[1]+vz*t-z,dist=Math.hypot(qx,qz)
+      if(dist<.1||dist>28||(qx*nx+qz*nz)/dist<.5)continue
+      const score=dist-l*.035
+      if(score<best){best=score;selected=i}
+    }
+  }
+  return selected
+}
+
+export function createArchitecture(detail=true){
   const group=new Group()
-  group.name='V2.07 / arquitetura cadastrada'
+  group.name=detail?'V2.15 / arquitetura cadastrada':'V2.14 / arquitetura cadastrada'
   const masonry=new MeshStandardMaterial({vertexColors:true,roughness:.91,side:DoubleSide})
   for(const r of mappedBuildings()){
     const [cx,cz]=r.anchor
@@ -65,6 +95,10 @@ export function createArchitecture(){
     root.name=r.id
     root.position.set(cx,datum,cz)
     root.userData={entityId:r.id,name:r.name,footprint:r.geometry,height:spec.height,heightSource:spec.source,positionSource:'OSM snapshot',facadeSource:'artistic estimate; not surveyed',landmark:isLandmark(r.id)}
+    const kind=facadeKind(r),front=kind==='context'?-1:facadeFront(r)
+    root.userData.facadeKind=kind
+    root.userData.frontEdge=front
+    root.userData.facadeDetail=detail&&!isLandmark(r.id)?'stylized exterior; inferred street-facing edge; no surveyed openings':'baseline exterior'
     const batch:Batch={positions:[],colors:[]}
     const tint=new Color()
     const tri=(a:Vertex,b:Vertex,c:Vertex,color:string)=>{
@@ -207,7 +241,7 @@ export function createArchitecture(){
         }
       }
     }else{
-      // Neutral context massing only: no assertion of the actual facade layout.
+      // All openings are illustrative overlays on solid mapped walls.
       for(let edge=0;edge<outer.length;edge++){
         const f=face(edge)
         if(f.length<3.0)continue
@@ -216,11 +250,35 @@ export function createArchitecture(){
         for(let level=0;level<floors;level++){
           const y=level*pitch
           if(level>0)f.rect(0,y-.06,f.length,.12,trim,.031)
+          const frontage=detail&&edge===front&&kind!=='context'&&level===0
+          if(frontage){
+            const shop=kind==='retail',cell=f.length/bays,top=Math.min(3.1,pitch*.82),base=Math.min(.35,top*.16)
+            const accent=['#59665d','#706655','#6e777b','#8a7863'][Math.floor(hash(r.id+'shop')*4)]
+            f.rect(.04,top+.06,f.length-.08,Math.min(.34,pitch-top-.06),accent,.052)
+            for(let bay=0;bay<bays;bay++){
+              const left=bay*cell,door=bay===Math.floor(bays/2),w=cell*.77,x=left+(cell-w)/2,h=top-(door?.04:base)-.10,lo=door?.04:base
+              f.rect(x-.06,lo-.025,w+.12,h+.075,'#514f49',.043)
+              f.rect(x,lo,w,h,door?'#414b4a':shop?'#526664':'#65716e',.061)
+              f.rect(x+w*.06,lo+h*.63,w*.88,h*.30,'#85918a',.068)
+              f.rect(x+w/2-.025,lo,.05,h,'#a7aaa1',.079)
+              f.rect(x,lo+h*.61,w,.045,'#a7aaa1',.079)
+              if(door)f.rect(x+w*.78,lo+h*.45,.035,.20,'#c1bba9',.087)
+              else f.rect(x,lo-.045,w,.07,'#918b7e',.087)
+              if(shop)f.rect(left+.06,top-.035,cell-.12,.08,accent,.088)
+            }
+            continue
+          }
           for(let bay=0;bay<bays;bay++){
             const cell=f.length/bays,ww=Math.min(1.48,cell*.54)
             const x=(bay+.5)*cell-ww/2,yy=y+pitch*.25,hh=pitch*.48
             f.rect(x-.07,yy-.07,ww+.14,hh+.14,trim,.032)
             f.rect(x,yy,ww,hh,'#697a78',.047)
+            if(detail){
+              f.rect(x+.035,yy+hh*.62,ww-.07,hh*.30,'#87938d',.055)
+              f.rect(x+ww/2-.023,yy,.046,hh,'#a6a99f',.067)
+              f.rect(x,yy+hh*.50,ww,.048,'#a6a99f',.068)
+              f.rect(x-.08,yy-.085,ww+.16,.065,'#a7a093',.085)
+            }
           }
         }
       }
