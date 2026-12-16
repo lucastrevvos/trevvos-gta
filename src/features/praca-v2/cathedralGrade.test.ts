@@ -1,5 +1,5 @@
 import { expect,test } from 'vitest'
-import { artAltitude,buildArtTerrain,cathedralFloor,centralStair,createCathedralSteps,treads,walkAltitude } from './cathedralGrade'
+import { artAltitude,buildArtTerrain,cathedralFloor,centralStair,createCathedralSteps,treads,walkAltitude,palaceFloor,palaceEntrance } from './cathedralGrade'
 import { altitude,dem } from './terrainModel'
 import survey from './survey.json'
 import { Box3,Mesh,Vector3 } from 'three'
@@ -40,5 +40,21 @@ test('central mapped stairs use the same tread heights for rendering and collisi
     expect(cathedralFloor-treads[count-1].top).toBeLessThan(.22)
   }finally{
     group.traverse(o=>{if(o instanceof Mesh){o.geometry.dispose();(o.material as import('three').Material).dispose()}})
+  }
+})
+
+test('palace platform meets the mapped footprint and external approach without changing source DEM',()=>{
+  const palace=survey.records.find(r=>r.id==='way/150819853')!
+  const {x,z,nx,nz}=palaceEntrance
+  expect(palaceFloor-altitude(x,z)!).toBeCloseTo(.08,6)
+  for(const [x,z] of palace.paths[0]){
+    expect(palaceFloor-artAltitude(x,z)!).toBeCloseTo(.08,5)
+  }
+  expect(walkAltitude(x+nx*.5,z+nz*.5)).toBeCloseTo(palaceFloor-.08,5)
+  expect(artAltitude(x+nx*12,z+nz*12)).toBeCloseTo(altitude(x+nx*12,z+nz*12)!,8)
+  for(let d=0;d<10;d+=.1){
+    const h=walkAltitude(x+nx*d,z+nz*d)!
+    const next=walkAltitude(x+nx*(d+.1),z+nz*(d+.1))!
+    expect(Math.abs(next-h)/.1).toBeLessThan(Math.tan(40*Math.PI/180))
   }
 })
