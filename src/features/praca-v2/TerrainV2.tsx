@@ -20,11 +20,15 @@ import { createArchitecture, mappedBuildings, CATHEDRAL, PALACE } from './archit
 import type { ExplorerController, ExplorerSnapshot, ExplorerStatus, MountExplorer } from './explorationContract'
 import { EXPLORATION_QUALITY, prepareFoliageDetail, type ExplorationQuality } from './explorationQuality'
 import { ExplorerMap } from './ExplorerMap'
+import {createLandscapePreview} from './landscapePreview'
+import {LandscapeReviewPanel} from './LandscapeReviewPanel'
+import type {InventoryObject} from './editorModel'
+import {disposeCharacter} from '../../shared/avatarAsset'
 import './survey.css'
 
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!
 const inspect=survey.records.filter(r=>['equipment','monument','tree','garden'].includes(r.category)||mappedBuildings().some(b=>b.id===r.id))
-type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;architecture:(visible:boolean)=>void;roads:(visible:boolean)=>void;sidewalks:(visible:boolean)=>void;furniture:(visible:boolean)=>void;facades:(visible:boolean)=>void;focus:(id:string)=>void;playing:(enabled:boolean)=>void;focusPlayer:()=>void;interact:(kind?:'bicycle'|'scooter')=>void;pedestrians:(enabled:boolean,density:number)=>void;quality:(value:ExplorationQuality)=>void;locate:(x:number,z:number)=>void}
+type Controls={landscape:(objects:InventoryObject[])=>void;reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;architecture:(visible:boolean)=>void;roads:(visible:boolean)=>void;sidewalks:(visible:boolean)=>void;furniture:(visible:boolean)=>void;facades:(visible:boolean)=>void;focus:(id:string)=>void;playing:(enabled:boolean)=>void;focusPlayer:()=>void;interact:(kind?:'bicycle'|'scooter')=>void;pedestrians:(enabled:boolean,density:number)=>void;quality:(value:ExplorationQuality)=>void;locate:(x:number,z:number)=>void}
 type Point={x:number;z:number;h:number}
 const initialQuality=():ExplorationQuality=>new URLSearchParams(window.location.search).get('quality')==='low'?'low':'balanced'
 export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?:MountExplorer}){
@@ -136,6 +140,14 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     pin.visible=false
     scene.add(pin)
     const render=()=>{if(active)gl.render(scene,camera)}
+    let landscape:Group|null=null
+    const setLandscape=(objects:InventoryObject[])=>{
+      if(!active||!art||mountExplorer)return
+      if(landscape)disposeCharacter(landscape)
+      landscape=objects.length?createLandscapePreview(objects):null
+      if(landscape)scene.add(landscape)
+      render()
+    }
     const setFoliage=mountExplorer&&artwork?prepareFoliageDetail(artwork.group):null
     const applyQuality=(value:ExplorationQuality)=>{
       explorer?.pedestrianQuality?.(value)
@@ -213,7 +225,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
       explorer.setPlaying(enabled)
       if(!enabled){const p=explorer.position();orbit.target.set(p.x,p.y+1.15,p.z);orbit.update();render()}
     }
-    controls.current={reset,playing:setPlay,focusPlayer(){explorer?.focus()},interact(kind){explorer?.interact?.(kind)},pedestrians(enabled,density){explorer?.configurePedestrians?.(enabled,density)},quality(value){manualQuality=true;slowReports=0;applyQuality(value)},overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){showArchitecture=visible;updateArchitecture();if(cathedralSteps)cathedralSteps.visible=visible;render()},facades(visible){showFacades=visible;updateArchitecture();render()},roads(visible){if(artwork)artwork.roads.visible=visible;render()},sidewalks(visible){if(artwork)artwork.sidewalks.visible=visible;render()},furniture(visible){if(furnitureGroup)furnitureGroup.visible=visible;render()},focus,locate}
+    controls.current={landscape:setLandscape,reset,playing:setPlay,focusPlayer(){explorer?.focus()},interact(kind){explorer?.interact?.(kind)},pedestrians(enabled,density){explorer?.configurePedestrians?.(enabled,density)},quality(value){manualQuality=true;slowReports=0;applyQuality(value)},overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){showArchitecture=visible;updateArchitecture();if(cathedralSteps)cathedralSteps.visible=visible;render()},facades(visible){showFacades=visible;updateArchitecture();render()},roads(visible){if(artwork)artwork.roads.visible=visible;render()},sidewalks(visible){if(artwork)artwork.sidewalks.visible=visible;render()},furniture(visible){if(furnitureGroup)furnitureGroup.visible=visible;render()},focus,locate}
     if(mountExplorer){
       const settings=EXPLORATION_QUALITY[currentQuality]
       gl.setPixelRatio(Math.min(window.devicePixelRatio||1,settings.pixelRatio))
@@ -271,6 +283,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     }
     return ()=>{
       explorer?.dispose()
+      if(landscape)disposeCharacter(landscape)
       active=false
       controls.current=null
       observer.disconnect()
@@ -300,6 +313,7 @@ export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?
     <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'18':'02'}</p><h1>{mountExplorer?'Summer Floripa · exploração a pé':art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Catedral, Palácio e arquitetura do entorno · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href="/praca-xv-v2/editor">Editor geográfico</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a>{art&&<> · <a href={mountExplorer?'/praca-xv-v2/preview':'/praca-xv-v2/explore'}>{mountExplorer?'Voltar à inspeção':'Explorar com personagem'}</a></>}</div></header>
     {mountExplorer&&<details className="v2-play-notes"><summary>Sobre a reconstrução e limitações</summary><p>Geografia OSM, terreno aproximado e arte estilizada. Catedral e Palácio: ajuste local estimado de relevo; escada central da Catedral; interiores fechados. Mobiliário, canteiros internos e edifícios parciais ainda incompletos. Colisores estimados. Consulte a <a href="/praca-xv-v2/preview">inspeção gráfica</a> e a <a href="/praca-xv-v2">planta espacial</a> para detalhes.</p></details>}
     {!mountExplorer&&<div className="v2-notice">{art?<><strong>Primeira cena artística, não praça completa.</strong> Figueira em posição OSM; altura e DAP publicados, copa estimada. Caminhos com largura estimada e pedra autoral, sem reproduzir os mosaicos de Hassis. 13 árvores adicionais em pontos OSM (3 dentro, 10 no entorno), com porte e espécie não verificados. Os cinco jardins cadastrados ficam no entorno. Canteiros internos sem levantamento permanecem neutros. Seis monumentos em posições OSM; formas, alturas e orientações estilizadas, sem retratos certificados. Banca, floricultura e posto representados pelos footprints OSM, com exteriores aproximados e situação atual não vistoriada. Arquitetura: {mappedBuildings().length} edifícios dentro da grade, incluindo Catedral e Palácio; fachadas autorais estilizadas e alturas OSM ou estimadas. Prédios cortados pelo recorte permanecem sem modelo. Catedral e Palácio: correções artísticas locais de cotas; escada central da Catedral estimada; DEM técnico preservado.</>:<><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</>}</div>}
+    {art&&!mountExplorer&&<LandscapeReviewPanel onChange={objects=>controls.current?.landscape(objects)}/>}
     {!mountExplorer&&<div className="v2-metrics">
       <div><small>Amostras do recorte</small><strong>{dem.heights.length.toLocaleString('pt-BR')}</strong></div>
       <div><small>Dimensões da malha</small><strong>{dem.bounds[2]-dem.bounds[0]} × {dem.bounds[3]-dem.bounds[1]} m</strong></div>
