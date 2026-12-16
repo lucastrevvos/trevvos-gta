@@ -51,7 +51,7 @@ export interface SoundFrame {
     grounded: boolean
     animation: 'idle' | 'walk' | 'run'
   }
-  mode: 'foot' | 'bicycle'
+  mode: 'foot' | 'bicycle' | 'car'
   environment: Pick<EnvironmentSnapshot, 'daylight' | 'cloud' | 'rain'>
   listener: { x: number; y: number; z: number }
   anchors: readonly SoundAnchor[]
@@ -134,7 +134,7 @@ export function attenuation(distance: number, radius = 80) {
 export function createSoundModel() {
   return {
     distance: null as number | null,
-    mode: 'foot' as 'foot' | 'bicycle',
+    mode: 'foot' as 'foot' | 'bicycle' | 'car',
     remainder: 0,
     stepIndex: 0
   }
