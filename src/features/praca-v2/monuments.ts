@@ -3,7 +3,8 @@ import {
   MeshStandardMaterial, Object3D, SphereGeometry, Vector3,
   BufferGeometry, Float32BufferAttribute, type Material
 } from 'three'
-import { altitude, dem } from './terrainModel'
+import { dem } from './terrainModel'
+import { artAltitude as altitude } from './cathedralGrade'
 import survey from './survey.json'
 
 export const mappedMonuments=()=>survey.records.filter(r=>r.category==='monument')
