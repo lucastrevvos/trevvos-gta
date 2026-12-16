@@ -1440,6 +1440,7 @@ type LabWorldValue = {
   landmarkRoots: Map<string, Group>
   places: WorldPlace[]
   playable: Bounds
+  bridgeReady?:(x:number,z:number)=>boolean
   updateVisuals: (
     camera: import('three').PerspectiveCamera,
     height: number,
