@@ -1,4 +1,5 @@
 import {Frustum,Group,Matrix4,Sphere,Vector3,type PerspectiveCamera} from 'three'
+import {createSignalController} from './trafficSignals'
 import {createBicycle} from '../graphics-lab/bicycle'
 import {createCarVisual} from './carVisual'
 import {disposeCharacter} from '../../shared/avatarAsset'
@@ -7,6 +8,7 @@ import {buildTrafficRoutes,createTrafficAgent,routePosition,stepTraffic,trafficC
 export function createTrafficSession(support:TrafficSupport,enabled=true,profile:'low'|'balanced'='balanced'){
   const root=new Group();root.name='Tráfego experimental V2.20'
   const routes=enabled?buildTrafficRoutes(support):[]
+  const signals=createSignalController();signals.bind(routes)
   let initialized=enabled,density=1,nextId=1,retiredDistance=0,disposed=false
   const agents:TrafficAgent[]=[],visuals=new Map<string,ReturnType<typeof createCarVisual>>()
   const frustum=new Frustum(),matrix=new Matrix4(),sphere=new Sphere(new Vector3(),2.5)
@@ -18,19 +20,21 @@ export function createTrafficSession(support:TrafficSupport,enabled=true,profile
   }
   function configure(value:boolean,d:number){
     enabled=value;density=Math.max(0,Math.min(1,Number.isFinite(d)?d:1))
-    if(enabled&&!initialized){routes.push(...buildTrafficRoutes(support));initialized=true}
+    if(enabled&&!initialized){routes.push(...buildTrafficRoutes(support));signals.bind(routes);initialized=true}
     if(!enabled||density===0)while(agents.length)remove(agents[agents.length-1])
   }
   const target=()=>enabled?Math.round((profile==='low'?2:4)*density):0
   const dist=(a:{x:number;z:number},b:{x:number;z:number})=>Math.hypot(a.x-b.x,a.z-b.z)
   return {
-    root,configure,
+    root,configure,signals:()=>signals.snapshot(),
     quality(value:'low'|'balanced'){profile=value},
     colliders:()=>trafficColliders(agents),
     obstacles:()=>agents.map(a=>({x:a.x,z:a.z,radius:TRAFFIC_RADIUS,id:a.id})),
     update(player:{x:number;z:number},obstacles:TrafficObstacle[],camera:PerspectiveCamera,delta:number){
-      if(disposed||!enabled)return
+      if(disposed)return
       const dt=Math.max(0,Math.min(.2,delta))
+      signals.tick(dt)
+      if(!enabled)return
       camera.updateMatrixWorld()
       frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
       const visible=(p:{x:number;z:number})=>{
@@ -52,7 +56,7 @@ export function createTrafficSession(support:TrafficSupport,enabled=true,profile
           break
         }
       }
-      stepTraffic(agents,support,obstacles,dt)
+      stepTraffic(agents,support,obstacles,dt,signals.clearance)
       for(const a of agents){
         const state={...createBicycle(a,support.ground),...a,driveSpeed:a.speed}
         visuals.get(a.id)?.update(state,support.ground)
