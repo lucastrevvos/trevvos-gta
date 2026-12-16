@@ -1,3 +1,6 @@
+import {createBridgeVisual} from '../city/bridgeModel'
+import {connectedDeckHeight} from '../city/bridgePassage'
+import {disposeCharacter} from '../../shared/avatarAsset'
 import {cityCoreData} from '../city/cityCore'
 import { Group } from 'three'
 import { createMaterials } from './materials'
@@ -73,6 +76,8 @@ export async function createStreamingWorld(
   const root = new Group(),
     palette = createMaterials(),
     metadata = catalogData(c)
+  const bridge=c.variant==='mainland'?createBridgeVisual(connectedDeckHeight):undefined
+  if(bridge)root.add(bridge)
   const active = new Map<string, { world: LabWorld; data: LabData }>()
   const obstacles: LabWorld['obstacles'] = [],
     places: LabWorld['places'] = [],
@@ -101,7 +106,7 @@ export async function createStreamingWorld(
       const world = await createWorldAsync(
         data,
         optimized,
-        { palette, regional: true, ownedIds: data.ownedIds, cityCore },
+        { palette, regional: true, ownedIds: data.ownedIds, cityCore, elevatedBridge:c.variant==='mainland' },
         abort
       )
       const resources = regionResources(
@@ -165,6 +170,7 @@ export async function createStreamingWorld(
     if (dead) return
     dead = true
     manager.dispose()
+    if(bridge)disposeCharacter(bridge)
     root.clear()
     active.clear()
     obstacles.length = 0
@@ -232,6 +238,7 @@ export async function createStreamingWorld(
   })
   return {
     root,
+    bridgeReady:c.variant==='mainland'?(x,z)=>manager.ready(regionId({x,z})):undefined,
     get lamps() {
       return [...active.values()].flatMap(({ world }) => world.lamps)
     },
