@@ -7,6 +7,7 @@ import {
 } from './session'
 import type { LabData } from './geography'
 import { LabHud } from './LabHud'
+import { PlazaSurvey } from './PlazaSurvey'
 import './graphicsLab.css'
 import { REFERENCE_VIEWS } from './referenceViews'
 import { EnvironmentPanel } from './EnvironmentPanel'
@@ -66,7 +67,7 @@ export function GraphicsLab() {
         <h1>{summer ? 'Summer Floripa' : 'Centro Histórico'}</h1>
         <p>
           {summer
-            ? 'Praça XV · reconstrução visual experimental'
+            ? 'Praça XV · revisão espacial experimental'
             : 'Florianópolis · Graphics Lab experimental'}
         </p>
       </header>
@@ -333,6 +334,12 @@ export function GraphicsLab() {
           />{' '}
           Luz solar de estudo
         </label>
+        {summer && (
+          <details>
+            <summary>Planta de conferência espacial</summary>
+            <PlazaSurvey data={data} player={snapshot?.player} />
+          </details>
+        )}
         <p>
           <strong>Real:</strong> traçados, footprints, árvores e pontos
           presentes no extrato OSM. Coordenadas locais em metros, norte =
@@ -351,7 +358,7 @@ export function GraphicsLab() {
         </p>
         <p>
           <strong>Artístico:</strong> fachadas, janelas, telhados, texturas
-          e mobiliário sem cadastro, mosaico de pavimento e iluminação solar
+          e, no modo convencional, mobiliário sem cadastro; mosaico de pavimento e iluminação solar
           fixa. Não é reconstrução arquitetônica fiel nem clima real.
         </p>
         <p>

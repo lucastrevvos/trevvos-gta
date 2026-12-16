@@ -9,12 +9,11 @@ import {
 } from './geography'
 import { createWorld } from './world'
 import { disposePalette, regionResources } from './regionResources'
-import { inferPlazaBeds, plazaRings, summerGroundcover } from './plazaLandscape'
+import { plazaRings } from './plazaLandscape'
 import { insideRing } from './physics'
-import { roadWidth } from './world'
 import { summerLeafCluster, summerOutdoorEnvironment } from './summerNature'
 
-test('summer replaces only the local visuals, preserving real footprint collisions, terrain, owners and resource lifetime', async () => {
+test('Summer excludes unsurveyed furniture and beds while retaining mapped anchors, terrain and resource lifetime', async () => {
   const raw = JSON.parse(
     await readFile('public/data/graphics-lab/coastal/0_0.json', 'utf8')
   )
@@ -43,9 +42,11 @@ test('summer replaces only the local visuals, preserving real footprint collisio
   )
   try {
     const [baseline, summer] = worlds
-    expect(summer.colliders).toEqual(baseline.colliders)
+    const invented = (id: string) => /^art\/(bench|lamp)\//.test(id)
+    expect(summer.colliders).toEqual(baseline.colliders.filter((c) => !invented(c.id)))
+    expect(summer.colliders.some((c) => invented(c.id))).toBe(false)
     expect(summer.playable).toEqual(baseline.playable)
-    expect(summer.summary).toEqual(baseline.summary)
+    expect(summer.summary).toEqual({ ...baseline.summary, artisticFurniture: 0 })
     for (let x = 8; x <= 40; x += 2)
       for (let z = -70; z <= -38; z += 2) {
         expect(summer.surface(x, z)).toBe(baseline.surface(x, z))
@@ -79,19 +80,30 @@ test('summer replaces only the local visuals, preserving real footprint collisio
     ).map((f) => f.id)
     expect(trees.sort()).toEqual(mapped.sort())
     expect(trees.length).toBeGreaterThan(1)
-    const beds = inferPlazaBeds(data, roadWidth)
-    expect(beds.length).toBeGreaterThan(4)
-    expect(beds.every((rings) =>
-      rings[0].every((p) => insideRing(p, plazaRings(data)[0]))
-    )).toBe(true)
-    const cover = summerGroundcover(beds, data.ground)
-    try {
-      expect(cover.attributes.position.count).toBeGreaterThan(0)
-      expect(cover.attributes.position.count).toBeLessThanOrEqual(2200 * 9)
-      expect(cover.attributes.position.count).toBe(cover.attributes.color.count)
-    } finally {
-      cover.dispose()
+    // Coordinates and footprints in the live scene must match the pinned source.
+    for (const id of ['way/673893585', 'way/673893584', 'way/985862702',
+      'way/673893583', 'node/6310957845', 'node/6310957846',
+      'node/6310957847', 'node/6310957848', 'node/5711754286']) {
+      const source = g.features.find((f) => f.id === id)
+      if (!source || !raw.owned.includes(id)) continue
+      const model = summer.root.getObjectByName(id)
+      expect(model, id).toBeDefined()
+      if (!model) throw Error('Missing mapped anchor ' + id)
+      if (source.geometry.type === 'Point') {
+        const point = localPoints(data, [source.geometry.coordinates])[0]
+        expect(model.position.x).toBeCloseTo(point.x, 6)
+        expect(model.position.z).toBeCloseTo(point.z, 6)
+      } else if (source.geometry.type === 'Polygon') {
+        const points = localPoints(data, source.geometry.coordinates[0])
+        expect(model.position.x).toBeCloseTo((Math.min(...points.map((p) => p.x)) + Math.max(...points.map((p) => p.x))) / 2, 6)
+        expect(model.position.z).toBeCloseTo((Math.min(...points.map((p) => p.z)) + Math.max(...points.map((p) => p.z))) / 2, 6)
+        const collider = summer.colliders.find((c) => c.id === id)
+        expect(collider?.type).toBe('polygon')
+        if (collider?.type === 'polygon')
+          expect(collider.rings[0]).toEqual(points)
+      }
     }
+    expect(summer.root.getObjectByName('Summer · vegetação de canteiros inferidos')).toBeUndefined()
     const geometries = new Set<Mesh['geometry']>()
     summer.root.traverse((o) => {
       if (o instanceof Mesh) geometries.add(o.geometry)

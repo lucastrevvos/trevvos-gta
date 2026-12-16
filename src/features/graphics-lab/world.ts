@@ -38,7 +38,7 @@ import { createMaterials } from './materials'
 import { createEquipmentModel } from './equipment'
 import { createSummerNewsstand, createSummerTree } from './summer'
 import { summerLeafCluster } from './summerNature'
-import { inferPlazaBeds, plazaRings as getPlazaRings, summerGroundcover, SUMMER_GARDEN_OFFSET } from './plazaLandscape'
+import { plazaRings as getPlazaRings } from './plazaLandscape'
 import { regionResources, type WorldMaterials } from './regionResources'
 import { decorateHarborLandmark, HARBOR_IDS } from './harborLandmarks'
 import {
@@ -248,8 +248,7 @@ function* buildWorld(
   const paving: BufferGeometry[] = [],
     asphalt: BufferGeometry[] = [],
     curbs: BufferGeometry[] = [],
-    grass: BufferGeometry[] = [],
-    summerBeds: BufferGeometry[] = []
+    grass: BufferGeometry[] = []
   const windows: { point: Vector3; yaw: number; entityId: string }[] = [],
     trunks: Object3D[] = [],
     crowns: Object3D[] = []
@@ -783,6 +782,8 @@ function* buildWorld(
             continue
           }
           const anchor = new Group()
+          anchor.name = entity.id
+          anchor.userData = { entityId: entity.id, detail: 'mapped-memorial' }
           anchor.position.set(
             center.x,
             data.ground(center.x, center.z),
@@ -959,6 +960,8 @@ function* buildWorld(
         }
         if (tags.amenity === 'bench') {
           const bench = new Group()
+          bench.name = entity.id
+          bench.userData = { entityId: entity.id, detail: 'mapped-bench' }
           bench.position.set(point.x, y, point.z)
           addBox(bench, 0, 0.46, 0, 1.7, 0.12, 0.5, materials.wood)
           addBox(bench, 0, 0.8, 0.25, 1.7, 0.6, 0.09, materials.wood)
@@ -980,6 +983,8 @@ function* buildWorld(
         }
         if (tags.historic === 'memorial' || tags.historic === 'monument') {
           const memorial = new Group()
+          memorial.name = entity.id
+          memorial.userData = { entityId: entity.id, detail: 'mapped-memorial' }
           memorial.position.set(point.x, y, point.z)
           addBox(memorial, 0, 0.5, 0, 0.7, 1, 0.7, materials.monument)
           const bust = new Mesh(
@@ -1006,6 +1011,8 @@ function* buildWorld(
         }
         if (tags.highway === 'street_lamp') {
           const lamp = new Group()
+          lamp.name = entity.id
+          lamp.userData = { entityId: entity.id, detail: 'mapped-lamp' }
           lamp.position.set(point.x, y, point.z)
           addBox(lamp, 0, 2.4, 0, 0.1, 4.8, 0.1, materials.metal)
           addBox(lamp, 0, 4.8, 0, 0.55, 0.2, 0.55, materials.lamp)
@@ -1022,26 +1029,11 @@ function* buildWorld(
       plaza?.geometry.type === 'Polygon'
         ? plaza.geometry.coordinates.map((ring) => localPoints(data, ring))
         : []
-    // Full square visual study; candidate beds inferred from mapped paths.
-    // The owner draws them once, leaving all original surfaces/colliders intact.
-    if (options.summer && plazaRings.length) {
-      const box = polygonBounds(plazaRings[0])
-      const center = { x: (box.minX + box.maxX) / 2, z: (box.minZ + box.maxZ) / 2 }
-      if (owns('way/130549883', center)) {
-        const beds = inferPlazaBeds(data, roadWidth)
-        for (const bed of beds) summerBeds.push(drape(bed, SUMMER_GARDEN_OFFSET))
-        const cover = summerGroundcover(beds, data.ground)
-        if (cover.attributes.position.count) {
-          const plants = new Mesh(cover, materials.summer[11])
-          plants.name = 'Summer · vegetação de canteiros inferidos'
-          plants.receiveShadow = true
-          root.add(plants)
-        } else cover.dispose()
-      }
-    }
+    // The Summer layout deliberately excludes inferred garden polygons.
+    // Paths alone do not identify actual planting beds.
     const furniturePoints: Point[] = []
     for (const path of surfaces) {
-      if (artisticFurniture >= 6 || path.width > 2.5 || !plazaRings.length)
+      if (options.summer || artisticFurniture >= 6 || path.width > 2.5 || !plazaRings.length)
         continue
       const dx = path.b.x - path.a.x,
         dz = path.b.z - path.a.z,
@@ -1116,7 +1108,6 @@ function* buildWorld(
     batch(asphalt, materials.asphalt)
     batch(curbs, materials.curb)
     batch(grass, materials.grass)
-    if (summerBeds.length) batch(summerBeds, materials.summer[10])
     function instances(
       objects: Object3D[],
       base: BufferGeometry,
@@ -1461,7 +1452,7 @@ function* buildWorld(
     }
   } finally {
     if (!completed) {
-      for (const geometry of [...paving, ...asphalt, ...curbs, ...grass, ...summerBeds])
+      for (const geometry of [...paving, ...asphalt, ...curbs, ...grass])
         geometry.dispose()
       regionResources(root, lod.materials, materials).dispose()
     }
