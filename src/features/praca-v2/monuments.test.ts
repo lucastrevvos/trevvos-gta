@@ -1,6 +1,7 @@
 import { expect,test } from 'vitest'
 import { Box3, InstancedMesh, Mesh, Vector3, type Material } from 'three'
-import { altitude,dem } from './terrainModel'
+import { dem } from './terrainModel'
+import { artAltitude as altitude } from './cathedralGrade'
 import { createMonuments,mappedMonuments,memorialGeometry } from './monuments'
 
 test('all six monuments preserve mapped identity, location and DEM support',()=>{
@@ -11,7 +12,8 @@ test('all six monuments preserve mapped identity, location and DEM support',()=>
     for(const r of mappedMonuments()){
       const root=group.getObjectByName(r.id)!
       expect(root).toBeDefined()
-      expect(root.position.toArray()).toEqual([r.anchor[0],altitude(r.anchor[0],r.anchor[1])!-dem.originAltitude,r.anchor[1]])
+      expect([root.position.x,root.position.z]).toEqual(r.anchor)
+      expect(root.position.y).toBeCloseTo(altitude(r.anchor[0],r.anchor[1])!-dem.originAltitude,8)
       expect(root.userData.dimensionsSource).toContain('estimates')
       const bounds=new Box3().setFromObject(root)
       const size=bounds.getSize(new Vector3())
