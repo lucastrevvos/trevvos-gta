@@ -5,7 +5,7 @@ import {BICYCLE_CONFIG,type MobilityWorld} from '../graphics-lab/bicycle'
 import {blocked} from '../graphics-lab/physics'
 import type {Point} from '../graphics-lab/geography'
 
-export const CAR_CONFIG={...BICYCLE_CONFIG,maxSpeed:8.33,reverseMaxSpeed:2,acceleration:2.2,braking:5.5,coasting:1.1,radius:2.05,wheelRadius:.31,wheelbase:2.42,maxStepHeight:.06,maxSlopeDegrees:18,groundSnap:.09}
+export const CAR_CONFIG={...BICYCLE_CONFIG,maxSpeed:8.33,reverseMaxSpeed:2,acceleration:2.2,braking:5.5,coasting:1.1,radius:2.05,wheelRadius:.31,wheelbase:2.42,maxStepHeight:.22,maxSlopeDegrees:28,groundSnap:.035}
 const permitted=new Set(survey.records.filter(r=>{
   const t=r.tags as Record<string,string|undefined>
   return ['secondary','tertiary','residential','living_street','unclassified','primary','service'].includes(t.highway??'')&&!['no','private'].includes(t.access??'')&&!['no','private'].includes(t.motor_vehicle??'')&&!['no','private'].includes(t.vehicle??'')
@@ -14,7 +14,7 @@ export const carSegments=mappedRoadSegments().filter(r=>permitted.has(r.id))
 let coverage:Uint8Array|undefined
 const size=1024
 const [minX,minZ,maxX,maxZ]=dem.bounds
-function onRoad(p:Point){
+export function onRoad(p:Point){
   if(p.x<minX||p.x>=maxX||p.z<minZ||p.z>=maxZ)return false
   coverage??=roadCoverage(size)
   const i=Math.floor((p.x-minX)/(maxX-minX)*size),j=Math.floor((p.z-minZ)/(maxZ-minZ)*size)

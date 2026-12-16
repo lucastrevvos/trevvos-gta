@@ -1,4 +1,5 @@
-import {CAR_CONFIG,carCanDrive,findCarParking} from './carRoad'
+import {updateCar,classifyCarSurface} from './carPhysics'
+import {CAR_CONFIG,findCarParking} from './carRoad'
 import { BICYCLE_CONFIG,type MobilityWorld } from '../graphics-lab/bicycle'
 import { createMobility,toggleTransport,updateMobility,pauseMobility,type MobilityState,type MobilityProfile } from '../graphics-lab/mobility'
 import { blocked,moveWithCollisions,type Collider } from '../graphics-lab/physics'
@@ -10,7 +11,7 @@ export type VehicleKind='bicycle'|'scooter'|'car'
 const profiles:Record<VehicleKind,MobilityProfile>={
   bicycle:{config:BICYCLE_CONFIG,label:'Bicicleta',id:'mobility/bicycle'},
   scooter:{config:SCOOTER_CONFIG,label:'Patinete',id:'mobility/scooter'},
-  car:{config:CAR_CONFIG,label:'Carro',id:'mobility/car',mountRange:3.1,exitDistance:2.6,canDrive:carCanDrive}
+  car:{config:CAR_CONFIG,label:'Carro',id:'mobility/car',mountRange:3.1,exitDistance:2.6,updateVehicle:updateCar}
 }
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 export function createTransportFleet(bicycle:MobilityState,player:PlayerState,world:MobilityWorld){
@@ -52,7 +53,7 @@ export function createTransportFleet(bicycle:MobilityState,player:PlayerState,wo
     },
     pause(){pauseMobility(vehicles[selected]!,player)},
     snapshot(){
-      return {mode:mode(),near:distance(player,vehicles.bicycle.bicycle)<=2.4,nearScooter:distance(player,vehicles.scooter.bicycle)<=2.4,nearCar:!!car&&distance(player,car.bicycle)<=3.1,car:car?{x:car.bicycle.x,z:car.bicycle.z}:undefined,message:vehicles[selected]!.message,parked:{x:vehicles.bicycle.bicycle.x,z:vehicles.bicycle.bicycle.z},scooter:{x:vehicles.scooter.bicycle.x,z:vehicles.scooter.bicycle.z}}
+      return {mode:mode(),near:distance(player,vehicles.bicycle.bicycle)<=2.4,nearScooter:distance(player,vehicles.scooter.bicycle)<=2.4,carSurface:mode()==='car'&&car?classifyCarSurface(car.bicycle):undefined,nearCar:!!car&&distance(player,car.bicycle)<=3.1,car:car?{x:car.bicycle.x,z:car.bicycle.z}:undefined,message:vehicles[selected]!.message,parked:{x:vehicles.bicycle.bicycle.x,z:vehicles.bicycle.bicycle.z},scooter:{x:vehicles.scooter.bicycle.x,z:vehicles.scooter.bicycle.z}}
     }
   }
 }
