@@ -12,6 +12,7 @@ import {
 export interface PedestrianInput {
   player: Point & { velocityX: number; velocityZ: number }
   bicycle: Point
+  parkedVehicles?: (Point & {radius:number})[]
   riding: boolean
   daylight: number
   rain: number
@@ -177,6 +178,7 @@ function spawn(
     if (
       !pedestrianClear(node, node, support) ||
       dist(node, input.bicycle) < 2 ||
+      input.parkedVehicles?.some(v=>dist(node,v)<v.radius+1) ||
       s.agents.some((a) => dist(a, node) < 2.5)
     )
       continue
@@ -357,6 +359,10 @@ export function stepPedestrians(
           radius: bicycleClearance + 0.3,
           clearance: bicycleClearance
         })
+      for(const v of input.parkedVehicles??[]){
+        const clearance=v.radius+PEDESTRIAN_RADIUS+.05
+        hazards.push({...v,radius:clearance+.3,clearance})
+      }
       let steerX = direction.x,
         steerZ = direction.z
       for (const h of hazards) {
