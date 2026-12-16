@@ -1,3 +1,5 @@
+import {createCityFleet} from '../city/cityMobility'
+import {createCarVisual} from '../praca-v2/carVisual'
 import { createSea } from './sea'
 import type { CoastalDomain } from './coast'
 import {
@@ -73,7 +75,8 @@ export interface LabSnapshot {
     cpuMs: number
   }
   transport?: {
-    mode: 'foot' | 'bicycle'
+    mode: 'foot' | 'bicycle' | 'car'
+    car?:{x:number;z:number;resident:boolean;distance:number}
     near: boolean
     message: string
     parked: { x: number; z: number }
@@ -115,7 +118,7 @@ export interface LabController {
   seaMotion?: (value: boolean) => void
   audio?: (command: Partial<SoundSettings>) => void
   environment?: (command: EnvironmentCommand) => void
-  interactTransport?: () => void
+  interactTransport?: (kind?:'bicycle'|'car') => void
   retryRegions?: () => void
   focus: () => void
   profile: (value: GraphicsProfile) => void
@@ -138,7 +141,8 @@ interface Dependencies {
 export function mountGraphicsLab(
   container: HTMLDivElement,
   callbacks: LabCallbacks,
-  dependencies?: Partial<Dependencies>
+  dependencies?: Partial<Dependencies>,
+  city=false
 ) {
   const abort = new AbortController(),
     scene = new Scene(),
@@ -503,12 +507,17 @@ export function mountGraphicsLab(
         Object.assign(mobility.bicycle, spawn, {
           y: world.surface(spawn.x, spawn.z) + 0.03
         })
+      const cityFleet=city?createCityFleet(mobility,player,world,()=>currentData??data):undefined
+      if(cityFleet&&environmentParams.get('start')==='car'&&cityFleet.startInCar()){orbit.distance=9;orbit.pitch=.45;orbit.yaw=-player.heading}
+      const carVisual=cityFleet?.car?createCarVisual():undefined
+      if(carVisual&&cityFleet?.car){carVisual.update(cityFleet.car.bicycle,world.surface);scene.add(carVisual.model)}
       const bicycleVisual = createBicycleVisual()
       scene.add(bicycleVisual.model)
+      let requestedKind:'bicycle'|'car'|undefined
       let interactionRequested = false,
         manualCamera = 0
-      const interact = () => {
-        interactionRequested = true
+      const interact = (kind?:'bicycle'|'car') => {
+        requestedKind=kind;interactionRequested = true
       }
       const follow = createThirdPersonCamera(
         camera,
@@ -520,7 +529,7 @@ export function mountGraphicsLab(
         orbit,
         () => {
           interactionRequested = false
-          pauseMobility(mobility, player)
+          if(cityFleet)cityFleet.pause();else pauseMobility(mobility, player)
         },
         interact
       )
@@ -533,11 +542,18 @@ export function mountGraphicsLab(
         world.streaming?.commit()
         if (interactionRequested) {
           interactionRequested = false
-          toggleTransport(mobility, player, world)
+          if(cityFleet){
+            cityFleet.interact(requestedKind)
+            if(cityFleet.mode()==='car'){orbit.distance=9;orbit.pitch=.45;orbit.yaw=-player.heading}
+            else {orbit.distance=5.6;orbit.pitch=.35}
+          }else toggleTransport(mobility, player, world)
+          requestedKind=undefined
         }
         const physicsStart = performance.now()
         const queriesBefore = world.queryStats()
-        updateMobility(
+        if(cityFleet){const before=cityFleet.mode();cityFleet.update(input.read(),orbit.yaw,delta);if(before==='car'&&cityFleet.mode()!=='car'){orbit.distance=5.6;orbit.pitch=.35}}
+        
+        else updateMobility(
           mobility,
           player,
           input.read(),
@@ -551,10 +567,13 @@ export function mountGraphicsLab(
           queriesAfter.collisions - queriesBefore.collisions
         surfaceCandidates = queriesAfter.surfaces - queriesBefore.surfaces
         if (physicsTimes.length > 120) physicsTimes.shift()
-        const riding = mobility.mode === 'bicycle',
+        const mode=cityFleet?.mode()??mobility.mode,driving=mode==='car'
+        const riding = mode === 'bicycle',
           bike = mobility.bicycle
         bicycleVisual.model.visible = riding || bike.grounded
         if (bicycleVisual.model.visible) bicycleVisual.update(bike, riding)
+        if(carVisual&&cityFleet?.car){carVisual.model.visible=driving||cityFleet.car.bicycle.grounded;if(carVisual.model.visible)carVisual.update(cityFleet.car.bicycle,world.surface)}
+        if(visual)visual.model.visible=!driving
         visual?.update(
           {
             ...player,
@@ -571,7 +590,7 @@ export function mountGraphicsLab(
         )
         if (input.orbiting()) manualCamera = 1.4
         else manualCamera = Math.max(0, manualCamera - delta)
-        if (riding && player.speed > 0.3 && !manualCamera) {
+        if ((riding||driving) && player.speed > 0.3 && !manualCamera) {
           const difference = Math.atan2(
             Math.sin(-player.heading - orbit.yaw),
             Math.cos(-player.heading - orbit.yaw)
@@ -580,7 +599,7 @@ export function mountGraphicsLab(
         }
         follow(
           player,
-          riding
+          driving?{...orbit,distance:Math.max(orbit.distance,9)+Math.min(3,player.speed*.15)}:riding
             ? {
                 ...orbit,
                 distance:
@@ -609,7 +628,7 @@ export function mountGraphicsLab(
         sound?.update(
           {
             player,
-            mode: mobility.mode,
+            mode,
             environment: readEnvironment(environment),
             listener: camera.position
           },
@@ -623,7 +642,7 @@ export function mountGraphicsLab(
           {
             player,
             bicycle: mobility.bicycle,
-            riding: mobility.mode === 'bicycle',
+            riding: mode!=='foot',
             daylight: conditions.daylight,
             rain: conditions.rain,
             profile
@@ -674,8 +693,8 @@ export function mountGraphicsLab(
                   environment: environmentSnapshot()
                 })
             },
-        interactTransport: () => {
-          interact()
+        interactTransport: (kind) => {
+          interact(kind)
           renderer?.domElement.focus({ preventScroll: true })
         },
         retryRegions: () => world?.streaming?.retry(),
@@ -704,7 +723,7 @@ export function mountGraphicsLab(
             audio: sound?.snapshot(),
             sea: sea ? { motion: sea.motion, bytes: sea.bytes } : undefined,
             environment: environmentSnapshot(),
-            transport: {
+            transport: cityFleet?.snapshot()??{
               mode: mobility.mode,
               near:
                 Math.hypot(

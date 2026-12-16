@@ -13,7 +13,7 @@ import { EnvironmentPanel } from './EnvironmentPanel'
 import { AudioPanel } from './AudioPanel'
 import { PedestrianPanel } from './PedestrianPanel'
 
-export function GraphicsLab() {
+export function GraphicsLab({city=false}:{city?:boolean}={}) {
   const container = useRef<HTMLDivElement>(null),
     controller = useRef<LabController | null>(null)
   const [attempt, setAttempt] = useState(0),
@@ -31,8 +31,8 @@ export function GraphicsLab() {
       controller: (value) => {
         controller.current = value
       }
-    })
-  }, [attempt])
+    },undefined,city)
+  }, [attempt,city])
   function retry() {
     setStatus('loading')
     setSnapshot(null)
@@ -49,12 +49,15 @@ export function GraphicsLab() {
     >
       <div className="lab-canvas" ref={container} />
       <header className="lab-header">
-        <p className="lab-eyebrow">Trevvos / Living City Lab</p>
-        <h1>Centro Histórico</h1>
-        <p>Florianópolis · Graphics Lab experimental</p>
+        <p className="lab-eyebrow">{city?'Trevvos / V2.24.1':'Trevvos / Living City Lab'}</p>
+        <h1>{city?'Summer Floripa · Cidade':'Centro Histórico'}</h1>
+        <p>{city?'Centro Histórico e corredor Beira-Mar Norte · expansão experimental':'Florianópolis · Graphics Lab experimental'}</p>
       </header>
       <nav className="lab-navigation" aria-label="Comparar experiências">
         <a href="/">Comparar com MapLibre</a>
+        {city?<a href="/praca-xv-v2/explore">Praça XV detalhada (V2)</a>:<a href="/summer-floripa">Summer Floripa · Cidade</a>}
+        {city&&<a href="/summer-floripa?start=car">Iniciar no carro (reinicia)</a>}
+        {city&&snapshot?.transport?.car&&<button type="button" disabled={status!=='ready'||snapshot.transport.mode==='bicycle'||(!snapshot.transport.car.resident)||(snapshot.transport.mode==='foot'&&snapshot.transport.car.distance>3.1)} onClick={()=>controller.current?.interactTransport?.('car')}>{snapshot.transport.mode==='car'?'Sair do carro':'Entrar no carro'}</button>}
         <button
           type="button"
           onClick={() => controller.current?.focus()}
@@ -136,8 +139,8 @@ export function GraphicsLab() {
         </output>
         <button
           type="button"
-          disabled={status !== 'ready'}
-          onClick={() => controller.current?.interactTransport?.()}
+          disabled={status !== 'ready'||snapshot?.transport?.mode==='car'}
+          onClick={() => controller.current?.interactTransport?.(city?'bicycle':undefined)}
         >
           {snapshot?.transport?.mode === 'bicycle'
             ? 'Desmontar bicicleta'
@@ -154,10 +157,8 @@ export function GraphicsLab() {
         <output aria-label="Ângulo do guidão">
           {snapshot?.transport?.steering.toFixed(4) ?? '0'}
         </output>
-        <p>
-          Praça XV → Largo da Alfândega → Mercado Público. Regiões locais de
-          256 m; entorno experimental limitado.
-        </p>
+        <p>{city?'Praça XV, Largo da Alfândega, Mercado Público e corredor até a Beira-Mar Norte. Catálogo costeiro de 22 células de 256 m, até seis residentes. Modelo regional simplificado; não é a reconstrução detalhada V2.':'Praça XV → Largo da Alfândega → Mercado Público. Regiões locais de 256 m; entorno experimental limitado.'}</p>
+        {city&&<p>Carro de 80 km/h em via, guias e terrenos abertos; água e regiões indisponíveis permanecem bloqueadas. {snapshot?.transport?.car?'Carro a '+Math.round(snapshot.transport.car.distance)+' m.':'Sem vaga experimental disponível no recorte inicial.'}</p>}
         {snapshot?.streaming ? (
           <div role="status" aria-label="Streaming geográfico">
             <p>
