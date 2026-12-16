@@ -43,7 +43,7 @@ export function buildV2PedestrianGraph(support:PedestrianSupport):PedestrianGrap
     }
   }
   for(const r of survey.records){
-    if(r.type!=='LineString'||!['footway','pedestrian','path'].includes(r.tags.highway??'')||['private','no'].includes(r.tags.access??'')||['private','no'].includes(r.tags.foot??''))continue
+    if(r.type!=='LineString'||!['footway','pedestrian','path'].includes(r.tags.highway??'')||['private','no'].includes((r.tags as Record<string,string|undefined>).access??'')||['private','no'].includes((r.tags as Record<string,string|undefined>).foot??''))continue
     const width=Number(r.tags.width)
     if(Number.isFinite(width)&&width<.75)continue
     const deviation=Math.max(.05,Math.min(.65,(Number.isFinite(width)?width:2)/2-.34))
