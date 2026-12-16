@@ -54,7 +54,7 @@ export function PracaV2() {
     <section className="v2-survey" aria-label="Praça XV V2">
       <header className="v2-head">
         <div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · 01</p><h1>Praça XV de Novembro</h1><p>Planta de referência espacial · Florianópolis</p></div>
-        <div><div className="v2-status">ACEITE ESPACIAL PENDENTE</div><p><a href="/praca-xv-v2/terrain">Etapa 02 · inspecionar terreno provisório</a></p></div>
+        <div><div className="v2-status">ACEITE ESPACIAL PENDENTE</div><p><a href="/praca-xv-v2/terrain">Etapa 02 · terreno</a> · <a href="/praca-xv-v2/preview">Etapa 03 · primeiro estudo gráfico</a></p></div>
       </header>
       <div className="v2-notice"><strong>Antes de modelar, conferir.</strong> Esta é uma planta do snapshot OSM de 12/12/2026, não uma vistoria atual. As lacunas permanecem sem geometria inventada.</div>
       <div className="v2-metrics">

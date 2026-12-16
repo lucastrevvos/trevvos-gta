@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, feat/55-praca-xv-v2-survey]
+    branches: [main, feat/55-praca-xv-v2-survey, feat/57-praca-xv-v2-terrain]
   push:
     branches: [main]
 
@@ -32,3 +32,17 @@ jobs:
         run: npm ci
       - name: Run all checks
         run: npm run check
+      - name: Install Chromium for V2 visual smoke
+        if: github.event.pull_request.base.ref == 'feat/57-praca-xv-v2-terrain'
+        run: npx playwright install --with-deps chromium
+      - name: Render first V2 graphics in Chromium
+        if: github.event.pull_request.base.ref == 'feat/57-praca-xv-v2-terrain'
+        run: npm run test:e2e -- e2e/praca-v2-art.spec.ts
+      - name: Upload V2 graphical evidence
+        if: always() && github.event.pull_request.base.ref == 'feat/57-praca-xv-v2-terrain'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: v2-first-art-evidence
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 7
