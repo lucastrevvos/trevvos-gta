@@ -25,7 +25,7 @@ export function wheelContacts(p:Point,heading:number,surface:MobilityWorld['surf
 const mean=(a:number[])=>a.reduce((s,v)=>s+v,0)/a.length
 const finite=(a:number[])=>a.every(Number.isFinite)
 const approach=(v:number,t:number,amount:number)=>v<t?Math.min(t,v+amount):Math.max(t,v-amount)
-export function updateCar(b:BicycleState,input:PlayerInput,dt:number,w:MobilityWorld,c:typeof BICYCLE_CONFIG=CAR_CONFIG,_canDrive?: (point:Point)=>boolean,terrain:(point:Point)=>CarSurface=classifyCarSurface){
+export function updateCar(b:BicycleState,input:PlayerInput,dt:number,w:MobilityWorld,c:typeof BICYCLE_CONFIG=CAR_CONFIG,canDrive?: (point:Point)=>boolean,terrain:(point:Point)=>CarSurface=classifyCarSurface){
   b.physicsSteps=0
   if(!Number.isFinite(dt)||dt<0||dt>c.maxDelta){stopBicycle(b);return}
   b.remainder+=dt;b.collision=null;b.boundary=false;b.groundBlock=null
@@ -47,8 +47,9 @@ export function updateCar(b:BicycleState,input:PlayerInput,dt:number,w:MobilityW
     const pitch=Math.atan2((contacts[0]+contacts[2]-contacts[1]-contacts[3])/2,c.wheelbase)
     const roll=Math.atan2((contacts[2]+contacts[3]-contacts[0]-contacts[1])/2,TRACK_WIDTH)
     const tooSteep=Math.hypot(pitch,roll)>c.maxSlopeDegrees*Math.PI/180&&rise>.001
-    if(!finite(contacts)||!Number.isFinite(centre)||rise>c.maxStepHeight||tooSteep){
-      if(!finite(contacts)||!Number.isFinite(centre))b.collision='stream/unsupported'
+    if((canDrive&&!canDrive(next))||!finite(contacts)||!Number.isFinite(centre)||rise>c.maxStepHeight||tooSteep){
+      if(canDrive&&!canDrive(next))b.collision='road/restricted'
+      else if(!finite(contacts)||!Number.isFinite(centre))b.collision='stream/unsupported'
       else b.groundBlock=rise>c.maxStepHeight?'step':'slope'
       next={x:b.x,z:b.z};contacts=previous;b.driveSpeed=0
     }else{
