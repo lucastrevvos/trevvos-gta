@@ -1,8 +1,9 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import pc from 'polygon-clipping'
-import { coastMask, inside } from './coast-topology.mjs'
-const root = 'public/data/graphics-lab/coastal',
+import { coastMask, inside, contains } from './coast-topology.mjs'
+const west = process.argv.includes('--west')
+const root = west?'public/data/graphics-lab/coastal-west':'public/data/graphics-lab/coastal',
   check = process.argv.includes('--check')
 const read = async (path) => JSON.parse(await readFile(path, 'utf8'))
 const source = await read('scripts/geography/district-source.json'),
@@ -57,7 +58,7 @@ const hash = (data) => createHash('sha256').update(data).digest('hex'),
     const [x, z] = id.split(':').map(Number)
     return [x * 256 - 128, z * 256 - 128, x * 256 + 128, z * 256 + 128]
   }
-const frame = [-768, -1536, 512, 512],
+const frame = [west?-1536:-768, -1536, 512, 512],
   coast = source.ways
     .filter((w) => w.tags.natural === 'coastline')
     .map((w) => w.nodes.map((n) => local(source.nodes[n]))),
@@ -224,13 +225,18 @@ for (const spec of previous.regions) {
   )
   payload.owned.forEach((id) => priorOwners.set(id, spec.id))
 }
-const ids = plan.cells.combined,
+if(west){
+  const old=await read('public/data/graphics-lab/coastal/catalog.json')
+  for(const spec of old.regions){const payload=await read('public/data/graphics-lab/coastal/'+spec.file);payload.owned.forEach(id=>priorOwners.set(id,spec.id))}
+  Object.assign(dem.heights,(await read(root+'/west-dem.json')).heights)
+}
+const ids = west?[...plan.cells.combined,'-3:-1','-3:-2','-4:-1','-4:-2','-5:-1','-5:-2','-3:0','-4:0']:plan.cells.combined,
   boxes = new Map(ids.map((id) => [id, cell(id)])),
   fs = [...features.values()].sort((a, b) =>
     a.id.localeCompare(b.id, 'en')
   ),
   extent = [
-    previous.bounds.minX,
+    west?-1408:previous.bounds.minX,
     -1408,
     previous.bounds.maxX,
     previous.bounds.maxZ
@@ -299,6 +305,11 @@ const maskBytes = await output('mask.json', {
   note: 'Directed OSM faces clipped at computational domain edges; domain edges are not coast. No DEM-based coast inference. Incomplete topology fails generation.'
 })
 const catalog = []
+if(west){
+  for(const id of ids){const b=boxes.get(id);if(Math.max(...b.map(Math.abs))>1500)throw Error('West cell exceeds validated local envelope '+id)}
+  const target=local(source.nodes['7173332269'])
+  if(!contains(mask.land,target))throw Error('Bridge approach is not on mapped land')
+}
 for (const id of ids) {
   const b = boxes.get(id),
     selected = relevant.filter((item) => touches(item.b, b, 12)),
@@ -397,6 +408,7 @@ await output('catalog.json', {
   sourceSha256: hash(
     await readFile('scripts/geography/district-source.json')
   ),
+  ...(west?{westDemSha256:hash(await readFile(root+'/west-dem.json'))}:{}),
   canonicalDemSha256: hash(
     await readFile('scripts/geography/district-dem.json')
   ),
@@ -404,8 +416,9 @@ await output('catalog.json', {
     await readFile('scripts/geography/centro-source.json')
   ),
   runtimeEnabled: true,
+  ...(west?{variant:'west'}:{}),
   unresolved,
-  note: 'Finite planned 22-cell pilot. Water/unknown/gaps guarded. Activated after native foot round trip Praça XV–north shore: 3295.868 m, one page navigation, zero JS errors, peak six leases. No cycling route to the shore homologated.'
+  note: west?'Experimental 30-cell west catalog; bridge deck not supported.': 'Finite planned 22-cell pilot. Water/unknown/gaps guarded. Activated after native foot round trip Praça XV–north shore: 3295.868 m, one page navigation, zero JS errors, peak six leases. No cycling route to the shore homologated.'
 })
 console.log(
   JSON.stringify({
