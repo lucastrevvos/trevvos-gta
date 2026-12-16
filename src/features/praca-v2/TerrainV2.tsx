@@ -3,6 +3,7 @@ import {
   AmbientLight, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute,
   GridHelper, Group, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial,
   PerspectiveCamera, Raycaster, Scene, SphereGeometry, Vector2, WebGLRenderer,
+  type Object3D,
   ACESFilmicToneMapping, PCFSoftShadowMap, Fog, HemisphereLight,
   type Material
 } from 'three'
@@ -13,13 +14,14 @@ import { createFirstArt, FIGUEIRA } from './firstArt'
 import { createMonuments } from './monuments'
 import { createEquipment } from './equipment'
 import { createArchitecture, mappedBuildings, CATHEDRAL, PALACE } from './architecture'
+import type { ExplorerController, ExplorerSnapshot, ExplorerStatus, MountExplorer } from './explorationContract'
 import './survey.css'
 
 const plaza=survey.records.find(r=>r.id===survey.plazaId)!
 const inspect=survey.records.filter(r=>['equipment','monument','tree','garden'].includes(r.category)||['way/131337293','way/150819853'].includes(r.id))
-type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;architecture:(visible:boolean)=>void;focus:(id:string)=>void;locate:(x:number,z:number)=>void}
+type Controls={reset:(top:boolean)=>void;overlay:(visible:boolean)=>void;vegetation:(visible:boolean)=>void;monuments:(visible:boolean)=>void;equipment:(visible:boolean)=>void;architecture:(visible:boolean)=>void;focus:(id:string)=>void;playing:(enabled:boolean)=>void;focusPlayer:()=>void;locate:(x:number,z:number)=>void}
 type Point={x:number;z:number;h:number}
-export function TerrainV2({art=false}:{art?:boolean}){
+export function TerrainV2({art=false,mountExplorer}:{art?:boolean;mountExplorer?:MountExplorer}){
   const host=useRef<HTMLDivElement>(null),controls=useRef<Controls|null>(null)
   const [error,setError]=useState('')
   const [point,setPoint]=useState<Point|null>(null)
@@ -29,10 +31,15 @@ export function TerrainV2({art=false}:{art?:boolean}){
   const [equipment,setEquipment]=useState(true)
   const [architecture,setArchitecture]=useState(true)
   const [selected,setSelected]=useState('')
+  const [playing,setPlaying]=useState(true)
+  const [explorerStatus,setExplorerStatus]=useState<ExplorerStatus>('loading')
+  const [snapshot,setSnapshot]=useState<ExplorerSnapshot|null>(null)
   useEffect(()=>{
     const element=host.current
     if(!element)return
     let active=true
+    let followPlayer=Boolean(mountExplorer)
+    let explorer:ExplorerController|undefined
     let renderer:WebGLRenderer|undefined
     try{
       renderer=new WebGLRenderer({antialias:true,alpha:false})
@@ -47,6 +54,7 @@ export function TerrainV2({art=false}:{art?:boolean}){
     const camera=new PerspectiveCamera(45,1,0.5,1200)
     const orbit=new OrbitControls(camera,gl.domElement)
     orbit.enableDamping=false
+    orbit.enabled=!followPlayer
     orbit.minDistance=art?2.5:12
     orbit.maxDistance=480
     orbit.maxPolarAngle=art?Math.PI/2+.1:Math.PI/2-0.04
@@ -148,7 +156,14 @@ export function TerrainV2({art=false}:{art?:boolean}){
       orbit.update()
       render()
     }
-    controls.current={reset,overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){if(architectureGroup)architectureGroup.visible=visible;render()},focus,locate}
+    const setPlay=(enabled:boolean)=>{
+      if(!explorer)return
+      followPlayer=enabled
+      orbit.enabled=!enabled
+      explorer.setPlaying(enabled)
+      if(!enabled){const p=explorer.position();orbit.target.set(p.x,p.y+1.15,p.z);orbit.update();render()}
+    }
+    controls.current={reset,playing:setPlay,focusPlayer(){explorer?.focus()},overlay(visible){outlines.visible=visible;render()},vegetation(visible){if(artwork)artwork.vegetation.visible=visible;render()},monuments(visible){if(monumentGroup)monumentGroup.visible=visible;render()},equipment(visible){if(equipmentGroup)equipmentGroup.visible=visible;render()},architecture(visible){if(architectureGroup)architectureGroup.visible=visible;render()},focus,locate}
     gl.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
     gl.domElement.setAttribute('aria-label','Terreno tridimensional da Praça XV')
     element.append(gl.domElement)
@@ -165,21 +180,33 @@ export function TerrainV2({art=false}:{art?:boolean}){
     let down={x:0,y:0}
     const pointerDown=(e:PointerEvent)=>{down={x:e.clientX,y:e.clientY}}
     const pointerUp=(e:PointerEvent)=>{
-      if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>4||e.button!==0)return
+      if(followPlayer||Math.hypot(e.clientX-down.x,e.clientY-down.y)>4||e.button!==0)return
       const rect=gl.domElement.getBoundingClientRect()
       mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1)
       ray.setFromCamera(mouse,camera)
       const hit=ray.intersectObject(ground)[0]
       if(hit)locate(hit.point.x,hit.point.z)
     }
-    const lost=(e:Event)=>{e.preventDefault();active=false;setError('Contexto WebGL perdido. Recarregue a página para voltar à inspeção.') }
+    const lost=(e:Event)=>{e.preventDefault();active=false;explorer?.dispose();setError('Contexto WebGL perdido. Recarregue a página para voltar à inspeção.') }
     gl.domElement.addEventListener('pointerdown',pointerDown)
     gl.domElement.addEventListener('pointerup',pointerUp)
     gl.domElement.addEventListener('webglcontextlost',lost)
     orbit.addEventListener('change',render)
     reset(false)
     resize()
+    if(mountExplorer){
+      const obstacles:Object3D[]=[]
+      for(const root of [architectureGroup,equipmentGroup,monumentGroup])root?.traverse(o=>{if(o instanceof Mesh)obstacles.push(o)})
+      artwork?.group.getObjectByName(FIGUEIRA.id)?.traverse(o=>{if(o instanceof Mesh&&!(o instanceof InstancedMesh))obstacles.push(o)})
+      for(const tree of artwork?.vegetation.children??[])if(tree instanceof Group)tree.traverse(o=>{if(o instanceof Mesh&&!(o instanceof InstancedMesh))obstacles.push(o)})
+      try{
+        explorer=mountExplorer({scene,camera,renderer:gl,obstacles,render,status:s=>{if(active)setExplorerStatus(s)},snapshot:s=>{if(active)setSnapshot(s)}})
+      }catch{
+        queueMicrotask(()=>{if(active)setExplorerStatus('error')})
+      }
+    }
     return ()=>{
+      explorer?.dispose()
       active=false
       controls.current=null
       observer.disconnect()
@@ -204,9 +231,9 @@ export function TerrainV2({art=false}:{art?:boolean}){
       gl.forceContextLoss()
       gl.domElement.remove()
     }
-  },[art])
+  },[art,mountExplorer])
   return <section className="v2-survey" aria-label="Praça XV V2 terreno">
-    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {art?'07':'02'}</p><h1>{art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Catedral, Palácio e arquitetura do entorno · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a></div></header>
+    <header className="v2-head"><div><p className="v2-kicker">TREVVOS / RECONSTRUÇÃO V2 · {mountExplorer?'08':art?'07':'02'}</p><h1>{mountExplorer?'Summer Floripa · exploração a pé':art?'Summer Floripa · primeiro estudo gráfico':'Terreno da Praça XV'}</h1><p>{art?'Catedral, Palácio e arquitetura do entorno · escala métrica':'Base de elevação · escala 1:1 · inspeção provisória'}</p></div><div><a href="/praca-xv-v2">Planta V2.01</a> · <a href={art?"/praca-xv-v2/terrain":"/praca-xv-v2/preview"}>{art?'Modo técnico':'Primeiros gráficos'}</a>{art&&<> · <a href={mountExplorer?'/praca-xv-v2/preview':'/praca-xv-v2/explore'}>{mountExplorer?'Voltar à inspeção':'Explorar com personagem'}</a></>}</div></header>
     <div className="v2-notice">{art?<><strong>Primeira cena artística, não praça completa.</strong> Figueira em posição OSM; altura e DAP publicados, copa estimada. Caminhos com largura estimada e pedra autoral, sem reproduzir os mosaicos de Hassis. 13 árvores adicionais em pontos OSM (3 dentro, 10 no entorno), com porte e espécie não verificados. Os cinco jardins cadastrados ficam no entorno. Canteiros internos sem levantamento permanecem neutros. Seis monumentos em posições OSM; formas, alturas e orientações estilizadas, sem retratos certificados. Banca, floricultura e posto representados pelos footprints OSM, com exteriores aproximados e situação atual não vistoriada. Arquitetura: {mappedBuildings().length} edifícios dentro da grade, incluindo Catedral e Palácio; fachadas autorais estilizadas e alturas OSM ou estimadas. Prédios cortados pelo recorte permanecem sem modelo.</>:<><strong>Relevo aproximado, não levantamento topográfico.</strong> A grade de 4 m foi reamostrada de uma fonte DEM grosseira. Não contém degraus, rampas, muretes ou cotas de passeio medidos. Nenhum objeto artístico é desenhado.</>}</div>
     <div className="v2-metrics">
       <div><small>Amostras do recorte</small><strong>{dem.heights.length.toLocaleString('pt-BR')}</strong></div>
@@ -215,19 +242,27 @@ export function TerrainV2({art=false}:{art?:boolean}){
       <div><small>Exagero vertical</small><strong>1×</strong></div>
     </div>
     <div className="v2-workspace"><div className="v2-map-panel">
-      <div className="v2-toolbar"><strong>Inspeção 3D</strong><div><button onClick={()=>controls.current?.reset(false)}>Perspectiva</button> <button onClick={()=>controls.current?.reset(true)}>Vista superior</button></div></div>
+      <div className="v2-toolbar"><strong>{mountExplorer?'Exploração 3D':'Inspeção 3D'}</strong><div>{mountExplorer&&<><button disabled={explorerStatus!=='ready'||Boolean(error)} onClick={()=>{if(playing)controls.current?.focusPlayer();else{controls.current?.playing(true);setPlaying(true)}}}>Controlar personagem</button> <button disabled={explorerStatus!=='ready'||!playing||Boolean(error)} onClick={()=>{controls.current?.playing(false);setPlaying(false)}}>Câmera livre</button> </>}{(!mountExplorer||!playing)&&<><button onClick={()=>controls.current?.reset(false)}>Perspectiva</button> <button onClick={()=>controls.current?.reset(true)}>Vista superior</button></>}</div></div>
       <div ref={host} className="v2-terrain-canvas"/>
       {error&&<p role="alert">{error}</p>}
+      {mountExplorer&&<section className="v2-explore-hud" aria-label="Exploração a pé">
+        <p role="status" aria-label="Estado da exploração">{explorerStatus==='ready'?'Personagem pronto':explorerStatus==='loading'?'Carregando personagem…':'Personagem indisponível'}</p>
+        <p>{playing?'WASD / setas para andar · Shift para correr · arrastar para girar · roda para zoom. Clique em Controlar personagem para focar.':'Câmera livre · arraste, desloque e aproxime. O personagem permanece no mesmo ponto.'}</p>
+        <p><output aria-label="Distância percorrida">{(snapshot?.distance??0).toFixed(2)}</output> m · <output aria-label="Velocidade em metros por segundo">{(snapshot?.speed??0).toFixed(2)}</output> m/s · <output aria-label="Animação atual">{snapshot?.animation??'idle'}</output></p>
+        <p>Posição: <output aria-label="Posição do personagem">{snapshot?snapshot.x.toFixed(2)+' / '+snapshot.z.toFixed(2):'…'}</output> · <output aria-label="Avatar">{snapshot?.avatar==='human'?'Humano CC0':snapshot?.avatar==='original'?'Original MIT (referência/fallback)':'…'}</output></p>
+        <p><output aria-label="Colisão">{snapshot?.collision??(snapshot?.boundary?'Limite do recorte':snapshot?.groundBlock??'livre')}</output> · <output aria-label="FPS">{(snapshot?.fps??0).toFixed(1)}</output> FPS · CPU física {(snapshot?.physicsMs??0).toFixed(2)} ms · CPU render {(snapshot?.cpuRenderMs??0).toFixed(2)} ms</p>
+        <p>Colisores aproximados de troncos, raízes e pedestais; contornos de edifícios e equipamentos OSM (inclusive os parciais não renderizados). Não é inventário físico completo. <a href="/models/human/LICENSE.txt">Licença do personagem</a>.</p>
+      </section>}
       <p className="v2-map-foot">Arraste para girar, botão direito para deslocar, roda para aproximar. Clique no solo para consultar cota. Contornos: verde escuro = praça, cinza = caminhos, ocre = âncoras/footprints cadastrados. {art?'Referências cartográficas disponíveis no seletor.':'Grade de referência: 20 × 20 m.'}</p>
-      {art&&<label className="v2-inline"><input type="checkbox" checked={vegetation} onChange={e=>{setVegetation(e.target.checked);controls.current?.vegetation(e.target.checked)}}/> Mostrar vegetação cadastrada (comparar V2.03)</label>}
-      {art&&<label className="v2-inline"><input type="checkbox" checked={monuments} onChange={e=>{setMonuments(e.target.checked);controls.current?.monuments(e.target.checked)}}/> Mostrar monumentos (comparar V2.04)</label>}
-      {art&&<label className="v2-inline"><input type="checkbox" checked={equipment} onChange={e=>{setEquipment(e.target.checked);controls.current?.equipment(e.target.checked)}}/> Mostrar equipamentos (comparar V2.05)</label>}
-      {art&&<label className="v2-inline"><input type="checkbox" checked={architecture} onChange={e=>{setArchitecture(e.target.checked);controls.current?.architecture(e.target.checked)}}/> Mostrar arquitetura (comparar V2.06)</label>}
-      <label className="v2-inline"><input type="checkbox" checked={overlay} onChange={e=>{setOverlay(e.target.checked);controls.current?.overlay(e.target.checked)}}/> Mostrar referências OSM</label>
+      {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={vegetation} onChange={e=>{setVegetation(e.target.checked);controls.current?.vegetation(e.target.checked)}}/> Mostrar vegetação cadastrada (comparar V2.03)</label>}
+      {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={monuments} onChange={e=>{setMonuments(e.target.checked);controls.current?.monuments(e.target.checked)}}/> Mostrar monumentos (comparar V2.04)</label>}
+      {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={equipment} onChange={e=>{setEquipment(e.target.checked);controls.current?.equipment(e.target.checked)}}/> Mostrar equipamentos (comparar V2.05)</label>}
+      {art&&!mountExplorer&&<label className="v2-inline"><input type="checkbox" checked={architecture} onChange={e=>{setArchitecture(e.target.checked);controls.current?.architecture(e.target.checked)}}/> Mostrar arquitetura (comparar V2.06)</label>}
+      <label className="v2-inline"><input type="checkbox" disabled={Boolean(mountExplorer)&&playing} checked={overlay} onChange={e=>{setOverlay(e.target.checked);controls.current?.overlay(e.target.checked)}}/> Mostrar referências OSM</label>
     </div><aside className="v2-inventory">
       <h2>Conferência de elevação</h2>
       <p>Selecione um elemento existente para consultar o DEM no ponto de referência (não a altura do objeto).</p>
-      <label>Elemento<select aria-label="Elemento" className="v2-terrain-select" value={selected} onChange={e=>{
+      <label>Elemento<select aria-label="Elemento" disabled={Boolean(mountExplorer)&&playing} className="v2-terrain-select" value={selected} onChange={e=>{
         setSelected(e.target.value)
         const r=inspect.find(r=>r.id===e.target.value)
         if(r){
@@ -235,7 +270,7 @@ export function TerrainV2({art=false}:{art?:boolean}){
           if(h!==null){setPoint({x,z,h});controls.current?.locate(x,z)}
         }
       }}><option value="">Selecionar…</option>{inspect.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-      {art&&<button disabled={!inspect.some(r=>r.id===selected&&['monument','equipment','building'].includes(r.category))} onClick={()=>controls.current?.focus(selected)}>{inspect.find(r=>r.id===selected)?.category==='building'?'Aproximar edifício':inspect.find(r=>r.id===selected)?.category==='equipment'?'Aproximar equipamento':'Aproximar monumento'}</button>}
+      {art&&<button disabled={Boolean(mountExplorer)&&playing||!inspect.some(r=>r.id===selected&&['monument','equipment','building'].includes(r.category))} onClick={()=>controls.current?.focus(selected)}>{inspect.find(r=>r.id===selected)?.category==='building'?'Aproximar edifício':inspect.find(r=>r.id===selected)?.category==='equipment'?'Aproximar equipamento':'Aproximar monumento'}</button>}
       {point?<section className="v2-detail" aria-label="Cota consultada"><h3>Cota aproximada</h3><p><strong>{point.h.toFixed(2)} m</strong> no referencial vertical da fonte</p><p>X {point.x.toFixed(2)} m · Z {point.z.toFixed(2)} m</p><p>Y local {(point.h-dem.originAltitude).toFixed(2)} m · origem {dem.originAltitude} m</p></section>:<p>Nenhum ponto consultado.</p>}
       <h3>Limites</h3><p>Não foram alterados valores DEM para acomodar futuras construções. A interpolação segue a triangulação da superfície. Sem extrapolação fora da grade.</p>
       <p>Este visual de inspeção não é a direção artística final do jogo.</p>

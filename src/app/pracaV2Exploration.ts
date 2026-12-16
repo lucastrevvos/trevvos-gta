@@ -1,0 +1,135 @@
+// Composition root: reuse the tested Lab capabilities without importing
+// another feature from within the V2 renderer or changing the old sessions.
+import { blocked, colliderBounds, type Collider } from '../features/graphics-lab/physics'
+import { createPlayer, updatePlayer, stopPlayer, PLAYER_CONFIG } from '../features/graphics-lab/player'
+import { StaticSpatialIndex } from '../features/graphics-lab/spatialIndex'
+import { loadLabAvatar, LAB_AVATAR } from '../features/graphics-lab/assets'
+import { createCharacterVisual, type CharacterVisual } from '../features/graphics-lab/characterVisual'
+import { attachLabInput, type Orbit } from '../features/graphics-lab/input'
+import { createThirdPersonCamera } from '../features/graphics-lab/camera'
+import { createGameLoop } from '../features/graphics-lab/gameLoop'
+import { disposeCharacter } from '../shared/avatarAsset'
+import { altitude, dem } from '../features/praca-v2/terrainModel'
+import survey from '../features/praca-v2/survey.json'
+import type { MountExplorer } from '../features/praca-v2/explorationContract'
+
+export const ground=(x:number,z:number)=>{
+  const h=altitude(x,z)
+  return h===null?NaN:h-dem.originAltitude
+}
+export const explorationBounds={minX:dem.bounds[0]+1,minZ:dem.bounds[1]+1,maxX:dem.bounds[2]-1,maxZ:dem.bounds[3]-1}
+
+export function explorationColliders():Collider[]{
+  const colliders:Collider[]=[]
+  for(const r of survey.records){
+    // All building polygons, including unrendered partial footprints, guard
+    // the mapped space. No physical obstacles inferred from facade decoration.
+    if(r.type==='Polygon'&&['building','equipment','monument'].includes(r.category)){
+      const c:Collider={id:r.id,type:'polygon',rings:r.paths.map(ring=>ring.slice(0,-1).map(([x,z])=>({x,z})))}
+      c.bounds=colliderBounds(c)
+      colliders.push(c)
+    }else if(r.type==='Point'&&r.category==='tree'){
+      // Figueira roots are estimated to reach 4.7 m in the current model.
+      // Reserve their envelope; other trunks have <=0.32 m base extent.
+      colliders.push({id:r.id,type:'circle',center:{x:r.anchor[0],z:r.anchor[1]},radius:r.id==='node/5711754286'?4.85:.32})
+    }else if(r.type==='Point'&&r.category==='monument'){
+      const [x,z]=r.anchor,half=r.tags.memorial==='statue'?.875:.44
+      const c:Collider={id:r.id,type:'polygon',rings:[[ {x:x-half,z:z-half},{x:x+half,z:z-half},{x:x+half,z:z+half},{x:x-half,z:z+half} ]]}
+      c.bounds=colliderBounds(c);colliders.push(c)
+    }
+  }
+  return colliders
+}
+
+export function createExplorationWorld(){
+  const colliders=explorationColliders()
+  const source=new StaticSpatialIndex(colliders,colliderBounds,16)
+  // The first candidate is a mapped footway junction (way/673892325/326).
+  // Check the body, terrain support and a short northbound approach.
+  const candidates=[{x:6.7824,z:23.7805},{x:15.8157,z:21.4756},{x:26.3596,z:2.3049}]
+  const spawn=candidates.find(p=>Array.from({length:13},(_,i)=>({x:p.x,z:p.z-i*.5})).every(q=>
+    q.x>explorationBounds.minX&&q.x<explorationBounds.maxX&&q.z>explorationBounds.minZ&&q.z<explorationBounds.maxZ&&Number.isFinite(ground(q.x,q.z))&&!colliders.some(c=>blocked(q,c))))
+  if(!spawn)throw Error('No supported clear V2 spawn')
+  const player=createPlayer(ground)
+  Object.assign(player,spawn,{y:ground(spawn.x,spawn.z)+PLAYER_CONFIG.groundClearance})
+  return {player,colliders,source,bounds:explorationBounds,ground}
+}
+
+export const mountPracaV2Explorer:MountExplorer=({scene,camera,renderer,obstacles,render,status,snapshot})=>{
+  const world=createExplorationWorld(),{player,source,bounds}=world
+  const canvas=renderer.domElement,abort=new AbortController()
+  const orbit:Orbit={yaw:0,pitch:.32,distance:5.5}
+  let disposed=false,playing=true,failed=false
+  let visual:CharacterVisual|undefined
+  let input:ReturnType<typeof attachLabInput>|undefined
+  let loop:ReturnType<typeof createGameLoop>|undefined
+  let physicsMs=0
+  const follow=createThirdPersonCamera(camera,obstacles,ground)
+  canvas.tabIndex=0
+  const publish=(fps=0,cpuRenderMs=0)=>{
+    if(disposed||!visual)return
+    const a=visual.snapshot()
+    snapshot({x:player.x,y:player.y,z:player.z,speed:player.speed,distance:player.distance,animation:player.animation,grounded:player.grounded,collision:player.collision,boundary:player.boundary,groundBlock:player.groundBlock,avatar:a.kind,fallback:a.fallback,fps,physicsMs,cpuRenderMs})
+  }
+  function stop(){
+    loop?.dispose();loop=undefined
+    input?.dispose();input=undefined
+    stopPlayer(player)
+    if(visual){visual.update(player,0);publish()}
+  }
+  function fail(){
+    if(disposed||failed)return
+    failed=true
+    stop()
+    status('error')
+  }
+  function start(){
+    if(disposed||failed||!visual||loop||!playing)return
+    input=attachLabInput(canvas,orbit,()=>stopPlayer(player))
+    follow(player,orbit,0)
+    render()
+    loop=createGameLoop(delta=>{
+      if(!input||!visual)return
+      const before=performance.now()
+      updatePlayer(player,input.read(),orbit.yaw,delta,source,bounds,ground)
+      physicsMs=performance.now()-before
+      visual.update(player,delta)
+      follow(player,orbit,delta)
+    },render,m=>publish(m.fps,m.cpuRenderMs),fail)
+  }
+  async function load(){
+    try{
+      const avatar=await loadLabAvatar(abort.signal,renderer)
+      if(disposed||failed){disposeCharacter(avatar);return}
+      try{visual=createCharacterVisual(avatar,LAB_AVATAR.heightMeters)}
+      catch(error){disposeCharacter(avatar);throw error}
+      visual.update(player,0)
+      scene.add(visual.model)
+      scene.updateMatrixWorld(true)
+      status('ready')
+      publish()
+      if(playing)start()
+      else render()
+    }catch{if(!abort.signal.aborted)fail()}
+  }
+  // An async boundary prevents a StrictMode cleanup or stale load from
+  // rearming a session after a context loss or route change.
+  queueMicrotask(()=>{if(!disposed)void load()})
+  return {
+    position:()=>({x:player.x,y:player.y,z:player.z}),
+    focus:()=>{if(!disposed&&!failed&&playing)canvas.focus({preventScroll:true})},
+    setPlaying(enabled){
+      if(disposed||failed||playing===enabled)return
+      playing=enabled
+      if(enabled){start();canvas.focus({preventScroll:true})}
+      else {stop();render()}
+    },
+    dispose(){
+      if(disposed)return
+      disposed=true
+      abort.abort()
+      stop()
+      if(visual){visual.dispose();disposeCharacter(visual.model);visual=undefined}
+    }
+  }
+}
