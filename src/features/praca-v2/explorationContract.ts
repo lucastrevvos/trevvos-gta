@@ -2,7 +2,7 @@ import type { Object3D, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
 
 export type ExplorerStatus='loading'|'ready'|'error'
 export interface ExplorerSnapshot{
-  x:number; y:number; z:number
+  x:number; y:number; z:number; heading:number
   speed:number; distance:number
   animation:'idle'|'walk'|'run'
   grounded:boolean

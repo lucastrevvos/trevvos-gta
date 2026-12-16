@@ -1,0 +1,41 @@
+import { memo, useState } from 'react'
+import { collisionLabel, destinations, headingDegrees, mapFeatures, mapHeight, mapWidth, nearestDestination, projectPoint, straightDistance } from './explorationMap'
+import type { ExplorerSnapshot } from './explorationContract'
+
+const MapBase=memo(function MapBase(){
+  const layers=['plaza','garden','building','equipment','monument','path']
+  return <g>{layers.flatMap(category=>mapFeatures.filter(r=>r.category===category).map(r=><path key={r.id} d={r.path} fillRule="evenodd" className={'v2-mini-'+category+(r.partial?' v2-mini-partial':'')}/>))}</g>
+})
+
+export function ExplorerMap({snapshot,playing,onFocus}:{snapshot:ExplorerSnapshot|null;playing:boolean;onFocus:()=>void}){
+  const [targetId,setTargetId]=useState('')
+  const destination=destinations.find(d=>d.id===targetId)
+  const p=snapshot?projectPoint(snapshot):null
+  const target=destination?projectPoint(destination):null
+  const nearest=snapshot?nearestDestination(snapshot):null
+  const collision=collisionLabel(snapshot?.collision??null)
+  return <section className="v2-explorer-map" aria-label="Navegação pela Praça XV">
+    <div className="v2-mini-head"><div><strong>Praça XV</strong><small>Florianópolis · exploração a pé</small></div><span>N ↑</span></div>
+    <svg role="img" aria-label="Minimapa geográfico da Praça XV" viewBox={`0 0 ${mapWidth} ${mapHeight}`} className="v2-mini-map">
+      <rect width={mapWidth} height={mapHeight} fill="#e9ece3"/>
+      <MapBase/>
+      <rect x="1" y="1" width={mapWidth-2} height={mapHeight-2} fill="none" stroke="#9d8a67" strokeWidth=".7" strokeDasharray="3 2"/>
+      {p&&target&&<line x1={p.x} y1={p.y} x2={target.x} y2={target.y} stroke="#a06124" strokeWidth="1.1" strokeDasharray="3 2"/>}
+      {destinations.map(d=>{const q=projectPoint(d);return <g key={d.id}><title>{d.name}</title><circle cx={q.x} cy={q.y} r={d.id===targetId?4.2:2.9} fill={d.id===targetId?'#a06124':'#395b50'} stroke="#fff" strokeWidth=".7"/><text x={q.x} y={q.y+.9} textAnchor="middle" fontSize="2.6" fontWeight="bold" fill="#fff">{d.number}</text></g>})}
+      {p&&snapshot&&<g data-testid="minimap-player" transform={`translate(${p.x} ${p.y}) rotate(${headingDegrees(snapshot.heading)})`}><circle r="4.7" fill="#d3e3f2" opacity=".85"/><path d="M0 -5 L3.5 3.5 L0 2 L-3.5 3.5 Z" fill="#21649b" stroke="white" strokeWidth=".7"/></g>}
+      <path d={`M8 ${mapHeight-8} h20 m-20 -1.5 v3 m20 -3 v3`} stroke="#43514a" strokeWidth=".8" fill="none"/>
+      <text x="18" y={mapHeight-10} textAnchor="middle" fontSize="3.1" fill="#43514a">20 m</text>
+    </svg>
+    <p className="v2-mini-caption">Norte para cima · OSM · tracejado cinza: volumes incompletos</p>
+    <div className="v2-mini-destination">
+      <label htmlFor="v2-destination">Ponto de interesse</label>
+      <select id="v2-destination" value={targetId} onChange={e=>setTargetId(e.target.value)}>
+        <option value="">Exploração livre</option>{destinations.map(d=><option key={d.id} value={d.id}>{d.number}. {d.name}</option>)}
+      </select>
+      {destination&&snapshot?<p><strong>{Math.round(straightDistance(snapshot,destination))} m</strong> em linha reta até a referência. Não é um trajeto navegável.</p>:<p>Selecione um ponto para destacá-lo no mapa.</p>}
+      <p>Referência mais próxima: <output aria-label="Ponto turístico mais próximo">{nearest?nearest.destination.name+' · '+Math.round(nearest.distance)+' m':'…'}</output></p>
+      {targetId&&playing&&<button type="button" onClick={onFocus}>Voltar aos controles</button>}
+    </div>
+    <p className="v2-mini-state">{!playing?'Câmera livre · personagem parado':snapshot?.boundary?'Limite temporário do recorte.':collision?'Obstáculo · '+collision:snapshot?.groundBlock==='slope'?'Inclinação acima do limite.':snapshot?.groundBlock==='step'?'Desnível acima do limite.':'WASD / setas · Shift para correr'}</p>
+  </section>
+}
