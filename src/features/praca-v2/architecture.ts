@@ -65,17 +65,17 @@ export function facadeFront(r:Entry):number{
   return selected
 }
 
-export function createArchitecture(detail=true){
+export function createArchitecture(detail=true,include:(id:string)=>boolean=()=>true,groundAt=altitude){
   const group=new Group()
   group.name=detail?'V2.15 / arquitetura cadastrada':'V2.14 / arquitetura cadastrada'
   const masonry=new MeshStandardMaterial({vertexColors:true,roughness:.91,side:DoubleSide})
-  for(const r of mappedBuildings()){
+  for(const r of mappedBuildings().filter(r=>include(r.id))){
     const [cx,cz]=r.anchor
     const rings=r.paths.map(path=>path.slice(0,-1).map(([x,z]):P2=>[x-cx,z-cz]))
     const outer=rings[0],spec=buildingSpec(r)
     const inside=(p:P2)=>pointIn(p,outer)&&!rings.slice(1).some(h=>pointIn(p,h))
     const gnd=(p:P2)=>{
-      const y=altitude(p[0]+cx,p[1]+cz)
+      const y=groundAt(p[0]+cx,p[1]+cz)
       if(y===null)throw Error('Missing DEM '+r.id)
       return y-dem.originAltitude
     }
